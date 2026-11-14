@@ -70,3 +70,29 @@ Two classes check the properties for different numbers of games:
 Each run draws a new seed. To repeat the games of a failed run, pass the seed
 from the failure as a system property, for example
 `mvn test -Dtest=RandomGameInvariantsTest -Dronja.random.seed=<seed>`.
+
+## Colour-mirror symmetry
+
+`MirrorSymmetryProperties` compares every position of the random games with its
+colour mirror. The test helper `Mirror` builds the mirror of a position or a
+move: it flips the ranks and swaps the piece colours, the side to move and the
+castling rights. The properties are:
+
+- Mirroring a position or a move twice gives back the original
+- The attack bitboards of the mirror are the flipped attack bitboards of the other colour
+- The legal moves of the mirror are the mirrored legal moves of the position
+- `Position.withMove` gives mirrored positions for a move and its mirror
+- `Evaluator.evaluate` returns the same score for both
+- The best moves at search depth 2 have the same score in both
+
+The last property compares scores, not moves. `AlphaBetaFinder` keeps the first
+of several moves with the same score, and mirroring changes the move order, so
+the finder can pick a different move in the mirror.
+
+| Class | Runs in | Games per property | Games for the search property | Time on an Apple Silicon Mac |
+|-------|---------|--------------------|-------------------------------|------------------------------|
+| `MirrorSymmetryTest` | `mvn test` | 300 | 100 | About 2 s |
+| `MirrorSymmetryIT` | `mvn verify` | 9,500 | 1,500 | About 34 s |
+
+A failure shows the seed and a shrunk game, and the seed property repeats the
+run, as for the random-game invariants.

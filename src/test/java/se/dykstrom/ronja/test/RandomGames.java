@@ -102,7 +102,7 @@ public final class RandomGames {
      * Returns the legal moves in {@code position}. The generator makes pseudo-legal moves,
      * so this method drops every move that leaves the mover's king in check.
      */
-    private static List<Integer> legalMoves(Position position, FullMoveGenerator generator) {
+    public static List<Integer> legalMoves(Position position, FullMoveGenerator generator) {
         List<Integer> legal = new ArrayList<>();
         int numberOfMoves = generator.generateMoves(position, 0);
         for (int i = 0; i < numberOfMoves; i++) {
