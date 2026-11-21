@@ -17,15 +17,27 @@
 
 package se.dykstrom.ronja.engine.core;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
+import se.dykstrom.ronja.common.model.Board;
 import se.dykstrom.ronja.common.model.Color;
 import se.dykstrom.ronja.common.model.Move;
+import se.dykstrom.ronja.common.model.Position;
 import se.dykstrom.ronja.common.model.Square;
 import se.dykstrom.ronja.common.parser.FenParser;
 import se.dykstrom.ronja.test.AbstractTestCase;
+import se.dykstrom.ronja.test.NaiveGenerator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static se.dykstrom.ronja.common.model.Piece.KING;
+import static se.dykstrom.ronja.common.model.Piece.KNIGHT;
+import static se.dykstrom.ronja.common.model.Piece.ROOK;
 import static se.dykstrom.ronja.common.model.Square.*;
 
 /**
@@ -375,5 +387,125 @@ public class GeneratorKingTest extends AbstractTestCase {
         ATTACK_GENERATOR.setup(Color.BLACK, FenParser.parse(FEN_END_GAME_0));
         assertEquals(Square.F6 | Square.F7 | Square.F8 | Square.G8 | Square.H8 | Square.H7 | Square.H6 | Square.G6,
                 ATTACK_GENERATOR.getAllKingAttacks());
+    }
+
+    // ------------------------------------------------------------------------
+
+    /**
+     * Tests a lone king on each square of an empty board. It has 3 moves in a corner,
+     * 5 moves elsewhere on the edge, and 8 moves on every other square.
+     */
+    @ParameterizedTest
+    @EnumSource(Color.class)
+    public void testSquareSweep(Color color) {
+        for (int from = 0; from < MAX_SQUARES; from++) {
+            Position position = emptyPosition(color).withPieceAndColor(indexToId(from), KING, color);
+            List<Integer> expectedMoves = NaiveGenerator.kingMoves(position, from);
+
+            MOVE_GENERATOR.setup(position, 0);
+            MOVE_GENERATOR.generateKingMoves();
+            assertExactlyGeneratedMoves(expectedMoves, MOVE_GENERATOR, position);
+            int filesToMoveTo = (from % 8 == 0 || from % 8 == 7) ? 2 : 3;
+            int ranksToMoveTo = (from / 8 == 0 || from / 8 == 7) ? 2 : 3;
+            assertEquals(filesToMoveTo * ranksToMoveTo - 1, MOVE_GENERATOR.getMoveIndex(), FenParser.format(position));
+
+            ATTACK_GENERATOR.setup(color, position);
+            assertEquals(toSquares(expectedMoves), ATTACK_GENERATOR.getAllKingAttacks(), FenParser.format(position));
+        }
+    }
+
+    // ------------------------------------------------------------------------
+
+    /** What stands on the corner square that the castling rook starts on. */
+    private enum Corner { OWN_ROOK, EMPTY, FOE_ROOK }
+
+    /**
+     * Tests castling to one side for one colour, in every combination of these conditions:
+     * <ul>
+     * <li>The castling right is set, or it is not set while the three other castling rights are</li>
+     * <li>No square between the king and the rook is occupied, or one of them holds a knight of either colour</li>
+     * <li>No square on the home rank is attacked, or an enemy rook attacks one of the squares from the king's
+     *     square to the corner</li>
+     * <li>The corner holds a rook of the right colour, no piece, or a rook of the wrong colour</li>
+     * </ul>
+     * The generator must castle only if the right is set, no square between the king and the rook is occupied,
+     * none of the three squares that the king stands on, crosses and lands on is attacked, and the rook is there.
+     * An attack on the rook, or on the b-file square in queen-side castling, does not prevent castling.
+     */
+    @ParameterizedTest(name = "{0}, king side: {1}")
+    @CsvSource({"WHITE, true", "WHITE, false", "BLACK, true", "BLACK, false"})
+    public void testCastlingMatrix(Color color, boolean isKingSide) {
+        int homeRank = color == Color.WHITE ? 1 : 8;
+        // The enemy rook attacks from the rank next to the enemy king's home rank
+        int attackerRank = color == Color.WHITE ? 7 : 2;
+        int foeHomeRank = color == Color.WHITE ? 8 : 1;
+
+        // Files are numbered from 1 (a) to 8 (h), and file 0 stands for 'none'
+        int cornerFile = isKingSide ? 8 : 1;
+        List<Integer> filesBetween = isKingSide ? List.of(6, 7) : List.of(2, 3, 4);
+        List<Integer> kingFiles = isKingSide ? List.of(5, 6, 7) : List.of(3, 4, 5);
+        List<Integer> filesToAttack = isKingSide ? List.of(5, 6, 7, 8) : List.of(1, 2, 3, 4, 5);
+        long kingSquare = Board.getSquareId(5, homeRank);
+        long cornerSquare = Board.getSquareId(cornerFile, homeRank);
+        int castlingMove = Move.createCastling(idToIndex(kingSquare), idToIndex(Board.getSquareId(isKingSide ? 7 : 3, homeRank)));
+
+        int numberOfCastlingPositions = 0;
+        for (boolean isAllowed : new boolean[]{true, false}) {
+            Position kings = emptyPosition(color)
+                    .withPieceAndColor(kingSquare, KING, color)
+                    .withPieceAndColor(Board.getSquareId(5, foeHomeRank), KING, color.flip())
+                    .withKingSideCastlingAllowed(color, isKingSide == isAllowed)
+                    .withQueenSideCastlingAllowed(color, isKingSide != isAllowed)
+                    .withKingSideCastlingAllowed(color.flip(), !isAllowed)
+                    .withQueenSideCastlingAllowed(color.flip(), !isAllowed);
+
+            for (int blockedFile : withNone(filesBetween)) {
+                for (Color blockerColor : blockedFile == 0 ? List.of(color) : List.of(Color.values())) {
+                    for (int attackedFile : withNone(filesToAttack)) {
+                        for (Corner corner : Corner.values()) {
+                            Position position = kings;
+                            if (blockedFile != 0) {
+                                position = position.withPieceAndColor(Board.getSquareId(blockedFile, homeRank), KNIGHT, blockerColor);
+                            }
+                            if (attackedFile != 0) {
+                                position = position.withPieceAndColor(Board.getSquareId(attackedFile, attackerRank), ROOK, color.flip());
+                            }
+                            // Compute the attacks before placing the piece in the corner. An enemy rook
+                            // there would attack the king's squares, and then two conditions would prevent
+                            // castling. This way, only the rook condition can.
+                            position = withAttackBitboards(position);
+                            if (corner != Corner.EMPTY) {
+                                position = position.withPieceAndColor(cornerSquare, ROOK, corner == Corner.OWN_ROOK ? color : color.flip());
+                            }
+
+                            boolean isCastlingExpected = isAllowed && blockedFile == 0
+                                    && !kingFiles.contains(attackedFile) && corner == Corner.OWN_ROOK;
+                            List<Integer> expectedMoves = isCastlingExpected ? List.of(castlingMove) : List.of();
+
+                            MOVE_GENERATOR.setup(position, 0);
+                            MOVE_GENERATOR.generateKingMoves();
+                            List<Integer> castlingMoves = Arrays.stream(MOVE_GENERATOR.moves[0], 0, MOVE_GENERATOR.getMoveIndex())
+                                    .filter(Move::isCastling)
+                                    .boxed()
+                                    .toList();
+                            assertEquals(expectedMoves, castlingMoves, FenParser.format(position));
+                            numberOfCastlingPositions += isCastlingExpected ? 1 : 0;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Castling is possible when nothing is attacked, and when only the rook or the b-file square is
+        assertEquals(isKingSide ? 2 : 3, numberOfCastlingPositions);
+    }
+
+    /**
+     * Returns the given file numbers, preceded by 0, which stands for 'none'.
+     */
+    private static List<Integer> withNone(List<Integer> files) {
+        List<Integer> result = new ArrayList<>(List.of(0));
+        result.addAll(files);
+        return result;
     }
 }

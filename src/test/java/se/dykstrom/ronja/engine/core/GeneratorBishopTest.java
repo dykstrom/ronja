@@ -17,12 +17,21 @@
 
 package se.dykstrom.ronja.engine.core;
 
+import java.util.stream.Stream;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import se.dykstrom.ronja.common.model.Color;
 import se.dykstrom.ronja.common.model.Move;
+import se.dykstrom.ronja.common.model.Position;
 import se.dykstrom.ronja.common.model.Square;
 import se.dykstrom.ronja.common.parser.FenParser;
 import se.dykstrom.ronja.test.AbstractTestCase;
+import se.dykstrom.ronja.test.NaiveGenerator;
+import se.dykstrom.ronja.test.NaiveGenerator.Direction;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static se.dykstrom.ronja.common.model.Piece.*;
@@ -203,5 +212,63 @@ public class GeneratorBishopTest extends AbstractTestCase {
         assertEquals(Square.A6 | Square.A8 | Square.C8 | Square.C6 | Square.D5 |
                         Square.E7 | Square.G7,
                 ATTACK_GENERATOR.getAllBishopAttacks());
+    }
+
+    // ------------------------------------------------------------------------
+
+    /**
+     * Tests a lone bishop on each square of an empty board. It has 7 moves on the edge,
+     * and two more for each step towards the centre.
+     */
+    @ParameterizedTest
+    @EnumSource(Color.class)
+    public void testSquareSweep(Color color) {
+        for (int from = 0; from < MAX_SQUARES; from++) {
+            Position position = emptyPosition(color).withPieceAndColor(indexToId(from), BISHOP, color);
+            assertBishopMovesAndAttacks(position, from);
+            assertEquals(7 + 2 * distanceToEdge(from), MOVE_GENERATOR.getMoveIndex(), FenParser.format(position));
+        }
+    }
+
+    /**
+     * Tests a bishop with every pattern of blockers along one ray: each square of the ray is empty,
+     * or holds a knight of either colour. The rest of the board is empty.
+     */
+    @ParameterizedTest(name = "{0} bishop on {1}, blockers to the {2}")
+    @MethodSource("blockerRays")
+    public void testSlidingBlockers(Color color, String origin, Direction direction) {
+        int from = nameToIndex(origin);
+        Position base = emptyPosition(color).withPieceAndColor(indexToId(from), BISHOP, color);
+        for (Position position : blockerPatterns(base, NaiveGenerator.ray(from, direction))) {
+            assertBishopMovesAndAttacks(position, from);
+        }
+    }
+
+    static Stream<Arguments> blockerRays() {
+        return blockerRaysFor(NaiveGenerator.BISHOP_DIRECTIONS);
+    }
+
+    /**
+     * Asserts that both generators agree with {@link NaiveGenerator} on the bishop on square {@code from},
+     * which must be the only bishop of the side to move.
+     */
+    private static void assertBishopMovesAndAttacks(Position position, int from) {
+        MOVE_GENERATOR.setup(position, 0);
+        MOVE_GENERATOR.generateBishopMoves();
+        assertExactlyGeneratedMoves(NaiveGenerator.slidingMoves(position, from), MOVE_GENERATOR, position);
+
+        ATTACK_GENERATOR.setup(position.getActiveColor(), position);
+        assertEquals(NaiveGenerator.slidingAttacks(position, from), ATTACK_GENERATOR.getAllBishopAttacks(),
+                () -> FenParser.format(position));
+    }
+
+    /**
+     * Returns the number of squares between square {@code index} and the nearest edge of the board:
+     * 0 for a square on the edge, and 3 for the four centre squares.
+     */
+    private static int distanceToEdge(int index) {
+        int file = index % 8;
+        int rank = index / 8;
+        return Math.min(Math.min(file, 7 - file), Math.min(rank, 7 - rank));
     }
 }

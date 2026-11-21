@@ -17,12 +17,21 @@
 
 package se.dykstrom.ronja.engine.core;
 
+import java.util.stream.Stream;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import se.dykstrom.ronja.common.model.Color;
 import se.dykstrom.ronja.common.model.Move;
+import se.dykstrom.ronja.common.model.Position;
 import se.dykstrom.ronja.common.model.Square;
 import se.dykstrom.ronja.common.parser.FenParser;
 import se.dykstrom.ronja.test.AbstractTestCase;
+import se.dykstrom.ronja.test.NaiveGenerator;
+import se.dykstrom.ronja.test.NaiveGenerator.Direction;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static se.dykstrom.ronja.common.model.Piece.*;
@@ -247,5 +256,63 @@ public class GeneratorQueenTest extends AbstractTestCase {
         ATTACK_GENERATOR.setup(Color.BLACK, FenParser.parse(FEN_MIDDLE_GAME_4));
         assertEquals(E8 | E7 | F6 | G5 | H4 | D7 | A5 | B6 | C7 | A8 | B8 | C8,
                 ATTACK_GENERATOR.getAllQueenAttacks());
+    }
+
+    // ------------------------------------------------------------------------
+
+    /**
+     * Tests a lone queen on each square of an empty board. It has 21 moves on the edge,
+     * and two more for each step towards the centre.
+     */
+    @ParameterizedTest
+    @EnumSource(Color.class)
+    public void testSquareSweep(Color color) {
+        for (int from = 0; from < MAX_SQUARES; from++) {
+            Position position = emptyPosition(color).withPieceAndColor(indexToId(from), QUEEN, color);
+            assertQueenMovesAndAttacks(position, from);
+            assertEquals(21 + 2 * distanceToEdge(from), MOVE_GENERATOR.getMoveIndex(), FenParser.format(position));
+        }
+    }
+
+    /**
+     * Tests a queen with every pattern of blockers along one ray: each square of the ray is empty,
+     * or holds a knight of either colour. The rest of the board is empty.
+     */
+    @ParameterizedTest(name = "{0} queen on {1}, blockers to the {2}")
+    @MethodSource("blockerRays")
+    public void testSlidingBlockers(Color color, String origin, Direction direction) {
+        int from = nameToIndex(origin);
+        Position base = emptyPosition(color).withPieceAndColor(indexToId(from), QUEEN, color);
+        for (Position position : blockerPatterns(base, NaiveGenerator.ray(from, direction))) {
+            assertQueenMovesAndAttacks(position, from);
+        }
+    }
+
+    static Stream<Arguments> blockerRays() {
+        return blockerRaysFor(NaiveGenerator.QUEEN_DIRECTIONS);
+    }
+
+    /**
+     * Asserts that both generators agree with {@link NaiveGenerator} on the queen on square {@code from},
+     * which must be the only queen of the side to move.
+     */
+    private static void assertQueenMovesAndAttacks(Position position, int from) {
+        MOVE_GENERATOR.setup(position, 0);
+        MOVE_GENERATOR.generateQueenMoves();
+        assertExactlyGeneratedMoves(NaiveGenerator.slidingMoves(position, from), MOVE_GENERATOR, position);
+
+        ATTACK_GENERATOR.setup(position.getActiveColor(), position);
+        assertEquals(NaiveGenerator.slidingAttacks(position, from), ATTACK_GENERATOR.getAllQueenAttacks(),
+                () -> FenParser.format(position));
+    }
+
+    /**
+     * Returns the number of squares between square {@code index} and the nearest edge of the board:
+     * 0 for a square on the edge, and 3 for the four centre squares.
+     */
+    private static int distanceToEdge(int index) {
+        int file = index % 8;
+        int rank = index / 8;
+        return Math.min(Math.min(file, 7 - file), Math.min(rank, 7 - rank));
     }
 }

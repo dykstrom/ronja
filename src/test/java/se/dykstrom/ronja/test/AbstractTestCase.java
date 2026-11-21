@@ -17,15 +17,24 @@
 
 package se.dykstrom.ronja.test;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 
 import org.apache.commons.lang3.ArrayUtils;
+import org.junit.jupiter.params.provider.Arguments;
 import se.dykstrom.ronja.common.model.Color;
 import se.dykstrom.ronja.common.model.Move;
 import se.dykstrom.ronja.common.model.Position;
+import se.dykstrom.ronja.common.model.Square;
+import se.dykstrom.ronja.common.parser.CanParser;
+import se.dykstrom.ronja.common.parser.FenParser;
 import se.dykstrom.ronja.common.parser.IllegalMoveException;
 import se.dykstrom.ronja.common.parser.MoveParser;
+import se.dykstrom.ronja.engine.core.AttackGenerator;
 import se.dykstrom.ronja.engine.core.FullMoveGenerator;
+import se.dykstrom.ronja.test.NaiveGenerator.Direction;
 
 import static java.util.Arrays.asList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -301,6 +310,87 @@ public abstract class AbstractTestCase {
         List<Integer> actualMoveList = asList(ArrayUtils.toObject(actualMoves[0])).subList(0, moveIndex);
 
         assertTrue(actualMoveList.containsAll(expectedMoveList));
+    }
+
+    /**
+     * Asserts that the move generator has generated exactly the given moves, in any order.
+     * A failure shows {@code position} in FEN, and both lists of moves in CAN.
+     *
+     * @param expectedMoves The moves to expect.
+     * @param moveGenerator The move generator to check.
+     * @param position The position that the moves were generated for.
+     */
+    protected static void assertExactlyGeneratedMoves(List<Integer> expectedMoves, FullMoveGenerator moveGenerator, Position position) {
+        List<Integer> expectedMoveList = expectedMoves.stream().sorted().toList();
+        List<Integer> actualMoveList = Arrays.stream(moveGenerator.moves[0], 0, moveGenerator.getMoveIndex()).sorted().boxed().toList();
+
+        assertEquals(expectedMoveList, actualMoveList, () -> FenParser.format(position)
+                + ": expected moves " + expectedMoveList.stream().map(CanParser::format).toList()
+                + " but generated " + actualMoveList.stream().map(CanParser::format).toList());
+    }
+
+    /**
+     * Returns a position with no pieces, no castling rights and no 'en passant' square,
+     * and with {@code activeColor} to move. The attack bitboards are empty.
+     */
+    protected static Position emptyPosition(Color activeColor) {
+        return new Position(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0).withActiveColor(activeColor);
+    }
+
+    /**
+     * Returns {@code position} with the attack bitboards computed from its pieces.
+     * The position must have both kings.
+     */
+    protected static Position withAttackBitboards(Position position) {
+        AttackGenerator attackGenerator = new AttackGenerator();
+        return position.withAttackBitboards(attackGenerator.getAttackedSquares(Color.WHITE, position),
+                                            attackGenerator.getAttackedSquares(Color.BLACK, position));
+    }
+
+    /**
+     * Returns every way to fill the given squares of {@code position}, where each square is
+     * empty, holds a white knight, or holds a black knight. That is 3^n positions for n squares.
+     */
+    protected static List<Position> blockerPatterns(Position position, List<Integer> squares) {
+        List<Position> patterns = List.of(position);
+        for (int index : squares) {
+            long square = Square.indexToId(index);
+            List<Position> extended = new ArrayList<>();
+            for (Position pattern : patterns) {
+                extended.add(pattern);
+                extended.add(pattern.withPieceAndColor(square, KNIGHT, Color.WHITE));
+                extended.add(pattern.withPieceAndColor(square, KNIGHT, Color.BLACK));
+            }
+            patterns = extended;
+        }
+        return patterns;
+    }
+
+    /**
+     * Returns the arguments for a sliding blocker test: a colour, the name of the square that the
+     * sliding piece stands on, and one of the given directions. The squares are the four corners,
+     * which have rays of seven squares, and d4 and e5, which have shorter rays in every direction.
+     * A corner has no ray in some directions, and those combinations are left out.
+     */
+    protected static Stream<Arguments> blockerRaysFor(List<Direction> directions) {
+        List<Arguments> arguments = new ArrayList<>();
+        for (Color color : Color.values()) {
+            for (String origin : List.of("a1", "h1", "a8", "h8", "d4", "e5")) {
+                for (Direction direction : directions) {
+                    if (!NaiveGenerator.ray(Square.nameToIndex(origin), direction).isEmpty()) {
+                        arguments.add(Arguments.of(color, origin, direction));
+                    }
+                }
+            }
+        }
+        return arguments.stream();
+    }
+
+    /**
+     * Returns a bitboard of the squares that the given moves go to.
+     */
+    protected static long toSquares(List<Integer> moves) {
+        return moves.stream().mapToLong(Move::getTo).reduce(0, (a, b) -> a | b);
     }
 
     /**

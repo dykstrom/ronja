@@ -17,12 +17,18 @@
 
 package se.dykstrom.ronja.engine.core;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import se.dykstrom.ronja.common.model.Color;
 import se.dykstrom.ronja.common.model.Move;
+import se.dykstrom.ronja.common.model.Position;
 import se.dykstrom.ronja.common.model.Square;
 import se.dykstrom.ronja.common.parser.FenParser;
 import se.dykstrom.ronja.test.AbstractTestCase;
+import se.dykstrom.ronja.test.NaiveGenerator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static se.dykstrom.ronja.common.model.Piece.KNIGHT;
@@ -74,5 +80,39 @@ public class GeneratorKnightTest extends AbstractTestCase {
         ATTACK_GENERATOR.setup(Color.BLACK, FenParser.parse(FEN_START));
         assertEquals(Square.A6 | Square.C6 | Square.D7 | Square.E7 | Square.F6 | Square.H6,
                 ATTACK_GENERATOR.getAllKnightAttacks());
+    }
+
+    // -----------------------------------------------------------------------
+
+    /** The number of moves of a lone knight on each square, from a1 to h8. */
+    private static final int[] KNIGHT_MOVE_COUNTS = {
+        2, 3, 4, 4, 4, 4, 3, 2,
+        3, 4, 6, 6, 6, 6, 4, 3,
+        4, 6, 8, 8, 8, 8, 6, 4,
+        4, 6, 8, 8, 8, 8, 6, 4,
+        4, 6, 8, 8, 8, 8, 6, 4,
+        4, 6, 8, 8, 8, 8, 6, 4,
+        3, 4, 6, 6, 6, 6, 4, 3,
+        2, 3, 4, 4, 4, 4, 3, 2
+    };
+
+    /**
+     * Tests a lone knight on each square of an empty board.
+     */
+    @ParameterizedTest
+    @EnumSource(Color.class)
+    public void testSquareSweep(Color color) {
+        for (int from = 0; from < MAX_SQUARES; from++) {
+            Position position = emptyPosition(color).withPieceAndColor(indexToId(from), KNIGHT, color);
+            List<Integer> expectedMoves = NaiveGenerator.knightMoves(position, from);
+
+            MOVE_GENERATOR.setup(position, 0);
+            MOVE_GENERATOR.generateKnightMoves();
+            assertExactlyGeneratedMoves(expectedMoves, MOVE_GENERATOR, position);
+            assertEquals(KNIGHT_MOVE_COUNTS[from], MOVE_GENERATOR.getMoveIndex(), FenParser.format(position));
+
+            ATTACK_GENERATOR.setup(color, position);
+            assertEquals(toSquares(expectedMoves), ATTACK_GENERATOR.getAllKnightAttacks(), FenParser.format(position));
+        }
     }
 }

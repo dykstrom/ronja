@@ -17,19 +17,35 @@
 
 package se.dykstrom.ronja.engine.core;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import se.dykstrom.ronja.common.model.Board;
 import se.dykstrom.ronja.common.model.Color;
 import se.dykstrom.ronja.common.model.Move;
 import se.dykstrom.ronja.common.model.Piece;
+import se.dykstrom.ronja.common.model.Position;
 import se.dykstrom.ronja.common.model.Square;
 import se.dykstrom.ronja.common.parser.FenParser;
 import se.dykstrom.ronja.test.AbstractTestCase;
+import se.dykstrom.ronja.test.NaiveGenerator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static se.dykstrom.ronja.common.model.Piece.PAWN;
+import static se.dykstrom.ronja.common.model.Square.A2_IDX;
+import static se.dykstrom.ronja.common.model.Square.H7_IDX;
+import static se.dykstrom.ronja.common.model.Square.MAX_SQUARES;
+import static se.dykstrom.ronja.common.model.Square.idToIndex;
+import static se.dykstrom.ronja.common.model.Square.indexToId;
 
 /**
  * This class is for testing pawn moves with the generator classes using JUnit.
@@ -204,5 +220,115 @@ public class GeneratorPawnTest extends AbstractTestCase {
         ATTACK_GENERATOR.setup(Color.BLACK, FenParser.parse(FEN_END_GAME_3));
         assertEquals(Square.B5 | Square.A1 | Square.C1 | Square.C2 | Square.E2 | Square.G2 | Square.G4,
                 ATTACK_GENERATOR.getAllPawnAttacks());
+    }
+
+    // ------------------------------------------------------------------------
+
+    /**
+     * Tests a lone pawn on each square of an empty board that a pawn can stand on. It has two moves
+     * on its start rank, four promotions on the rank before the last, and one move elsewhere.
+     */
+    @ParameterizedTest
+    @EnumSource(Color.class)
+    public void testSquareSweep(Color color) {
+        for (int from = A2_IDX; from <= H7_IDX; from++) {
+            Position position = emptyPosition(color).withPieceAndColor(indexToId(from), PAWN, color);
+
+            MOVE_GENERATOR.setup(position, 0);
+            MOVE_GENERATOR.generatePawnMoves();
+            assertExactlyGeneratedMoves(NaiveGenerator.pawnMoves(position, from), MOVE_GENERATOR, position);
+            int relativeRank = relativeRank(color, from / 8 + 1);
+            int expectedCount = relativeRank == 2 ? 2 : relativeRank == 7 ? 4 : 1;
+            assertEquals(expectedCount, MOVE_GENERATOR.getMoveIndex(), FenParser.format(position));
+
+            ATTACK_GENERATOR.setup(color, position);
+            assertEquals(NaiveGenerator.pawnAttacks(position, from), ATTACK_GENERATOR.getAllPawnAttacks(), FenParser.format(position));
+        }
+    }
+
+    /**
+     * Tests one pawn in every combination of its surroundings. The pawn stands on the a-file, the
+     * d-file or the h-file, and on its start rank, its fifth rank or its seventh rank, counted from
+     * its own side. Around it:
+     * <ul>
+     * <li>The square ahead is empty, or holds a knight of either colour</li>
+     * <li>On the start rank, the same goes for the square two steps ahead</li>
+     * <li>The same goes for the two squares that the pawn captures on. The test finds these two squares
+     *     by adding to the square index, as the generator does. For a pawn on the a-file or the h-file,
+     *     one of them is therefore on the other side of the board, where the pawn must not capture</li>
+     * <li>On the fifth rank, there is no 'en passant' square, or an enemy pawn has just made a double
+     *     step on any one of the eight files. The test skips a double step that the other pieces make
+     *     impossible</li>
+     * </ul>
+     */
+    @ParameterizedTest(name = "{0} pawn on the {1}-file, on its rank {2}")
+    @MethodSource("pawnFilesAndRanks")
+    public void testPawnMatrix(Color color, char file, int relativeRank) {
+        int from = idToIndex(Board.getSquareId(file - 'a' + 1, relativeRank(color, relativeRank)));
+        int forward = color == Color.WHITE ? 8 : -8;
+        Position lonePawn = emptyPosition(color).withPieceAndColor(indexToId(from), PAWN, color);
+
+        List<Integer> squaresAround = new ArrayList<>(List.of(from + forward, from + forward - 1, from + forward + 1));
+        if (relativeRank == 2) {
+            squaresAround.add(from + 2 * forward);
+        }
+        squaresAround.removeIf(index -> index < 0 || index >= MAX_SQUARES);
+
+        int numberOfEnPassantMoves = 0;
+        for (Position surrounded : blockerPatterns(lonePawn, squaresAround)) {
+            for (int doubleStepFile = 0; doubleStepFile <= (relativeRank == 5 ? 8 : 0); doubleStepFile++) {
+                Position position = doubleStepFile == 0 ? surrounded : withDoubleStep(surrounded, color.flip(), doubleStepFile);
+                if (position == null) {
+                    continue;
+                }
+                List<Integer> expectedMoves = NaiveGenerator.pawnMoves(position, from);
+
+                MOVE_GENERATOR.setup(position, 0);
+                MOVE_GENERATOR.generatePawnMoves();
+                assertExactlyGeneratedMoves(expectedMoves, MOVE_GENERATOR, position);
+                numberOfEnPassantMoves += (int) expectedMoves.stream().filter(Move::isEnPassant).count();
+            }
+        }
+
+        // A pawn on its fifth rank can capture 'en passant' to each side that has a file, if the square
+        // ahead on that side is empty. The two or three other squares around it are then in any of 3 states.
+        int numberOfSides = (file == 'a' || file == 'h') ? 1 : 2;
+        assertEquals(relativeRank == 5 ? numberOfSides * 9 : 0, numberOfEnPassantMoves);
+    }
+
+    static Stream<Arguments> pawnFilesAndRanks() {
+        List<Arguments> arguments = new ArrayList<>();
+        for (Color color : Color.values()) {
+            for (char file : new char[]{'a', 'd', 'h'}) {
+                for (int relativeRank : new int[]{2, 5, 7}) {
+                    arguments.add(Arguments.of(color, file, relativeRank));
+                }
+            }
+        }
+        return arguments.stream();
+    }
+
+    /**
+     * Returns {@code position} after a pawn of the given colour has made a double step on the given
+     * file (1-8): the pawn stands on its fourth rank, and the square behind it is the 'en passant'
+     * square. Returns {@code null} if a piece stands on the square that the pawn came from, crossed
+     * or landed on, because then the pawn cannot have made that move.
+     */
+    private static Position withDoubleStep(Position position, Color color, int file) {
+        long startSquare = Board.getSquareId(file, relativeRank(color, 2));
+        long crossedSquare = Board.getSquareId(file, relativeRank(color, 3));
+        long landingSquare = Board.getSquareId(file, relativeRank(color, 4));
+        if (((position.white | position.black) & (startSquare | crossedSquare | landingSquare)) != 0) {
+            return null;
+        }
+        return position.withPieceAndColor(landingSquare, PAWN, color).withEnPassantSquare(crossedSquare);
+    }
+
+    /**
+     * Returns the rank (1-8) that is rank {@code rank} counted from the home rank of {@code color}.
+     * The same method converts the other way.
+     */
+    private static int relativeRank(Color color, int rank) {
+        return color == Color.WHITE ? rank : 9 - rank;
     }
 }

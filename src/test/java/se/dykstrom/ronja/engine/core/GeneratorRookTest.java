@@ -17,12 +17,21 @@
 
 package se.dykstrom.ronja.engine.core;
 
+import java.util.stream.Stream;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import se.dykstrom.ronja.common.model.Color;
 import se.dykstrom.ronja.common.model.Move;
+import se.dykstrom.ronja.common.model.Position;
 import se.dykstrom.ronja.common.model.Square;
 import se.dykstrom.ronja.common.parser.FenParser;
 import se.dykstrom.ronja.test.AbstractTestCase;
+import se.dykstrom.ronja.test.NaiveGenerator;
+import se.dykstrom.ronja.test.NaiveGenerator.Direction;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static se.dykstrom.ronja.common.model.Piece.ROOK;
@@ -169,5 +178,52 @@ public class GeneratorRookTest extends AbstractTestCase {
         ATTACK_GENERATOR.setup(Color.BLACK, FenParser.parse(FEN_END_GAME_0));
         assertEquals(Square.A8 | Square.B8 | Square.C8 | Square.D8 | Square.E8 | Square.G8 | Square.F7,
                 ATTACK_GENERATOR.getAllRookAttacks());
+    }
+
+    // ------------------------------------------------------------------------
+
+    /**
+     * Tests a lone rook on each square of an empty board. It has 14 moves on every square.
+     */
+    @ParameterizedTest
+    @EnumSource(Color.class)
+    public void testSquareSweep(Color color) {
+        for (int from = 0; from < MAX_SQUARES; from++) {
+            Position position = emptyPosition(color).withPieceAndColor(indexToId(from), ROOK, color);
+            assertRookMovesAndAttacks(position, from);
+            assertEquals(14, MOVE_GENERATOR.getMoveIndex(), FenParser.format(position));
+        }
+    }
+
+    /**
+     * Tests a rook with every pattern of blockers along one ray: each square of the ray is empty,
+     * or holds a knight of either colour. The rest of the board is empty.
+     */
+    @ParameterizedTest(name = "{0} rook on {1}, blockers to the {2}")
+    @MethodSource("blockerRays")
+    public void testSlidingBlockers(Color color, String origin, Direction direction) {
+        int from = nameToIndex(origin);
+        Position base = emptyPosition(color).withPieceAndColor(indexToId(from), ROOK, color);
+        for (Position position : blockerPatterns(base, NaiveGenerator.ray(from, direction))) {
+            assertRookMovesAndAttacks(position, from);
+        }
+    }
+
+    static Stream<Arguments> blockerRays() {
+        return blockerRaysFor(NaiveGenerator.ROOK_DIRECTIONS);
+    }
+
+    /**
+     * Asserts that both generators agree with {@link NaiveGenerator} on the rook on square {@code from},
+     * which must be the only rook of the side to move.
+     */
+    private static void assertRookMovesAndAttacks(Position position, int from) {
+        MOVE_GENERATOR.setup(position, 0);
+        MOVE_GENERATOR.generateRookMoves();
+        assertExactlyGeneratedMoves(NaiveGenerator.slidingMoves(position, from), MOVE_GENERATOR, position);
+
+        ATTACK_GENERATOR.setup(position.getActiveColor(), position);
+        assertEquals(NaiveGenerator.slidingAttacks(position, from), ATTACK_GENERATOR.getAllRookAttacks(),
+                () -> FenParser.format(position));
     }
 }

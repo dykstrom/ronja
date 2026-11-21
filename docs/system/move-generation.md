@@ -96,3 +96,40 @@ the finder can pick a different move in the mirror.
 
 A failure shows the seed and a shrunk game, and the seed property repeats the
 run, as for the random-game invariants.
+
+## Edge-case matrices
+
+The `Generator*Test` classes each list the rare cases of one piece, which random
+games seldom reach. They run in `mvn test` and take well under a second together.
+
+- **Square sweeps.** `testSquareSweep` in each class puts one piece on each
+  square of an empty board, for both colours. It checks the number of moves
+  against a formula, or for the knight a table.
+- **Sliding blockers.** `testSlidingBlockers` in the rook, bishop and queen
+  classes fills one ray from the piece with every pattern of blockers. Each
+  square of the ray is empty or holds a knight of either colour, so a ray of
+  seven squares gives 2,187 positions. The piece stands in a corner, or on d4
+  or e5.
+- **Pawn matrix.** `GeneratorPawnTest.testPawnMatrix` tests a pawn on the
+  a-file, d-file or h-file, on its start, fifth or seventh rank. It fills the
+  squares ahead of the pawn and the two squares it captures on in the same way,
+  and on the fifth rank it also lets an enemy pawn make a double step on each
+  file. The test finds the capture squares by adding to the square index, so
+  for a pawn on the a-file or h-file one of them is across the edge of the
+  board, where the pawn must not capture.
+- **Castling matrix.** `GeneratorKingTest.testCastlingMatrix` tests each of the
+  four castling moves, with the right set or not, each square between king and
+  rook blocked or not, each home-rank square from the king to the corner
+  attacked or not, and the rook present, missing or of the wrong colour.
+
+The sweeps, the blocker tests and the pawn matrix compare the generated moves
+with the test helper `NaiveGenerator`. It steps from square to square in file
+and rank coordinates, and shares no code or tables with `FullMoveGenerator`.
+The sweeps and blocker tests also compare the attack bitboards of
+`AttackGenerator` with it. The castling matrix computes the expected result
+from its own conditions.
+
+These tests build their positions in code, from `emptyPosition` in
+`AbstractTestCase`, and have no kings except in the king tests. They therefore
+call the generator method for one piece, such as `generateRookMoves`, and not
+`generateMoves`, which needs a king. A failure shows the position in FEN.
