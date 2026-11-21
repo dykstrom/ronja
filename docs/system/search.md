@@ -8,6 +8,20 @@ that runs past the limit throws `OutOfTimeException`, and the finder keeps the b
 move from the last completed depth. `FullMoveGenerator` generates the moves once
 and reuses them across depths.
 
+Depth 1 does not check the time, so it always finishes. The finder therefore
+returns a move even when the time is out before the search starts. Depth 1 costs
+one evaluation per legal move.
+
+The finder reads the time from a `LongSupplier` that returns milliseconds. The
+constructor `AlphaBetaFinder(Game)` uses `System::currentTimeMillis`. Tests pass
+a `FakeClock` to `AlphaBetaFinder(Game, LongSupplier)` instead. That clock adds a
+fixed step on each read, so the time-limit tests behave the same on every machine.
+
+The time budgets in `AlphaBetaFinderTest` depend on how many times the finder
+reads the clock in each depth. The helper `budgetForDepth` in that test counts
+the reads. If you add or remove a clock read in `AlphaBetaFinder`, update that
+count, or the timed tests fail.
+
 `Move` encodes a move as a single `int`. The bit order is deliberate: the captured
 piece occupies the highest bits, so sorting the raw integers puts captures before
 quiet moves. `Evaluator.evaluate` returns `CHECK_MATE_VALUE` for checkmate,

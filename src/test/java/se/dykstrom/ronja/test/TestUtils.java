@@ -25,6 +25,7 @@ import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.LongSupplier;
 import java.util.regex.Pattern;
 
 import se.dykstrom.ronja.common.book.OpeningBook;
@@ -142,5 +143,14 @@ public class TestUtils {
         final var game = new Game(OpeningBook.DEFAULT);
         game.setPosition(parse(fen));
         return new AlphaBetaFinder(game);
+    }
+
+    /**
+     * Returns a finder for the position {@code fen} that reads the time from {@code clock}.
+     */
+    public static AlphaBetaFinder setupFinder(final String fen, final LongSupplier clock) throws ParseException {
+        final var game = new Game(OpeningBook.DEFAULT);
+        game.setPosition(parse(fen));
+        return new AlphaBetaFinder(game, clock);
     }
 }

@@ -28,6 +28,7 @@ import se.dykstrom.ronja.common.model.Square;
 import se.dykstrom.ronja.common.parser.FenParser;
 import se.dykstrom.ronja.engine.utils.PositionUtils;
 import se.dykstrom.ronja.test.AbstractTestCase;
+import se.dykstrom.ronja.test.FakeClock;
 import se.dykstrom.ronja.test.TestUtils;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -289,7 +290,62 @@ public class AlphaBetaFinderTest extends AbstractTestCase {
 
     @Test
     public void shouldFindBestMoveWithinTime() throws Exception {
-        assertEquals(Move.createCapture(KNIGHT, B5_IDX, C7_IDX, PAWN), findBestMoveWithTime(FEN_FORK_0, 500));
+        final long budget = budgetForDepth(rootMoves(FEN_FORK_0), 3);
+        assertEquals(Move.createCapture(KNIGHT, B5_IDX, C7_IDX, PAWN), findBestMoveWithTime(FEN_FORK_0, budget));
+    }
+
+    /**
+     * When the time runs out in the middle of a depth, the finder returns the best move
+     * from the last depth it finished. The budget lets depth 3 start, and the clock then
+     * jumps after the first root move of depth 3.
+     */
+    @Test
+    public void shouldKeepPreviousDepthMoveWhenOutOfTimeDuringDepth() throws Exception {
+        final int rootMoves = rootMoves(FEN_E4_C5_NF3);
+        // One read at the start, four for depth 1, and four plus one per root move for depth 2.
+        // Then three reads in depth 3: at the start of the depth, of the root move loop, and
+        // of the time check before the first root move.
+        final int callsBeforeSwitch = 1 + 4 + (4 + rootMoves) + 3;
+        final var clock = new FakeClock(1, callsBeforeSwitch, 1_000_000);
+        final var finder = TestUtils.setupFinder(FEN_E4_C5_NF3, clock);
+
+        final int move = finder.findBestMoveWithinTime(budgetForDepth(rootMoves, 3));
+
+        assertTrue(clock.calls() > callsBeforeSwitch);
+        assertEquals(findBestMoveWithDepth(FEN_E4_C5_NF3, 2), move);
+        assertNotEquals(findBestMoveWithDepth(FEN_E4_C5_NF3, 3), move);
+    }
+
+    /**
+     * The finder starts the next depth only if three times the time of the last depth
+     * fits in the time left. The first budget fits depth 1, but not the estimate for
+     * depth 2. The second budget fits depth 2, which shows that the finder deepens
+     * when the estimate fits.
+     */
+    @Test
+    public void shouldStopDeepeningWhenNextDepthWillNotFit() throws Exception {
+        final int rootMoves = rootMoves(FEN_E4_C5_NF3);
+
+        final int depthOneMove = findBestMoveWithTime(FEN_E4_C5_NF3, budgetForDepth(rootMoves, 1));
+        assertEquals(findBestMoveWithDepth(FEN_E4_C5_NF3, 1), depthOneMove);
+
+        final int depthTwoMove = findBestMoveWithTime(FEN_E4_C5_NF3, budgetForDepth(rootMoves, 2));
+        assertEquals(findBestMoveWithDepth(FEN_E4_C5_NF3, 2), depthTwoMove);
+        assertNotEquals(depthOneMove, depthTwoMove);
+    }
+
+    /**
+     * Depth 1 always finishes, so the finder returns a move even when the time is out
+     * before the search starts.
+     */
+    @Test
+    public void shouldFinishDepthOneWhenOutOfTime() throws Exception {
+        final var finder = TestUtils.setupFinder(FEN_E4_C5_NF3, new FakeClock(1_000));
+
+        final int move = finder.findBestMoveWithinTime(100);
+
+        assertNotEquals(0, move);
+        assertEquals(findBestMoveWithDepth(FEN_E4_C5_NF3, 1), move);
     }
 
     @Disabled("Quiescence search not implemented")
@@ -355,11 +411,39 @@ public class AlphaBetaFinderTest extends AbstractTestCase {
     }
 
     /**
-     * Calls findBestMoveWithinTime with the position specified by {@code fen} and the maximum search time.
+     * Calls findBestMoveWithinTime with the position specified by {@code fen} and the maximum
+     * search time. The finder reads the time from a fake clock that advances 1 ms on each read.
      */
-    private int findBestMoveWithTime(final String fen, final int maxTime) throws ParseException {
-        AlphaBetaFinder finder = TestUtils.setupFinder(fen);
+    private int findBestMoveWithTime(final String fen, final long maxTime) throws ParseException {
+        AlphaBetaFinder finder = TestUtils.setupFinder(fen, new FakeClock(1));
         return finder.findBestMoveWithinTime(maxTime);
+    }
+
+    /**
+     * Returns the number of legal moves in the position specified by {@code fen}.
+     */
+    private static int rootMoves(final String fen) throws ParseException {
+        return new FullMoveGenerator().generateMoves(FenParser.parse(fen), 0);
+    }
+
+    /**
+     * Returns the largest time budget that lets findBestMoveWithinTime finish {@code depth},
+     * but not start the next depth, when the clock advances 1 ms on each read.
+     * <p>
+     * The finder reads the clock once when it starts. For each depth, it reads the clock four
+     * times: at the start of the depth, at the start of the root move loop, at the end of the
+     * depth, and to compute the time used so far. From depth 2, it also reads the clock once
+     * per root move, to check the time. After each depth, it starts the next depth only if
+     * three times the time of the last depth is less than the time left.
+     */
+    private static long budgetForDepth(final int rootMoves, final int depth) {
+        long usedTime = 4;
+        long depthTime = 2;
+        for (int d = 2; d <= depth; d++) {
+            usedTime += 4 + rootMoves;
+            depthTime = 2 + rootMoves;
+        }
+        return usedTime + 3 * depthTime;
     }
 
     /**

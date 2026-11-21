@@ -10,3 +10,13 @@
 - Source: the alpha-beta algorithm needs starting bounds that no score can reach,
   otherwise the first comparison at a node cannot improve on them. Confirmed by
   the maintainer. No ADR records this.
+
+## Time limit
+
+- `AlphaBetaFinder.findBestMoveWithinTime` MUST return a legal move whenever the
+  position has one, even when the time is out before the search starts.
+- Depth 1 MUST NOT abort on time, because no earlier depth has a move to fall
+  back on.
+- Source: `AbstractMoveCommand` makes the returned move and sends it to XBoard
+  without checking it, so a 0 becomes an illegal move in the game. Confirmed by
+  the maintainer. No ADR records this.
