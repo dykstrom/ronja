@@ -52,7 +52,7 @@ abstract class MirrorSymmetryProperties extends AbstractTestCase {
     private static final int SEARCH_DEPTH = 2;
 
     private final FullMoveGenerator generator = new FullMoveGenerator();
-    private final Evaluator evaluator = new Evaluator();
+    private final Evaluator evaluator = new MaterialEvaluator();
 
     /**
      * Returns the number of random games to check for each property, except the best move property.

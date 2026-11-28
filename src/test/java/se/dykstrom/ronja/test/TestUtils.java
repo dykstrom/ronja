@@ -32,6 +32,12 @@ import se.dykstrom.ronja.common.book.OpeningBook;
 import se.dykstrom.ronja.common.model.Game;
 import se.dykstrom.ronja.common.parser.SanParser;
 import se.dykstrom.ronja.engine.core.AlphaBetaFinder;
+import se.dykstrom.ronja.engine.core.ChessRules;
+import se.dykstrom.ronja.engine.core.Evaluator;
+import se.dykstrom.ronja.engine.core.FullMoveGenerator;
+import se.dykstrom.ronja.engine.core.MaterialEvaluator;
+import se.dykstrom.ronja.engine.core.MoveGenerator;
+import se.dykstrom.ronja.engine.core.Rules;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.awaitility.Awaitility.await;
@@ -151,6 +157,18 @@ public class TestUtils {
     public static AlphaBetaFinder setupFinder(final String fen, final LongSupplier clock) throws ParseException {
         final var game = new Game(OpeningBook.DEFAULT);
         game.setPosition(parse(fen));
-        return new AlphaBetaFinder(game, clock);
+        return new AlphaBetaFinder(game, clock, new FullMoveGenerator(), new MaterialEvaluator(), new ChessRules());
+    }
+
+    /**
+     * Returns a finder for the position {@code fen} that uses the given generator, evaluator and rules.
+     */
+    public static AlphaBetaFinder setupFinder(final String fen,
+                                              final MoveGenerator generator,
+                                              final Evaluator evaluator,
+                                              final Rules rules) throws ParseException {
+        final var game = new Game(OpeningBook.DEFAULT);
+        game.setPosition(parse(fen));
+        return new AlphaBetaFinder(game, System::currentTimeMillis, generator, evaluator, rules);
     }
 }

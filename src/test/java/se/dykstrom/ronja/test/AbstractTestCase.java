@@ -64,6 +64,8 @@ import static se.dykstrom.ronja.common.model.Square.F3_IDX;
 import static se.dykstrom.ronja.common.model.Square.F6_IDX;
 import static se.dykstrom.ronja.common.model.Square.G1_IDX;
 import static se.dykstrom.ronja.common.model.Square.G8_IDX;
+import static se.dykstrom.ronja.common.model.Square.H2_IDX;
+import static se.dykstrom.ronja.common.model.Square.H3_IDX;
 
 /**
  * An abstract base test case for all {@code se.dykstrom.ronja} test cases.
@@ -76,6 +78,7 @@ public abstract class AbstractTestCase {
     protected static final int MOVE_E2E4 = Move.create(PAWN, E2_IDX, E4_IDX);
     protected static final int MOVE_D2D4 = Move.create(PAWN, D2_IDX, D4_IDX);
     protected static final int MOVE_C2C4 = Move.create(PAWN, C2_IDX, C4_IDX);
+    protected static final int MOVE_H2H3 = Move.create(PAWN, H2_IDX, H3_IDX);
     protected static final int MOVE_E7E5 = Move.create(PAWN, E7_IDX, E5_IDX);
     protected static final int MOVE_E7E6 = Move.create(PAWN, E7_IDX, E6_IDX);
     protected static final int MOVE_C7C5 = Move.create(PAWN, C7_IDX, C5_IDX);

@@ -21,6 +21,7 @@ import java.text.ParseException;
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import se.dykstrom.ronja.common.model.Game;
 import se.dykstrom.ronja.common.model.Move;
 import se.dykstrom.ronja.common.model.Position;
 import se.dykstrom.ronja.common.model.Piece;
@@ -408,6 +409,89 @@ public class AlphaBetaFinderTest extends AbstractTestCase {
 
         assertEquals(0, findBestMoveWithTime(FEN_STALEMATED, 50));
         assertEquals(0, findBestMoveWithDepth(FEN_STALEMATED, 2));
+    }
+
+    /**
+     * The finder scores positions with the injected evaluator, not with its own.
+     */
+    @Test
+    public void injectedEvaluatorDecidesTheScores() throws Exception {
+        assertNotEquals(MOVE_H2H3, findBestMoveWithDepth(FEN_START, 1));
+
+        assertEquals(MOVE_H2H3, TestUtils.setupFinder(FEN_START, new FullMoveGenerator(), PREFERS_H3, new ChessRules()).findBestMove(1));
+    }
+
+    /**
+     * The finder searches the moves from the injected generator, not from its own.
+     */
+    @Test
+    public void injectedGeneratorDecidesTheMoves() throws Exception {
+        final int a2a3 = Move.create(PAWN, A2_IDX, A3_IDX);
+        assertNotEquals(a2a3, findBestMoveWithDepth(FEN_START, 1));
+
+        final var generator = onlyMoveAtRoot(a2a3);
+        assertEquals(a2a3, TestUtils.setupFinder(FEN_START, generator, new MaterialEvaluator(), new ChessRules()).findBestMove(1));
+    }
+
+    /**
+     * The finder asks the injected rules whether a position is an illegal check.
+     */
+    @Test
+    public void injectedRulesDecideIllegalChecks() throws Exception {
+        final Rules forbidsH3 = new Rules() {
+            @Override
+            public boolean isIllegalCheck(final Game game) {
+                return hasWhitePawnOnH3(game.getPosition());
+            }
+
+            @Override
+            public boolean isDraw(final Game game) {
+                return false;
+            }
+        };
+
+        final var move = TestUtils.setupFinder(FEN_START, new FullMoveGenerator(), PREFERS_H3, forbidsH3).findBestMove(1);
+        assertNotEquals(MOVE_H2H3, move);
+        assertNotEquals(0, move);
+    }
+
+    /** Scores a white pawn on h3 as one pawn ahead for white, and every other position as equal. */
+    private static final Evaluator PREFERS_H3 = position -> {
+        final int score = hasWhitePawnOnH3(position) ? 1000 : 0;
+        return position.isWhiteMove() ? score : -score;
+    };
+
+    private static boolean hasWhitePawnOnH3(final Position position) {
+        return (position.pawn & position.white & Square.H3) != 0;
+    }
+
+    /**
+     * Returns a generator that generates the real moves, except at the root, where it keeps only {@code move}.
+     */
+    private static MoveGenerator onlyMoveAtRoot(final int move) {
+        final var generator = new FullMoveGenerator();
+        return new MoveGenerator() {
+            @Override
+            public int generateMoves(final Position position, final int depth) {
+                final int numberOfMoves = generator.generateMoves(position, depth);
+                if (depth > 0) {
+                    return numberOfMoves;
+                }
+                final int[] moves = generator.moves(0);
+                for (int i = 0; i < numberOfMoves; i++) {
+                    if (moves[i] == move) {
+                        moves[0] = move;
+                        return 1;
+                    }
+                }
+                throw new IllegalStateException("move not generated at the root");
+            }
+
+            @Override
+            public int[] moves(final int depth) {
+                return generator.moves(depth);
+            }
+        };
     }
 
     /**

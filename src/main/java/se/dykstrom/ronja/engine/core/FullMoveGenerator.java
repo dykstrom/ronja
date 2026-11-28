@@ -51,11 +51,8 @@ import static se.dykstrom.ronja.common.model.Square.indexToId;
  *
  * @author Johan Dykstrom
  */
-public class FullMoveGenerator extends AbstractGenerator {
+public class FullMoveGenerator extends AbstractGenerator implements MoveGenerator {
 
-    public static final int MAX_POSITIONS = 50;
-    public static final int MAX_MOVES = 200;
-    
     public final int[][] moves = new int[MAX_POSITIONS][MAX_MOVES];
     private int positionIndex = 0;
     private int moveIndex = 0;
@@ -132,6 +129,7 @@ public class FullMoveGenerator extends AbstractGenerator {
      * @param depth The current depth in the search tree.
      * @return The 'move index' = number of moves generated.
      */
+    @Override
     public int generateMoves(Position position, int depth) {
         setup(position, depth);
 
@@ -143,6 +141,11 @@ public class FullMoveGenerator extends AbstractGenerator {
         generateRookMoves();
 
         return moveIndex;
+    }
+
+    @Override
+    public int[] moves(int depth) {
+        return moves[depth];
     }
 
     /**

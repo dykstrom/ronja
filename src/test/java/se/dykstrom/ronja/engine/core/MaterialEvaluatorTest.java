@@ -24,14 +24,14 @@ import se.dykstrom.ronja.test.AbstractTestCase;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * This class is for testing class {@code Evaluator} using JUnit.
+ * This class is for testing class {@code MaterialEvaluator} using JUnit.
  *
  * @author Johan Dykstrom
- * @see Evaluator
+ * @see MaterialEvaluator
  */
-public class EvaluatorTest extends AbstractTestCase {
+public class MaterialEvaluatorTest extends AbstractTestCase {
 
-    private final Evaluator evaluator = new Evaluator();
+    private final MaterialEvaluator evaluator = new MaterialEvaluator();
 
     // ------------------------------------------------------------------------
 

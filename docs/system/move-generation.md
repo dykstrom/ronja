@@ -82,7 +82,7 @@ castling rights. The properties are:
 - The attack bitboards of the mirror are the flipped attack bitboards of the other colour
 - The legal moves of the mirror are the mirrored legal moves of the position
 - `Position.withMove` gives mirrored positions for a move and its mirror
-- `Evaluator.evaluate` returns the same score for both
+- `MaterialEvaluator.evaluate` returns the same score for both
 - The best moves at search depth 2 have the same score in both
 
 The last property compares scores, not moves. `AlphaBetaFinder` keeps the first
