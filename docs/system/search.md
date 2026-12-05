@@ -50,6 +50,44 @@ quiet moves. `MaterialEvaluator.evaluate` returns `CHECK_MATE_VALUE` for checkma
 otherwise it sums material and attacked squares. A pawn is worth 1000, a bishop
 pair adds 500, and each attacked square counts 10.
 
+## Scripted search trees
+
+A test can run the finder over a game tree that it writes out, instead of a chess
+position. `ScriptedTree` in `src/test/java/se/dykstrom/ronja/test/` holds such a
+tree. A test builds one with `ScriptedTree.builder()`, or with one of the shapes
+`forcedLine`, `equalMoves` and `uniform`.
+
+- Each move has a label, unique among its siblings. A path is the labels from the
+  root, separated by spaces, such as `"a c"`. The root path is `""`.
+- A test writes each leaf score from the view of the side to move at the root.
+  `FakeEvaluator` negates the score at an odd number of plies below the root.
+- The finder searches the children of a node in the order the test lists them.
+  `ScriptedTree` gives the first child the highest move integer, and the finder
+  sorts each move list highest first.
+- `FakeGenerator` and `FakeEvaluator` read the path from `game.getMoves()`. They
+  throw `AssertionError` when the finder reaches a path that the test did not
+  script.
+- `ScriptedTree.search(LongSupplier)` returns a `ScriptedSearch` with a new game, both
+  fakes, `FakeRules`, and the finder. `FakeEvaluator.leaves()` lists the paths the
+  finder scored, in order.
+
+The moves are knight moves that are not legal, so the board becomes nonsense. That
+is why the search uses `FakeRules`, which never reports an illegal check or a draw.
+No move starts or ends on e1 or e8. A move that removed a king would make the
+attack generator in `Position.withMove` fail.
+
+```java
+ScriptedTree tree = ScriptedTree.builder()
+        .moves("", "a", "b")
+        .moves("a", "c", "d")
+        .moves("b", "e", "f")
+        .score("a c", 3).score("a d", 5).score("b e", 2).score("b f", 9)
+        .build();
+ScriptedSearch search = tree.search(new FakeClock(1));
+assertEquals("a", search.label(search.finder().findBestMove(2)));
+assertEquals(List.of("a c", "a d", "b e"), search.evaluator().leaves());
+```
+
 ## The search bounds
 
 `AlphaBetaFinder` starts each search at `ALPHA_START` and `BETA_START`, which are
