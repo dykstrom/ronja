@@ -171,4 +171,24 @@ public class TestUtils {
         game.setPosition(parse(fen));
         return new AlphaBetaFinder(game, System::currentTimeMillis, generator, evaluator, rules);
     }
+
+    /**
+     * Returns the largest time budget that lets findBestMoveWithinTime finish {@code depth},
+     * but not start the next depth, when the clock advances 1 ms on each read.
+     * <p>
+     * The finder reads the clock once when it starts. For each depth, it reads the clock four
+     * times: at the start of the depth, at the start of the root move loop, at the end of the
+     * depth, and to compute the time used so far. From depth 2, it also reads the clock once
+     * per root move, to check the time. After each depth, it starts the next depth only if
+     * three times the time of the last depth is less than the time left.
+     */
+    public static long budgetForDepth(final int rootMoves, final int depth) {
+        long usedTime = 4;
+        long depthTime = 2;
+        for (int d = 2; d <= depth; d++) {
+            usedTime += 4 + rootMoves;
+            depthTime = 2 + rootMoves;
+        }
+        return usedTime + 3 * depthTime;
+    }
 }

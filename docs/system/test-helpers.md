@@ -13,7 +13,7 @@ that enumerate many positions build them in code instead, from `emptyPosition`.
 
 | Helper | What it does |
 |--------|--------------|
-| `TestUtils` | Shared test functions: regex assertions on lists of lines, reading all input from a reader, writing a temporary book file, and creating an `AlphaBetaFinder` for a FEN position with `setupFinder` |
+| `TestUtils` | Shared test functions: regex assertions on lists of lines, reading all input from a reader, writing a temporary book file, creating an `AlphaBetaFinder` for a FEN position with `setupFinder`, and computing a time budget that lets the finder finish a given depth with `budgetForDepth` |
 | `LoggingConfig` | Sets up `java.util.logging` for the tests. The `pom.xml` passes it to Surefire and Failsafe. It logs the `se` loggers at `FINE` to `target/test.log` |
 | `ListResponse` | A `Response` that keeps every line the engine sends in a list, so command tests can read them |
 | `RandomGames`, `RandomGameRunner` | Play random legal games, and shrink a failing game to a short one |

@@ -39,10 +39,10 @@ read, so the time-limit tests behave the same on every machine. The tests that
 start with `injected` in `AlphaBetaFinderTest` pass their own evaluator, generator
 and rules.
 
-The time budgets in `AlphaBetaFinderTest` depend on how many times the finder
-reads the clock in each depth. The helper `budgetForDepth` in that test counts
-the reads. If you add or remove a clock read in `AlphaBetaFinder`, update that
-count, or the timed tests fail.
+The time budgets in `AlphaBetaFinderTest` and `AlphaBetaFinderScriptedTest`
+depend on how many times the finder reads the clock in each depth.
+`TestUtils.budgetForDepth` counts the reads. If you add or remove a clock read in
+`AlphaBetaFinder`, update that count, or the timed tests fail.
 
 `Move` encodes a move as a single `int`. The bit order is deliberate: the captured
 piece occupies the highest bits, so sorting the raw integers puts captures before
@@ -70,6 +70,13 @@ tree. A test builds one with `ScriptedTree.builder()`, or with one of the shapes
 - `ScriptedTree.search(LongSupplier)` returns a `ScriptedSearch` with a new game, both
   fakes, `FakeRules`, and the finder. `FakeEvaluator.leaves()` lists the paths the
   finder scored, in order.
+
+`AlphaBetaFinderScriptedTest` uses scripted trees to assert exact root scores,
+best moves and scored leaves. Add a test there when you change the search
+algorithm itself. With the best move last at every node, the finder scores
+fewer than b^d leaves from depth 4, because it cuts off on bounds from two or
+more plies up. If a search change raises those counts to b^d, the finder has
+lost these deep cutoffs.
 
 The moves are knight moves that are not legal, so the board becomes nonsense. That
 is why the search uses `FakeRules`, which never reports an illegal check or a draw.
