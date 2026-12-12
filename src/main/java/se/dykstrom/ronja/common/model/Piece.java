@@ -68,4 +68,16 @@ public class Piece {
             default -> throw new IllegalArgumentException("invalid piece: " + symbol);
         };
     }
+
+    public static String name(final int piece) {
+        return switch (piece) {
+            case BISHOP -> "bishop";
+            case KING -> "king";
+            case KNIGHT -> "knight";
+            case PAWN -> "pawn";
+            case QUEEN -> "queen";
+            case ROOK -> "rook";
+            default -> throw new IllegalArgumentException("invalid piece: " + piece);
+        };
+    }
 }

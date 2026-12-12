@@ -24,8 +24,6 @@ import org.junit.jupiter.api.Test;
 import se.dykstrom.ronja.common.book.OpeningBook;
 import se.dykstrom.ronja.common.model.Color;
 import se.dykstrom.ronja.common.model.Game;
-import se.dykstrom.ronja.common.model.Move;
-import se.dykstrom.ronja.common.model.Piece;
 import se.dykstrom.ronja.common.model.Position;
 import se.dykstrom.ronja.common.model.Square;
 import se.dykstrom.ronja.common.parser.CanParser;
@@ -131,9 +129,6 @@ abstract class RandomGameProperties {
         for (int i = 0; i < positions.size(); i++) {
             Position p = positions.get(i);
             for (int move : game.legalMoves().get(i)) {
-                if (Move.getPiece(move) != Piece.PAWN && !Move.isCastling(move)) {
-                    continue;
-                }
                 String san = SanParser.format(p, move);
                 assertEquals(move, SanParser.parse(san, p), san + " in " + FenParser.format(p));
             }

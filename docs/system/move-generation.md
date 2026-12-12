@@ -44,7 +44,7 @@ legal games:
 - The attack bitboards equal a fresh computation by `AttackGenerator`
 - `FenParser.format` and then `FenParser.parse` give back the same position
 - `CanParser.format` and then `CanParser.parse` give back the same move, for every legal move
-- `SanParser.format` and then `SanParser.parse` give back the same move, for pawn moves and castling only
+- `SanParser.format` and then `SanParser.parse` give back the same move
 - `Game.unmakeMove` restores the previous position, attack bitboards included
 - Each side has one king, and the side that just moved is not in check
 

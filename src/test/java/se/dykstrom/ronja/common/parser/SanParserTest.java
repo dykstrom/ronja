@@ -220,6 +220,9 @@ public class SanParserTest extends AbstractTestCase {
         assertEquals("Qff6", format(parse(FEN_TWO_QUEENS), Move.create(QUEEN, F3_IDX, F6_IDX)));
         assertEquals("Nba3", format(parse(FEN_MANY_CAPTURES), Move.create(KNIGHT, B5_IDX, A3_IDX)));
         assertEquals("Nca3", format(parse(FEN_MANY_CAPTURES), Move.create(KNIGHT, C4_IDX, A3_IDX)));
+
+        // The pinned knight on c3 cannot move to d5, so the move needs no file
+        assertEquals("Nd5", format(parse(FEN_PINNED_KNIGHT), Move.create(KNIGHT, F4_IDX, D5_IDX)));
     }
 
     @Test
@@ -275,6 +278,7 @@ public class SanParserTest extends AbstractTestCase {
         assertEquals(Set.of(Square.C6, Square.F3), getAllFromSquares(QUEEN, Square.E4, parse(FEN_TWO_QUEENS)));
         assertEquals(Set.of(Square.A6, Square.D1, Square.D8), getAllFromSquares(ROOK, Square.D6, parse(FEN_MANY_CAPTURES)));
         assertEquals(Set.of(Square.B5, Square.B7, Square.C4), getAllFromSquares(KNIGHT, Square.D6, parse(FEN_MANY_CAPTURES)));
+        assertEquals(Set.of(Square.F4), getAllFromSquares(KNIGHT, Square.D5, parse(FEN_PINNED_KNIGHT)));
     }
 
     @Test
@@ -347,5 +351,78 @@ public class SanParserTest extends AbstractTestCase {
         assertEquals("illegal capture", e.getMessage());
     }
 
-    // TODO: Add more parsing tests.
+    @Test
+    public void shouldParsePieceMoves() throws Exception {
+        assertEquals(Move.create(KNIGHT, G1_IDX, F3_IDX), SanParser.parse("Nf3", parse(FEN_START)));
+        assertEquals(Move.create(QUEEN, H4_IDX, H6_IDX), SanParser.parse("Qh6", parse(FEN_E4_E5_QG4_QH4_NF3)));
+        assertEquals(Move.create(BISHOP, F8_IDX, E7_IDX), SanParser.parse("Be7", parse(FEN_E4_E5_QG4_QH4_NF3)));
+        assertEquals(Move.create(KING, E8_IDX, E7_IDX), SanParser.parse("Ke7", parse(FEN_E4_E5_QG4_QH4_NF3)));
+        assertEquals(Move.create(ROOK, A1_IDX, D1_IDX), SanParser.parse("Rd1", parse(FEN_WQC_OK)));
+    }
+
+    @Test
+    public void shouldParsePieceCaptures() throws Exception {
+        assertEquals(Move.createCapture(KNIGHT, F6_IDX, E4_IDX, PAWN), SanParser.parse("Nxe4", parse(FEN_MIDDLE_GAME_1)));
+        assertEquals(Move.createCapture(BISHOP, B7_IDX, A8_IDX, ROOK), SanParser.parse("Bxa8", parse(FEN_MIDDLE_GAME_1)));
+        assertEquals(Move.createCapture(KING, A7_IDX, B8_IDX, QUEEN), SanParser.parse("Kxb8", parse(FEN_DRAW_2_1)));
+    }
+
+    @Test
+    public void shouldParsePieceMovesWithFromFile() throws Exception {
+        assertEquals(Move.create(QUEEN, C6_IDX, F6_IDX), SanParser.parse("Qcf6", parse(FEN_TWO_QUEENS)));
+        assertEquals(Move.create(QUEEN, F3_IDX, F6_IDX), SanParser.parse("Qff6", parse(FEN_TWO_QUEENS)));
+        assertEquals(Move.createCapture(QUEEN, C6_IDX, E4_IDX, PAWN), SanParser.parse("Qcxe4", parse(FEN_TWO_QUEENS)));
+        assertEquals(Move.create(KNIGHT, B5_IDX, A3_IDX), SanParser.parse("Nba3", parse(FEN_MANY_CAPTURES)));
+        assertEquals(Move.create(KNIGHT, C4_IDX, A3_IDX), SanParser.parse("Nca3", parse(FEN_MANY_CAPTURES)));
+    }
+
+    @Test
+    public void shouldParsePieceMovesWithFromRank() throws Exception {
+        assertEquals(Move.createCapture(KNIGHT, B5_IDX, D6_IDX, ROOK), SanParser.parse("N5xd6", parse(FEN_MANY_CAPTURES)));
+        assertEquals(Move.createCapture(KNIGHT, B7_IDX, D6_IDX, ROOK), SanParser.parse("N7xd6", parse(FEN_MANY_CAPTURES)));
+        assertEquals(Move.createCapture(ROOK, D1_IDX, D6_IDX, ROOK), SanParser.parse("R1xd6+", parse(FEN_MANY_CAPTURES)));
+        assertEquals(Move.createCapture(ROOK, D8_IDX, D6_IDX, ROOK), SanParser.parse("R8xd6+", parse(FEN_MANY_CAPTURES)));
+    }
+
+    @Test
+    public void shouldParsePieceMovesWithFromSquare() throws Exception {
+        assertEquals(Move.createCapture(KNIGHT, C4_IDX, D6_IDX, ROOK), SanParser.parse("Nc4xd6", parse(FEN_MANY_CAPTURES)));
+        assertEquals(Move.create(KNIGHT, G1_IDX, F3_IDX), SanParser.parse("Ng1f3", parse(FEN_START)));
+    }
+
+    @Test
+    public void shouldParsePieceMovesWithCheckOrMate() throws Exception {
+        assertEquals(Move.create(QUEEN, F3_IDX, F1_IDX), SanParser.parse("Qf1+", parse(FEN_TWO_QUEENS)));
+        assertEquals(Move.create(KNIGHT, H6_IDX, F7_IDX), SanParser.parse("Nf7#", parse(FEN_CHECKMATE_2_8)));
+        assertEquals(Move.createCapture(ROOK, A1_IDX, C1_IDX, BISHOP), SanParser.parse("Rxc1#", parse(FEN_CHECKMATE_1_2)));
+    }
+
+    /**
+     * The knight on c3 is pinned, so only the knight on f4 can move to d5, and "Nd5" is not ambiguous.
+     */
+    @Test
+    public void shouldNotCountPinnedPieceWhenParsing() throws Exception {
+        assertEquals(Move.create(KNIGHT, F4_IDX, D5_IDX), SanParser.parse("Nd5", parse(FEN_PINNED_KNIGHT)));
+        assertEquals(Move.create(KNIGHT, F4_IDX, D5_IDX), SanParser.parse("Nfd5", parse(FEN_PINNED_KNIGHT)));
+
+        IllegalMoveException e = assertThrows(IllegalMoveException.class, () -> SanParser.parse("Ncd5", parse(FEN_PINNED_KNIGHT)));
+        assertEquals("illegal move, no knight can move to d5", e.getMessage());
+    }
+
+    @Test
+    public void shouldNotParseInvalidPieceMoves() {
+        IllegalMoveException e = assertThrows(IllegalMoveException.class, () -> SanParser.parse("Nf4", parse(FEN_START)));
+        assertEquals("illegal move, no knight can move to f4", e.getMessage());
+        e = assertThrows(IllegalMoveException.class, () -> SanParser.parse("Qf6", parse(FEN_TWO_QUEENS)));
+        assertEquals("ambiguous move, 2 queens can move to f6", e.getMessage());
+        e = assertThrows(IllegalMoveException.class, () -> SanParser.parse("Nxf3", parse(FEN_START)));
+        assertEquals("illegal capture on f3", e.getMessage());
+        e = assertThrows(IllegalMoveException.class, () -> SanParser.parse("Ne4", parse(FEN_MIDDLE_GAME_1)));
+        assertEquals("missing capture mark, the move captures on e4", e.getMessage());
+        // Castling is O-O, not a king move
+        e = assertThrows(IllegalMoveException.class, () -> SanParser.parse("Kg1", parse(FEN_WKC_OK)));
+        assertEquals("illegal move, no king can move to g1", e.getMessage());
+        e = assertThrows(IllegalMoveException.class, () -> SanParser.parse("Nf9", parse(FEN_START)));
+        assertEquals("syntax error", e.getMessage());
+    }
 }

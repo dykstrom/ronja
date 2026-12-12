@@ -30,6 +30,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.logging.Logger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static se.dykstrom.ronja.common.model.Board.getFile;
 import static se.dykstrom.ronja.common.model.Board.getFileChar;
@@ -49,6 +51,12 @@ public class SanParser extends AbstractMoveParser {
     private static final FullMoveGenerator MOVE_GENERATOR = new FullMoveGenerator();
 
     /**
+     * A piece move: the piece, an optional from file, an optional from rank, an optional
+     * capture mark, the to square, and an optional check or mate mark.
+     */
+    private static final Pattern PIECE_MOVE = Pattern.compile("([BKNRQ])([a-h])?([1-8])?(x)?([a-h][1-8])[+#]?");
+
+    /**
      * Returns {@code true} if the given string of characters is a syntactically
      * valid chess move in standard algebraic notation.
      *
@@ -56,10 +64,10 @@ public class SanParser extends AbstractMoveParser {
      * @return True if the given string is a syntactically valid move.
      */
     public static boolean isMove(String move) {
-        return move.matches("[BKNRQ][a-h]?[1-8]?[x]?[a-h][1-8][+#]?") ||   // Piece move
-               move.matches("([a-h][x])?[a-h][2-7][+#]?") ||               // Pawn move
-               move.matches("([a-h][x])?[a-h][18][=][BNRQ][+#]?") ||       // Promotion
-               move.matches("O-O(-O)?[+#]?");                              // Castling
+        return move.matches("[BKNRQ][a-h]?[1-8]?x?[a-h][1-8][+#]?") ||   // Piece move
+               move.matches("([a-h]x)?[a-h][2-7][+#]?") ||               // Pawn move
+               move.matches("([a-h]x)?[a-h][18]=[BNRQ][+#]?") ||         // Promotion
+               move.matches("O-O(-O)?[+#]?");                            // Castling
     }
 
     // -----------------------------------------------------------------------
@@ -80,8 +88,10 @@ public class SanParser extends AbstractMoveParser {
             return parseCastling(position, Square.G1, Square.G8);
         } else if (isQueenSideCastling(move)) {
             return parseCastling(position, Square.C1, Square.C8);
+        } else if (isPieceMove(move)) {
+            return parsePieceMove(move, position);
         } else {
-            return parseNormalMove(move, position);
+            return parsePawnMove(move, position);
         }
     }
 
@@ -97,25 +107,86 @@ public class SanParser extends AbstractMoveParser {
     }
 
     /**
-     * Parses a move that is not a castling move.
+     * Parses a move by a knight, bishop, rook, queen or king. The move is the only legal move
+     * of that piece to the to square, from the file and rank given, if any. Castling does not
+     * count as a king move.
      */
-    private static int parseNormalMove(String move, Position position) throws IllegalMoveException {
-        long from = 0;
+    private static int parsePieceMove(String move, Position position) throws IllegalMoveException {
+        Matcher matcher = PIECE_MOVE.matcher(move);
+        if (!matcher.matches()) {
+            throw new IllegalMoveException("syntax error");
+        }
+        int piece = Piece.valueOf(matcher.group(1).charAt(0));
+        String fromFile = matcher.group(2);
+        String fromRank = matcher.group(3);
+        boolean captureMark = matcher.group(4) != null;
+        long to = Square.nameToId(matcher.group(5));
+
+        List<Integer> candidates = legalPieceMovesTo(piece, to, position).stream()
+                .filter(candidate -> isFrom(candidate, fromFile, fromRank))
+                .toList();
+
+        String toName = Square.idToName(to);
+        if (candidates.isEmpty()) {
+            throw new IllegalMoveException("illegal move, no " + Piece.name(piece) + " can move to " + toName);
+        }
+        if (candidates.size() > 1) {
+            throw new IllegalMoveException("ambiguous move, " + candidates.size() + " " + Piece.name(piece) + "s can move to " + toName);
+        }
+        int result = candidates.getFirst();
+        validateCaptureMark(result, captureMark, toName);
+        return result;
+    }
+
+    /**
+     * Returns the legal moves of {@code piece} to {@code to} in this position. A move is legal if it
+     * does not leave the king in check, so a pinned piece only counts if it moves along the pin.
+     * Castling does not count as a king move.
+     */
+    private static List<Integer> legalPieceMovesTo(int piece, long to, Position position) {
+        List<Integer> moves = new ArrayList<>();
+        int numberOfMoves = MOVE_GENERATOR.generateMoves(position, 0);
+        for (int moveIndex = 0; moveIndex < numberOfMoves; moveIndex++) {
+            int move = MOVE_GENERATOR.moves[0][moveIndex];
+            if (Move.getPiece(move) == piece && Move.getTo(move) == to && !Move.isCastling(move) && !position.withMove(move).isIllegalCheck()) {
+                moves.add(move);
+            }
+        }
+        return moves;
+    }
+
+    /**
+     * Returns {@code true} if {@code move} starts on {@code fromFile} and {@code fromRank}.
+     * A {@code null} file or rank matches any file or rank.
+     */
+    private static boolean isFrom(int move, String fromFile, String fromRank) {
+        long from = Move.getFrom(move);
+        return (fromFile == null || getFileChar(from) == fromFile.charAt(0))
+               && (fromRank == null || getRank(from) == fromRank.charAt(0) - '0');
+    }
+
+    /**
+     * Verifies that the move has a capture mark if, and only if, it is a capture.
+     */
+    private static void validateCaptureMark(int move, boolean captureMark, String toName) throws IllegalMoveException {
+        if (captureMark && !Move.isCapture(move)) {
+            throw new IllegalMoveException("illegal capture on " + toName);
+        }
+        if (!captureMark && Move.isCapture(move)) {
+            throw new IllegalMoveException("missing capture mark, the move captures on " + toName);
+        }
+    }
+
+    /**
+     * Parses a pawn move.
+     */
+    private static int parsePawnMove(String move, Position position) throws IllegalMoveException {
+        long from;
 
         // True if the move is a capture
         boolean capture = false;
 
-        // Get piece
-        if (move.charAt(0) < 'Z') {
-            // Remove piece name
-            move = move.substring(1);
-
-            // Remove 'x'
-            if (move.startsWith("x")) {
-                move = move.substring(1);
-                capture = true;
-            }
-        } else if (move.contains("x")) {
+        if (move.contains("x")) {
             // Pawn capture
             final var fromFileChar = move.charAt(0);
             // Remove from file and 'x'
@@ -137,9 +208,6 @@ public class SanParser extends AbstractMoveParser {
         if (move.endsWith("+") || move.endsWith("#")) {
             move = move.substring(0, move.length() - 1);
         }
-
-        // Get from square
-        // TODO: Get from square of piece moves.
 
         // Promotion
         int promotedPiece = 0;
@@ -231,6 +299,10 @@ public class SanParser extends AbstractMoveParser {
         return move.equals("O-O");
     }
 
+    private static boolean isPieceMove(String move) {
+        return !move.isEmpty() && Character.isUpperCase(move.charAt(0));
+    }
+
     // -----------------------------------------------------------------------
     // Formatting:
     // -----------------------------------------------------------------------
@@ -320,22 +392,18 @@ public class SanParser extends AbstractMoveParser {
     }
 
     /**
-     * Returns all possible squares, from which a piece of the given type could move to the given to square,
+     * Returns all squares from which a piece of the given type has a legal move to the given to square,
      * in this position.
      *
      * @param piece The piece to move.
      * @param toSquare The square to move to.
      * @param position The current position.
-     * @return All possible from squares.
+     * @return All legal from squares.
      */
     static Set<Long> getAllFromSquares(int piece, long toSquare, Position position) {
         Set<Long> squares = new HashSet<>();
-        int numberOfMoves = MOVE_GENERATOR.generateMoves(position, 0);
-        for (int moveIndex = 0; moveIndex < numberOfMoves; moveIndex++) {
-            int move = MOVE_GENERATOR.moves[0][moveIndex];
-            if (Move.getPiece(move) == piece && Move.getTo(move) == toSquare) {
-                squares.add(Move.getFrom(move));
-            }
+        for (int move : legalPieceMovesTo(piece, toSquare, position)) {
+            squares.add(Move.getFrom(move));
         }
         return squares;
     }

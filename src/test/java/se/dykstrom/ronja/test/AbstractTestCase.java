@@ -279,6 +279,8 @@ public abstract class AbstractTestCase {
     protected static final String FEN_STALEMATE_BEST    = "k7/8/K7/P7/8/8/Rp6/8 w - - 0 1";
     /** Black is stalemated. */
     protected static final String FEN_STALEMATED        = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";
+    /** Both white knights reach d5, but the black bishop on b4 pins the knight on c3. */
+    protected static final String FEN_PINNED_KNIGHT     = "4k3/8/8/8/1b3N2/2N5/8/4K3 w - - 0 1";
     /** White has nine queens and all other pieces, against a bare black king. White to move. */
     protected static final String FEN_MAX_MATERIAL_WHITE = "k7/8/8/8/8/QQQQQQQQ/QRRBBNNK/8 w - - 0 1";
     /** Black has nine queens and all other pieces, against a bare white king. Black to move. */
