@@ -21,6 +21,7 @@ import se.dykstrom.ronja.common.model.Board;
 import se.dykstrom.ronja.common.model.Color;
 import se.dykstrom.ronja.common.model.Game;
 import se.dykstrom.ronja.common.model.Position;
+import se.dykstrom.ronja.common.model.Square;
 import se.dykstrom.ronja.engine.core.FullMoveGenerator;
 
 /**
@@ -114,6 +115,14 @@ public final class PositionUtils {
             return false;
         }
 
+        // If the king can step to a square that is neither occupied by its own pieces nor
+        // attacked, it is not stalemate. This check is cheap, and saves generating all
+        // moves in almost every position. The attack bitboard is exact for the squares
+        // around the king, because a king that is not in check blocks no enemy attack
+        if (hasSafeKingSquare(position, color)) {
+            return false;
+        }
+
         // If we find a move that is not check, it is not stalemate
         int numberOfMoves = MOVE_GENERATOR.generateMoves(position, 0);
         for (int moveIndex = 0; moveIndex < numberOfMoves; moveIndex++) {
@@ -126,6 +135,22 @@ public final class PositionUtils {
     }
 
     /**
+     * Returns {@code true} if the king of side {@code color} has a neighbouring square that
+     * is neither occupied by its own pieces nor attacked by the enemy.
+     */
+    private static boolean hasSafeKingSquare(Position position, Color color) {
+        final long friend = (color == Color.WHITE) ? position.white : position.black;
+        final long attacked = (color == Color.WHITE) ? position.blackAttack : position.whiteAttack;
+        final long king = position.king & friend;
+
+        // The king and the squares beside it, then the ranks above and below
+        final long rank = king | Square.west(king & ~Board.FILE_A) | Square.east(king & ~Board.FILE_H);
+        final long neighbours = (rank | Square.north(rank) | Square.south(rank)) & ~king;
+
+        return (neighbours & ~friend & ~attacked) != 0;
+    }
+
+    /**
      * Returns {@code true} if the given position is a draw by threefold repetition of position.
      *
      * @param position The position to check.
@@ -133,13 +158,19 @@ public final class PositionUtils {
      * @return True if a draw was found.
      */
     private static boolean isDrawByThreefoldRepetition(Position position, Game game) {
+        // The given position is the current one in the game. It can only repeat a position with
+        // the same side to move, which is every second one. And it cannot repeat a position from
+        // before the last pawn move or capture, which is as far back as the half move clock counts.
+        final int last = game.getPositionCount() - 1;
+        final int oldest = Math.max(0, last - game.getPosition().getHalfMoveClock());
+
         int count = 1;
-        int index = game.getPositionCount() - 2;
-        while (index >= 0 && count < 3) {
+        int index = last - 2;
+        while (index >= oldest && count < 3) {
             if (position.equalTo(game.getPositionAt(index))) {
                 count++;
             }
-            index--;
+            index -= 2;
         }
 
         return count >= 3;

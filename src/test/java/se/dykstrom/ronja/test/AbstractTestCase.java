@@ -291,6 +291,20 @@ public abstract class AbstractTestCase {
     protected static final String FEN_STALEMATE_BEST    = "k7/8/K7/P7/8/8/Rp6/8 w - - 0 1";
     /** Black is stalemated. */
     protected static final String FEN_STALEMATED        = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";
+    /** Black is stalemated, with the king on the north edge. */
+    protected static final String FEN_STALEMATED_E8     = "4k3/4P3/4K3/8/8/8/8/8 b - - 0 1";
+    /** White is stalemated, with the king on the south edge. */
+    protected static final String FEN_STALEMATED_E1     = "8/8/8/8/8/4k3/4p3/4K3 w - - 0 1";
+    /** Black is stalemated, with the king on the east edge. The squares a3-a5 across the board are free. */
+    protected static final String FEN_STALEMATED_H4     = "8/8/8/8/5KPk/1R6/8/8 b - - 0 1";
+    /** Black is stalemated, with the king on the west edge. The squares h2 and h4 across the board are free. */
+    protected static final String FEN_STALEMATED_A4     = "8/8/8/8/kPK5/6R1/8/8 b - - 0 1";
+    /** Not stalemate. The black king on the north edge can only move to f7. */
+    protected static final String FEN_ONE_ESCAPE_E8     = "4k3/4P3/3K4/8/8/8/8/8 b - - 0 1";
+    /** Not stalemate. The black king in the corner can only move to g8. */
+    protected static final String FEN_ONE_ESCAPE_H8     = "7k/8/6K1/8/8/8/P7/8 b - - 0 1";
+    /** Not stalemate. The black king cannot move, but the pawn on a3 can. */
+    protected static final String FEN_PAWN_CAN_MOVE     = "4k3/4P3/4K3/8/8/p7/8/8 b - - 0 1";
     /** Both white knights reach d5, but the black bishop on b4 pins the knight on c3. */
     protected static final String FEN_PINNED_KNIGHT     = "4k3/8/8/8/1b3N2/2N5/8/4K3 w - - 0 1";
     /** White has nine queens and all other pieces, against a bare black king. White to move. */

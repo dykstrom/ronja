@@ -70,6 +70,9 @@ Two classes check the properties for different numbers of games:
 Each run draws a new seed. To repeat the games of a failed run, pass the seed
 from the failure as a system property, for example
 `mvn test -Dtest=RandomGameInvariantsTest -Dronja.random.seed=<seed>`.
+`RandomGames` picks each move by its index in the output of
+`FullMoveGenerator`, so a seed repeats the same games only while the generator
+keeps the same move order.
 
 ## Colour-mirror symmetry
 

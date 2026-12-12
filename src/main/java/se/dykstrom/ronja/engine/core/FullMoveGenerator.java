@@ -133,12 +133,14 @@ public class FullMoveGenerator extends AbstractGenerator implements MoveGenerato
     public int generateMoves(Position position, int depth) {
         setup(position, depth);
 
-        generateBishopMoves();
+        // Generate the pieces in the order the search sorts them, highest piece value in the
+        // move first. The list is then nearly sorted, which makes the insertion sort cheap
         generateKingMoves();
-        generateKnightMoves();
-        generatePawnMoves();
         generateQueenMoves();
         generateRookMoves();
+        generateBishopMoves();
+        generateKnightMoves();
+        generatePawnMoves();
 
         return moveIndex;
     }

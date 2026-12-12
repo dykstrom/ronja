@@ -46,7 +46,10 @@ depend on how many times the finder reads the clock in each depth.
 
 `Move` encodes a move as a single `int`. The bit order is deliberate: the captured
 piece occupies the highest bits, so sorting the raw integers puts captures before
-quiet moves. `MaterialEvaluator.evaluate` returns `CHECK_MATE_VALUE` for checkmate,
+quiet moves. `FullMoveGenerator.generateMoves` generates the pieces in the order
+the sort puts them: king, queen, rook, bishop, knight, pawn. The insertion sort
+then gets an almost sorted list, and another order makes the search about 10%
+slower. `MaterialEvaluator.evaluate` returns `CHECK_MATE_VALUE` for checkmate,
 otherwise it sums material and attacked squares. A pawn is worth 1000, a bishop
 pair adds 500, and each attacked square counts 10.
 
@@ -146,6 +149,20 @@ test scripts a mate score for it too. `AlphaBetaFinderScriptedTest` has examples
 The finder evaluates the position at the depth limit, whatever is happening on the
 board. There is no quiescence search, so a capture sequence that crosses the limit
 is scored mid-exchange. This is a known gap, not an oversight.
+
+## The draw rules run at every node
+
+`ChessRules.isDraw` calls `PositionUtils.isDraw` at every node of the search,
+the leaves included. A slow draw rule therefore slows the whole search. Two of
+the rules skip most of their work:
+
+- The stalemate rule returns early if the king can step to a square that its
+  own pieces do not occupy and the enemy does not attack. It generates all
+  moves only when the king has no such square.
+- The repetition rule compares only positions with the same side to move, and
+  only back to the last pawn move or capture.
+
+Without the early return, the stalemate rule took half of the search time.
 
 ## Measuring a search change
 

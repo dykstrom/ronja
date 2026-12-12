@@ -64,6 +64,26 @@ public class PositionUtilsTest extends AbstractTestCase {
     }
 
     @Test
+    public void testIsDrawByStalemate_KingOnEdge() throws Exception {
+        assertEquals("Stalemate", PositionUtils.getDrawType(FenParser.parse(FEN_STALEMATED), game));
+        assertEquals("Stalemate", PositionUtils.getDrawType(FenParser.parse(FEN_STALEMATED_E8), game));
+        assertEquals("Stalemate", PositionUtils.getDrawType(FenParser.parse(FEN_STALEMATED_E1), game));
+        assertEquals("Stalemate", PositionUtils.getDrawType(FenParser.parse(FEN_STALEMATED_H4), game));
+        assertEquals("Stalemate", PositionUtils.getDrawType(FenParser.parse(FEN_STALEMATED_A4), game));
+    }
+
+    @Test
+    public void testIsNotDrawByStalemate_KingHasOneEscape() throws Exception {
+        assertNull(PositionUtils.getDrawType(FenParser.parse(FEN_ONE_ESCAPE_E8), game));
+        assertNull(PositionUtils.getDrawType(FenParser.parse(FEN_ONE_ESCAPE_H8), game));
+    }
+
+    @Test
+    public void testIsNotDrawByStalemate_OtherPieceCanMove() throws Exception {
+        assertNull(PositionUtils.getDrawType(FenParser.parse(FEN_PAWN_CAN_MOVE), game));
+    }
+
+    @Test
     public void testSameColouredBishopsAreInsufficientMaterial() throws Exception {
         assertEquals(INSUFFICIENT, PositionUtils.getDrawType(FenParser.parse(FEN_BISHOPS_LIGHT), game));
         assertEquals(INSUFFICIENT, PositionUtils.getDrawType(FenParser.parse(FEN_BISHOPS_DARK), game));

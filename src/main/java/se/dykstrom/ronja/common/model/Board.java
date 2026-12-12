@@ -101,10 +101,6 @@ public class Board {
      * Returns the population count, that is, the number of pieces on the given bitboard.
      */
     public static int popCount(final long bitboard) {
-        int count = 0;
-        for (long b = bitboard; b != 0; b &= (b - 1)) {
-            count++;
-        }
-        return count;
+        return Long.bitCount(bitboard);
     }
 }

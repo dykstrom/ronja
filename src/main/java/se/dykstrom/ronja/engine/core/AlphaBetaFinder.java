@@ -167,8 +167,10 @@ public class AlphaBetaFinder extends AbstractFinder {
 
         final long stopTime = clock.getAsLong();
         final long elapsedTime = stopTime - startTime;
+        // A search that finishes within the clock's resolution has no meaningful rate
+        final String nps = elapsedTime > 0 ? String.valueOf(Math.round(nodes / (elapsedTime / 1000.0))) : "n/a";
         TLOG.fine(() -> "Evaluated " + nodes + " nodes (depth " + (maxDepth - 1) + ") in " + elapsedTime +
-                        " ms = " + Math.round(nodes / (elapsedTime / 1000.0)) + " nps");
+                        " ms = " + nps + " nps");
         return bestMove;
     }
 
