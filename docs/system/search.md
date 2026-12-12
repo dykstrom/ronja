@@ -114,13 +114,32 @@ caller of `Finder` must do the same.
 
 ## Mate scores
 
-The search does not give a mate the same score at every depth. If the mated
-position is at the depth limit, `MaterialEvaluator.evaluate` scores it as
-`CHECK_MATE_VALUE`, which is minus 1,000,000. If the search goes deeper, every
-move from the mated position leaves the king in check and scores
-`ILLEGAL_CHECK_VALUE`, so the mated position scores minus 2,000,000.
-`AlphaBetaFinderTest.pinInconsistentMateScore_CheckmateInOne` records this, and
-fails if mate scoring changes.
+A mated position scores `CHECK_MATE_VALUE + ply`, which is minus 1,000,000 plus
+the number of moves from the root. A shorter mate therefore scores higher for the
+winning side, and the losing side picks the line that holds out longest.
+
+The search finds a mate in two ways:
+
+- At the depth limit, `MaterialEvaluator.evaluate` returns `CHECK_MATE_VALUE`, and
+  `alphaBeta` adds the ply.
+- Above the depth limit, `alphaBeta` skips each move that leaves the own king in
+  check. A position with no legal move is mated, because `Rules.isDraw` has already
+  caught stalemate.
+
+`findBestMoveWithinTime` stops deepening when the best score at the root reaches
+`AlphaBetaFinder.MATE_THRESHOLD`, which is 999,950, in magnitude. The rule that
+keeps other scores below the threshold is in
+[architecture/search.md](../architecture/search.md).
+
+In a scripted tree, a node with no moves is mated, because `FakeRules` never
+reports a draw. At the depth limit, `FakeEvaluator` scores the node instead, so a
+test scripts a mate score for it too. `AlphaBetaFinderScriptedTest` has examples.
+
+`alphaBeta` computes the ply as `maxDepth` minus the depth left. A test that calls
+`alphaBeta` directly must call `setMaxDepth` with the same depth first. Otherwise
+`maxDepth` is 0, the ply is negative, and mate scores are wrong. The helpers
+`rootScore` in `AlphaBetaFinderScriptedTest` and `alphaBeta` in
+`AlphaBetaFinderTest` do this.
 
 ## No quiescence search
 

@@ -27,7 +27,7 @@ that enumerate many positions build them in code instead, from `emptyPosition`.
 | `FakeClock` | A clock that `AlphaBetaFinderTest` passes to the finder instead of the system clock |
 | `ScriptedTree` | A small game tree that a test writes out. `search(LongSupplier)` returns a `ScriptedSearch` that runs the finder over it |
 | `FakeGenerator`, `FakeEvaluator` | Serve the moves and scores of a `ScriptedTree` to the finder |
-| `FakeRules` | Rules that never report an illegal check or a draw |
+| `FakeRules` | Rules that never report an illegal check or a draw. The search therefore treats a scripted node with no moves as mated |
 | `ScriptedSearch` | The finder and the `FakeEvaluator` of one scripted search |
 
 [search.md](search.md) describes how a test uses the clock and the scripted trees.

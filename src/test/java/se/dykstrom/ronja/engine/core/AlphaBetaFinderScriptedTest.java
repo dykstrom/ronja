@@ -36,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static se.dykstrom.ronja.engine.core.AlphaBetaFinder.ALPHA_START;
 import static se.dykstrom.ronja.engine.core.AlphaBetaFinder.BETA_START;
+import static se.dykstrom.ronja.engine.core.AlphaBetaFinder.MATE_THRESHOLD;
 import static se.dykstrom.ronja.engine.core.Evaluator.CHECK_MATE_VALUE;
 import static se.dykstrom.ronja.engine.core.Evaluator.DRAW_VALUE;
 import static se.dykstrom.ronja.engine.core.Evaluator.ILLEGAL_CHECK_VALUE;
@@ -326,15 +327,151 @@ public class AlphaBetaFinderScriptedTest {
     }
 
     // -----------------------------------------------------------------------
+    // Mate scores, see docs/architecture/search.md
+    // -----------------------------------------------------------------------
+
+    // A node with no scripted moves is mated, because FakeRules never reports a draw.
+    // At the depth limit, the evaluator scores it instead, so the tests script a mate score too.
+
+    /**
+     * A forced line to a mated node at {@code ply}. The search scores the node as
+     * {@code CHECK_MATE_VALUE + ply}, whether the node lies at the depth limit or above it.
+     */
+    @ParameterizedTest(name = "mated at ply {0}, depth {1}")
+    @MethodSource("matedPlyAndDepth")
+    public void mateScoresTheSameAtEveryDepth(final int ply, final int depth) {
+        final var tree = ScriptedTree.builder();
+        for (int p = 0; p < ply; p++) {
+            tree.moves(line(p), "0");
+        }
+        tree.moves(line(ply)).score(line(ply), mateAtLeaf(ply));
+
+        assertEquals(rootView(ply, CHECK_MATE_VALUE + ply), rootScore(tree.build(), depth));
+    }
+
+    private static Stream<Arguments> matedPlyAndDepth() {
+        return IntStream.rangeClosed(1, 4).boxed()
+                .flatMap(ply -> IntStream.rangeClosed(ply, ply + 2).mapToObj(depth -> Arguments.of(ply, depth)));
+    }
+
+    /**
+     * The root side can mate at ply 3 with "long" or at ply 1 with "short". The finder
+     * searches "long" first, and still picks "short".
+     */
+    @ParameterizedTest(name = "depth {0}")
+    @CsvSource({"3", "4"})
+    public void winningSidePicksTheShorterMate(final int depth) {
+        final var tree = ScriptedTree.builder()
+                .moves("", "long", "short")
+                .moves("long", "x")
+                .moves("long x", "m")
+                .moves("long x m").score("long x m", mateAtLeaf(3))
+                .moves("short").score("short", mateAtLeaf(1))
+                .build();
+        final var search = tree.search(new FakeClock(1));
+
+        assertEquals("short", search.label(search.finder().findBestMove(depth)));
+        assertEquals(-(CHECK_MATE_VALUE + 1), rootScore(tree, depth));
+    }
+
+    /**
+     * Every root move loses. After "a" the root side is mated at ply 2, after "b" at ply 4.
+     * The finder picks "b", which holds out longer.
+     */
+    @ParameterizedTest(name = "depth {0}")
+    @CsvSource({"4", "5"})
+    public void losingSidePicksTheLongerMate(final int depth) {
+        final var tree = ScriptedTree.builder()
+                .moves("", "a", "b")
+                .moves("a", "x")
+                .moves("a x").score("a x", mateAtLeaf(2))
+                .moves("b", "x")
+                .moves("b x", "y")
+                .moves("b x y", "z")
+                .moves("b x y z").score("b x y z", mateAtLeaf(4))
+                .build();
+        final var search = tree.search(new FakeClock(1));
+
+        assertEquals("b", search.label(search.finder().findBestMove(depth)));
+        assertEquals(CHECK_MATE_VALUE + 4, rootScore(tree, depth));
+    }
+
+    /**
+     * Depth 1 finds that "a" mates, so iterative deepening stops, although the clock never
+     * advances. Depth 2 would fail, because the tree scripts no moves below depth 1.
+     */
+    @Test
+    public void iterativeDeepeningStopsWhenTheRootSideMates() {
+        final var tree = ScriptedTree.builder()
+                .moves("", "a", "b")
+                .score("a", mateAtLeaf(1)).score("b", 0)
+                .build();
+        final var search = tree.search(new FakeClock(0));
+
+        assertEquals("a", search.label(search.finder().findBestMoveWithinTime(1_000)));
+        assertEquals(List.of("a", "b"), search.evaluator().leaves());
+    }
+
+    /**
+     * Depth 2 finds that the root side is mated after its only move, so iterative deepening
+     * stops, although the clock never advances. Depth 3 would fail, because the tree scripts
+     * no moves below depth 2.
+     */
+    @Test
+    public void iterativeDeepeningStopsWhenTheRootSideIsMated() {
+        final var tree = ScriptedTree.builder()
+                .moves("", "a")
+                .moves("a", "x")
+                .score("a", 0).score("a x", mateAtLeaf(2))
+                .build();
+        final var search = tree.search(new FakeClock(0));
+
+        assertEquals("a", search.label(search.finder().findBestMoveWithinTime(1_000)));
+        assertEquals(List.of("a", "a x"), search.evaluator().leaves());
+    }
+
+    /**
+     * The constants make this test always pass today. It fails if someone later changes a
+     * constant so that a mate score leaves the bounds, or falls below the mate threshold.
+     */
+    @SuppressWarnings("ConstantValue")
+    @Test
+    public void mateScoresLieBetweenTheThresholdAndTheBounds() {
+        for (int ply = 0; ply < MAX_POSITIONS; ply++) {
+            final int score = Math.abs(CHECK_MATE_VALUE + ply);
+            assertTrue(score >= MATE_THRESHOLD, "ply " + ply);
+            assertTrue(score < ILLEGAL_CHECK_VALUE && score < BETA_START, "ply " + ply);
+        }
+        assertTrue(Math.abs(DRAW_VALUE) < MATE_THRESHOLD);
+    }
+
+    // -----------------------------------------------------------------------
     // Helpers
     // -----------------------------------------------------------------------
 
     /**
      * Returns the root score of {@code tree} searched to {@code depth}, from a new search.
+     * The root sits at ply 0, like the root of a real search.
      */
     private static int rootScore(final ScriptedTree tree, final int depth) {
         final ScriptedSearch search = tree.search(new FakeClock(1));
+        search.finder().setMaxDepth(depth);
         return search.finder().alphaBeta(depth, ALPHA_START, BETA_START);
+    }
+
+    /**
+     * Returns the score to script for a mated leaf at {@code ply}, from the root view, so that
+     * {@code FakeEvaluator} returns {@code CHECK_MATE_VALUE} for the mated side.
+     */
+    private static int mateAtLeaf(final int ply) {
+        return rootView(ply, CHECK_MATE_VALUE);
+    }
+
+    /**
+     * Converts {@code score}, from the view of the side to move at {@code ply}, to the root view.
+     */
+    private static int rootView(final int ply, final int score) {
+        return (ply % 2 == 0) ? score : -score;
     }
 
     /**

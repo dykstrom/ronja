@@ -11,6 +11,18 @@
   otherwise the first comparison at a node cannot improve on them. Confirmed by
   the maintainer. No ADR records this.
 
+## Mate scores
+
+- A position where the side to move is checkmated MUST score
+  `CHECK_MATE_VALUE + ply`, where ply is the number of moves from the root. This
+  holds both at the depth limit and above it.
+- A score that is not a mate MUST stay below `AlphaBetaFinder.MATE_THRESHOLD` in
+  magnitude. The threshold is `-CHECK_MATE_VALUE - MoveGenerator.MAX_POSITIONS`,
+  which is 999,950.
+- Source: the finder stops iterative deepening when the best score reaches the
+  threshold, and a shorter mate must score higher than a longer one. Confirmed by
+  the maintainer. No ADR records this.
+
 ## Time limit
 
 - `AlphaBetaFinder.findBestMoveWithinTime` MUST return a legal move whenever the

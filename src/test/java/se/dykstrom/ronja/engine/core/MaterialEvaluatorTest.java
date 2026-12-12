@@ -48,6 +48,19 @@ public class MaterialEvaluatorTest extends AbstractTestCase {
         assertEquals(-2000, evaluator.calculatePieceValues(FenParser.parse(FEN_END_GAME_3)));
     }
 
+    /**
+     * Even the most material a side can have scores far below a mate. See the rule "Mate scores"
+     * in docs/architecture/search.md.
+     */
+    @Test
+    public void maxMaterialScoresBelowTheMateThreshold() throws Exception {
+        final int white = evaluator.evaluate(FenParser.parse(FEN_MAX_MATERIAL_WHITE));
+        final int black = evaluator.evaluate(FenParser.parse(FEN_MAX_MATERIAL_BLACK));
+
+        assertTrue(white > 100_000 && white < AlphaBetaFinder.MATE_THRESHOLD, "white " + white);
+        assertTrue(black > 100_000 && black < AlphaBetaFinder.MATE_THRESHOLD, "black " + black);
+    }
+
     @Test
     public void testCalculateAttackedSquares() throws Exception {
         assertEquals(0, evaluator.calculateAttackedSquares(FenParser.parse(FEN_START)));

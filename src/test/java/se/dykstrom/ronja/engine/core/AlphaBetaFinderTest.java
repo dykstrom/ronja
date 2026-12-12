@@ -92,7 +92,8 @@ public class AlphaBetaFinderTest extends AbstractTestCase {
     }
 
     /**
-     * Tests calling alphaBeta with positions that are already checkmate.
+     * Tests calling alphaBeta with positions that are already checkmate. The mated position is
+     * the root, at ply 0.
      */
     @Test
     public void testAlphaBeta_CheckmateInZero() throws Exception {
@@ -114,12 +115,13 @@ public class AlphaBetaFinderTest extends AbstractTestCase {
 
     /**
      * Tests calling alphaBeta with positions that result in forced checkmate in one move.
+     * The opponent is mated at ply 1.
      */
     @Test
     public void testAlphaBeta_CheckmateInOne() throws Exception {
-        assertEquals(-Evaluator.CHECK_MATE_VALUE, alphaBeta(FEN_CHECKMATE_1_2, 2));
-        assertEquals(-Evaluator.CHECK_MATE_VALUE, alphaBeta(FEN_CHECKMATE_2_8, 2));
-        assertEquals(-Evaluator.CHECK_MATE_VALUE, alphaBeta(FEN_CHECKMATE_3_2, 2));
+        assertEquals(-(Evaluator.CHECK_MATE_VALUE + 1), alphaBeta(FEN_CHECKMATE_1_2, 2));
+        assertEquals(-(Evaluator.CHECK_MATE_VALUE + 1), alphaBeta(FEN_CHECKMATE_2_8, 2));
+        assertEquals(-(Evaluator.CHECK_MATE_VALUE + 1), alphaBeta(FEN_CHECKMATE_3_2, 2));
     }
 
     /**
@@ -135,12 +137,13 @@ public class AlphaBetaFinderTest extends AbstractTestCase {
 
     /**
      * Tests calling alphaBeta with positions that result in forced checkmate in two moves.
+     * The side to move is mated at ply 2.
      */
     @Test
     public void testAlphaBeta_CheckmateInTwo() throws Exception {
-        assertEquals(Evaluator.CHECK_MATE_VALUE, alphaBeta(FEN_CHECKMATE_1_1, 3));
-        assertEquals(Evaluator.CHECK_MATE_VALUE, alphaBeta(FEN_CHECKMATE_2_7, 3));
-        assertEquals(Evaluator.CHECK_MATE_VALUE, alphaBeta(FEN_CHECKMATE_3_1, 3));
+        assertEquals(Evaluator.CHECK_MATE_VALUE + 2, alphaBeta(FEN_CHECKMATE_1_1, 3));
+        assertEquals(Evaluator.CHECK_MATE_VALUE + 2, alphaBeta(FEN_CHECKMATE_2_7, 3));
+        assertEquals(Evaluator.CHECK_MATE_VALUE + 2, alphaBeta(FEN_CHECKMATE_3_1, 3));
     }
 
     /**
@@ -364,18 +367,15 @@ public class AlphaBetaFinderTest extends AbstractTestCase {
     }
 
     /**
-     * Pins today's mate scoring, which is not the intended behaviour. The same mate in one scores
-     * {@code -CHECK_MATE_VALUE} at search depth 2, where the mated position is a leaf that the
-     * evaluator scores. From search depth 3, the mated position is searched, every move from it
-     * leaves the king in check, and it scores {@code -ILLEGAL_CHECK_VALUE} instead. Update this
-     * test when mate scoring is made consistent.
+     * The same mate in one scores the same at every search depth. At search depth 2 the evaluator
+     * scores the mated position at the depth limit. From search depth 3 the search finds that the
+     * mated position has no legal move.
      */
     @Test
-    public void pinInconsistentMateScore_CheckmateInOne() throws Exception {
-        assertEquals(-Evaluator.CHECK_MATE_VALUE, alphaBeta(FEN_CHECKMATE_1_2, 2));
-        assertEquals(Evaluator.ILLEGAL_CHECK_VALUE, alphaBeta(FEN_CHECKMATE_1_2, 3));
-        assertEquals(Evaluator.ILLEGAL_CHECK_VALUE, alphaBeta(FEN_CHECKMATE_1_2, 4));
-        assertEquals(Evaluator.ILLEGAL_CHECK_VALUE, alphaBeta(FEN_CHECKMATE_1_2, 5));
+    public void mateScoreIsTheSameAtEveryDepth_CheckmateInOne() throws Exception {
+        for (int depth = 2; depth <= 5; depth++) {
+            assertEquals(-(Evaluator.CHECK_MATE_VALUE + 1), alphaBeta(FEN_CHECKMATE_1_2, depth), "depth " + depth);
+        }
     }
 
     /**
@@ -524,7 +524,8 @@ public class AlphaBetaFinderTest extends AbstractTestCase {
      */
     private int alphaBeta(final String fen, final int depth) throws ParseException {
         AlphaBetaFinder finder = TestUtils.setupFinder(fen);
-        finder.setMaxDepth(depth);
+        // The position searched sits at ply 0, like the root of a real search
+        finder.setMaxDepth(depth - 1);
         return finder.alphaBeta(depth - 1, AlphaBetaFinder.ALPHA_START, AlphaBetaFinder.BETA_START);
     }
 }

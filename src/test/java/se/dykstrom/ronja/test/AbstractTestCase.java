@@ -279,6 +279,10 @@ public abstract class AbstractTestCase {
     protected static final String FEN_STALEMATE_BEST    = "k7/8/K7/P7/8/8/Rp6/8 w - - 0 1";
     /** Black is stalemated. */
     protected static final String FEN_STALEMATED        = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";
+    /** White has nine queens and all other pieces, against a bare black king. White to move. */
+    protected static final String FEN_MAX_MATERIAL_WHITE = "k7/8/8/8/8/QQQQQQQQ/QRRBBNNK/8 w - - 0 1";
+    /** Black has nine queens and all other pieces, against a bare white king. Black to move. */
+    protected static final String FEN_MAX_MATERIAL_BLACK = "8/qrrbbnnk/qqqqqqqq/8/8/8/8/K7 b - - 0 1";
 
     /**
      * Asserts that all given {@code squares} are empty in the given {@code position}.

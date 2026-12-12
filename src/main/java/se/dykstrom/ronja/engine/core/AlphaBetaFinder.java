@@ -44,6 +44,12 @@ public class AlphaBetaFinder extends AbstractFinder {
     static final int ALPHA_START = -3_000_000;
     static final int BETA_START = 3_000_000;
 
+    /**
+     * A score whose magnitude reaches this value is a mate. A mated position scores
+     * {@code CHECK_MATE_VALUE + ply}, and the ply never reaches {@link MoveGenerator#MAX_POSITIONS}.
+     */
+    static final int MATE_THRESHOLD = -CHECK_MATE_VALUE - MoveGenerator.MAX_POSITIONS;
+
     private static final Logger TLOG = Logger.getLogger(AlphaBetaFinder.class.getName());
 
     /** True if debugging this class. */
@@ -248,7 +254,7 @@ public class AlphaBetaFinder extends AbstractFinder {
      * @param score The score of the position.
      */
     private void abortSearchIfEndOfGame(final int bestMove, final int score) {
-        if (Math.abs(score) >= Math.abs(CHECK_MATE_VALUE)) {
+        if (Math.abs(score) >= MATE_THRESHOLD) {
             throw new EndOfGameException(bestMove, score);
         }
     }
@@ -291,7 +297,8 @@ public class AlphaBetaFinder extends AbstractFinder {
             TLOG.finest(enter(depth) + ", alpha = " + alpha + ", beta = " + beta);
         }
 
-        // Check that we do not pass by an end-of-game position
+        // Check that we do not pass by an end-of-game position. The move loop below skips
+        // illegal moves, but the root moves in findBestMove reach this check
         if (rules.isIllegalCheck(game)) {
             if (DEBUG) {
                 TLOG.finest(leave(depth, ILLEGAL_CHECK_VALUE));
@@ -305,9 +312,15 @@ public class AlphaBetaFinder extends AbstractFinder {
             return DRAW_VALUE;
         }
 
+        // The number of moves from the root to this position
+        final int ply = maxDepth - depth;
+
         // If we have reached a leaf node, evaluate the position
         if (depth == 0) {
             int score = evaluator.evaluate(game.getPosition());
+            if (score == CHECK_MATE_VALUE) {
+                score += ply;
+            }
             nodes++;
             if (DEBUG) {
                 TLOG.finest(leave(depth, score));
@@ -316,6 +329,7 @@ public class AlphaBetaFinder extends AbstractFinder {
         }
 
         int bestMove = 0;
+        int legalMoves = 0;
 
         int numberOfMoves = moveGenerator.generateMoves(game.getPosition(), depth);
         sort(depth, numberOfMoves);
@@ -330,6 +344,13 @@ public class AlphaBetaFinder extends AbstractFinder {
 
             // Make the move
             game.makeMove(move);
+
+            // Skip the move if it leaves our own king in check
+            if (rules.isIllegalCheck(game)) {
+                game.unmakeMove();
+                continue;
+            }
+            legalMoves++;
 
             // Calculate the score for the move by searching deeper
             int score = -alphaBeta(depth - 1, -beta, -alpha);
@@ -354,6 +375,14 @@ public class AlphaBetaFinder extends AbstractFinder {
                 bestMove = move;
                 alpha = score;
             }
+        }
+
+        // No legal move, and the position is not a draw, so it is not stalemate either
+        if (legalMoves == 0) {
+            if (DEBUG) {
+                TLOG.finest(leave(depth, CHECK_MATE_VALUE + ply) + " (checkmate)");
+            }
+            return CHECK_MATE_VALUE + ply;
         }
 
         if (DEBUG) {
