@@ -19,10 +19,12 @@ package se.dykstrom.ronja.engine.utils;
 
 import org.junit.jupiter.api.Test;
 import se.dykstrom.ronja.common.book.OpeningBook;
+import se.dykstrom.ronja.common.model.Board;
 import se.dykstrom.ronja.common.model.Game;
 import se.dykstrom.ronja.common.model.Position;
 import se.dykstrom.ronja.common.parser.FenParser;
 import se.dykstrom.ronja.test.AbstractTestCase;
+import se.dykstrom.ronja.test.Mirror;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -33,6 +35,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * @see PositionUtils
  */
 public class PositionUtilsTest extends AbstractTestCase {
+
+    private static final String INSUFFICIENT = "Insufficient mating material";
 
     private final Game game = new Game(OpeningBook.DEFAULT);
 
@@ -57,6 +61,32 @@ public class PositionUtilsTest extends AbstractTestCase {
 
         assertTrue(PositionUtils.isDraw(FenParser.parse(FEN_DRAW_1_2), game));
         assertTrue(PositionUtils.isDraw(FenParser.parse(FEN_ONE_BISHOP), game));
+    }
+
+    @Test
+    public void testSameColouredBishopsAreInsufficientMaterial() throws Exception {
+        assertEquals(INSUFFICIENT, PositionUtils.getDrawType(FenParser.parse(FEN_BISHOPS_LIGHT), game));
+        assertEquals(INSUFFICIENT, PositionUtils.getDrawType(FenParser.parse(FEN_BISHOPS_DARK), game));
+        assertEquals(INSUFFICIENT, PositionUtils.getDrawType(FenParser.parse(FEN_MANY_BISHOPS_DARK), game));
+    }
+
+    @Test
+    public void testMirroredSameColouredBishopsAreInsufficientMaterial() throws Exception {
+        // Mirroring flips the ranks, so bishops on light squares end up on dark squares, and the reverse
+        Position lightToDark = Mirror.mirror(FenParser.parse(FEN_BISHOPS_LIGHT));
+        assertEquals(0, lightToDark.bishop & Board.LIGHT_SQUARES);
+        assertEquals(INSUFFICIENT, PositionUtils.getDrawType(lightToDark, game));
+
+        Position darkToLight = Mirror.mirror(FenParser.parse(FEN_MANY_BISHOPS_DARK));
+        assertEquals(0, darkToLight.bishop & Board.DARK_SQUARES);
+        assertEquals(INSUFFICIENT, PositionUtils.getDrawType(darkToLight, game));
+    }
+
+    @Test
+    public void testMatingMaterialWithBishops() throws Exception {
+        assertNull(PositionUtils.getDrawType(FenParser.parse(FEN_BISHOPS_OPPOSITE), game));
+        assertNull(PositionUtils.getDrawType(FenParser.parse(FEN_BISHOP_VS_KNIGHT), game));
+        assertNull(PositionUtils.getDrawType(FenParser.parse(FEN_BISHOP_PAIR), game));
     }
 
     @Test

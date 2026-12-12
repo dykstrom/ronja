@@ -147,16 +147,16 @@ public final class PositionUtils {
 
     /**
      * Returns {@code true} if the given position is a draw by lack of mating material.
+     * That is the case if the board has, besides the kings, only bishops that all stand
+     * on squares of one colour, whichever side they belong to, or only a single knight.
      */
     private static boolean isDrawByLackOfMatingMaterial(Position position) {
         if (position.pawn == 0 && position.queen == 0 && position.rook == 0) {
-            if (position.knight == 0 && Board.popCount(position.bishop) <= 1) {
+            if (position.knight == 0
+                    && ((position.bishop & Board.LIGHT_SQUARES) == 0 || (position.bishop & Board.DARK_SQUARES) == 0)) {
                 return true;
             }
-            if (position.bishop == 0 && Board.popCount(position.knight) <= 1) {
-                return true;
-            }
-            // TODO: Same colored bishops.
+            return position.bishop == 0 && Board.popCount(position.knight) <= 1;
         }
         return false;
     }

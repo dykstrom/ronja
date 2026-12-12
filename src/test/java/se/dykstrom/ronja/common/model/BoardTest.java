@@ -91,6 +91,18 @@ public class BoardTest extends AbstractTestCase {
     }
 
     @Test
+    public void testSquareColours() {
+        for (int rank = 1; rank <= 8; rank++) {
+            for (int file = 1; file <= 8; file++) {
+                long square = Board.getSquareId(file, rank);
+                boolean dark = (file + rank) % 2 == 0;
+                assertEquals(dark, (square & Board.DARK_SQUARES) != 0, "dark: " + file + "," + rank);
+                assertEquals(!dark, (square & Board.LIGHT_SQUARES) != 0, "light: " + file + "," + rank);
+            }
+        }
+    }
+
+    @Test
     public void testCountPiecesStart() throws Exception {
         Position position = FenParser.parse(FEN_START);
 

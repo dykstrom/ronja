@@ -263,6 +263,18 @@ public abstract class AbstractTestCase {
     protected static final String FEN_TWO_QUEENS        = "5r1k/4Q2p/2q5/p5B1/1pBPP3/5qP1/1P5P/6K1 b - - 0 1";
     /** Just one bishop and the kings. */
     protected static final String FEN_ONE_BISHOP        = "8/8/8/8/4k3/4b3/4K3/8 w - - 0 1";
+    /** One bishop each, both on light squares. A dead draw. */
+    protected static final String FEN_BISHOPS_LIGHT     = "4k3/5b2/8/8/2B5/8/8/4K3 w - - 0 1";
+    /** One bishop each, both on dark squares. A dead draw. */
+    protected static final String FEN_BISHOPS_DARK      = "4kb2/8/8/8/8/8/8/2B1K3 w - - 0 1";
+    /** Three white and two black bishops, all on dark squares. A dead draw. */
+    protected static final String FEN_MANY_BISHOPS_DARK = "3b3k/8/1b6/6B1/8/4B3/8/2B1K3 w - - 0 1";
+    /** One bishop each, on squares of opposite colours. Mate is possible. */
+    protected static final String FEN_BISHOPS_OPPOSITE  = "4k3/5b2/8/8/8/8/8/2B1K3 w - - 0 1";
+    /** A white bishop against a black knight. Mate is possible. */
+    protected static final String FEN_BISHOP_VS_KNIGHT  = "4k3/5n2/8/8/8/8/8/2B1K3 w - - 0 1";
+    /** White has two bishops on squares of opposite colours. Mate is possible. */
+    protected static final String FEN_BISHOP_PAIR       = "4k3/8/8/8/8/8/8/2B1KB2 w - - 0 1";
     /** Black is check mated. Moves can be generated, but will be rejected by the Evaluator. */
     protected static final String FEN_CHECKMATE_0       = "1n1Rkb1r/p4ppp/4q3/4p1B1/4P3/8/PPP2PPP/2K5 b k - 1 17";
     /** An empty board. */

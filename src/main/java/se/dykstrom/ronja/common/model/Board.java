@@ -44,6 +44,13 @@ public class Board {
     public static final long RANK_7 = Square.A7 + Square.B7 + Square.C7 + Square.D7 + Square.E7 + Square.F7 + Square.G7 + Square.H7;
     public static final long RANK_8 = Square.A8 + Square.B8 + Square.C8 + Square.D8 + Square.E8 + Square.F8 + Square.G8 + Square.H8;
 
+    /**
+     * Square colour constants. A1 is a dark square. Each rank is one byte,
+     * and the pattern shifts one file from rank to rank.
+     */
+    public static final long DARK_SQUARES = 0xAA55AA55AA55AA55L;
+    public static final long LIGHT_SQUARES = ~DARK_SQUARES;
+
     private static final long[][] RANKS = {
             {Square.A1, Square.B1, Square.C1, Square.D1, Square.E1, Square.F1, Square.G1, Square.H1},
             {Square.A2, Square.B2, Square.C2, Square.D2, Square.E2, Square.F2, Square.G2, Square.H2},
