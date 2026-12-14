@@ -34,34 +34,10 @@ Running a version older than 0.10.0? See [Old Versions](OLD_VERSIONS.md).
 ## Installation
 
 Download the archive for your platform from the GitHub
-[releases page](https://github.com/dykstrom/ronja/releases). The archive
-name ends with your operating system and architecture, for example
-`ronja-0.10.0-windows-x86_64.zip` or `ronja-0.10.0-macos-arm64.tar.gz`.
-Unpack it into a directory of your choice. Let's call this directory
-`<ronja_home>`.
-
-### XBoard
-
-Find the XBoard resource file `.xboardrc` in your home directory.
-Now find the option `-firstChessProgramNames` in this file. Add a 
-line like the following in the list of chess programs:
-
-    "Ronja" -fcp ./ronja -fd <ronja_home>
-
-### WinBoard
-
-Find your WinBoard .ini file. It will be located somewhere in 
-your home directory in AppData/Roaming. Now find the option 
-`/firstChessProgramNames` in this file. Add a line like the
-following in the list of chess programs:
-
-    "Ronja" -fcp ronja.bat -fd <ronja_home>
-
-### Arena
-
-In Arena, you should go to Engines | Install New Engine... In the 
-dialog that appears, navigate to `<ronja_home>` and select `ronja.bat`.
-In the next dialog, set the type of the engine to Winboard. That's it!
+[releases page](https://github.com/dykstrom/ronja/releases), and unpack
+it into a directory of your choice. Then add Ronja to your chess GUI.
+See [Installation](INSTALLATION.md) for the steps for XBoard, WinBoard,
+Arena, and Cute Chess.
 
 
 ## Log Files

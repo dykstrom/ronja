@@ -13,5 +13,5 @@ archive includes the Java runtime that Ronja needs.
 
 To install an old version, download it from the GitHub
 [releases page](https://github.com/dykstrom/ronja/releases), unzip it into
-a directory of your choice, and follow the [installation](README.md#installation)
-steps in the README.
+a directory of your choice, and follow the [installation](INSTALLATION.md)
+steps.

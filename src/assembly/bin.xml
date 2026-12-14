@@ -15,6 +15,7 @@
             <outputDirectory/>
             <includes>
                 <include>README.md</include>
+                <include>INSTALLATION.md</include>
                 <include>LICENSE</include>
             </includes>
         </fileSet>
