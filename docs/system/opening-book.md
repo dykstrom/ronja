@@ -14,6 +14,14 @@ falls back to `OpeningBook.DEFAULT`, which holds only a few opening moves.
 `OpeningBookConverter`, in the test sources, converts the book between CAN and SAN
 notation.
 
+## Turning the book off
+
+The engine always loads the book, but plays from it only while `Game.isOwnBook` is
+true. The GUI turns it off with the option `OwnBook`, see
+[xboard-protocol.md](xboard-protocol.md). When it is off, the engine searches
+every move, including the first, and `hint` searches too. `bk` still lists the
+book moves, because it only shows the book and plays nothing.
+
 ## Where the book comes from
 
 The book is hand-written. Opening lines are taken from openly available sources on

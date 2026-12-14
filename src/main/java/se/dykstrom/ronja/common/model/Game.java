@@ -67,6 +67,12 @@ public class Game {
     /** A reference to the opening book used in this game. */
     private final OpeningBook book;
 
+    /**
+     * True if the engine plays moves from its own opening book. The GUI sets this with the option
+     * OwnBook. It belongs to the engine, not to one game, so {@link #reset()} keeps it.
+     */
+    private boolean ownBook = true;
+
     /** The game result, or {@code null} if the game has not yet ended. */
     private String result;
 
@@ -296,6 +302,20 @@ public class Game {
      */
     public OpeningBook getBook() {
         return book;
+    }
+
+    /**
+     * Sets whether the engine plays moves from its own opening book.
+     */
+    public void setOwnBook(boolean ownBook) {
+        this.ownBook = ownBook;
+    }
+
+    /**
+     * Returns true if the engine plays moves from its own opening book.
+     */
+    public boolean isOwnBook() {
+        return ownBook;
     }
 
     /**

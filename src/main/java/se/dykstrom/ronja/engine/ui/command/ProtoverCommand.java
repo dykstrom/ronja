@@ -55,6 +55,7 @@ public final class ProtoverCommand extends AbstractCommand {
             response.write("feature colors=0");
             response.write("feature myname=\"" + AppConfig.getEngineName() + "\"");
             response.write("feature name=1");
+            response.write(OptionCommand.ownBookFeature(game.isOwnBook()));
             response.write("feature ping=1");
             response.write("feature playother=1");
             response.write("feature setboard=1");

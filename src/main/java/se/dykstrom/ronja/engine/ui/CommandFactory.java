@@ -40,6 +40,7 @@ import se.dykstrom.ronja.engine.ui.command.MovesCommand;
 import se.dykstrom.ronja.engine.ui.command.NameCommand;
 import se.dykstrom.ronja.engine.ui.command.NewCommand;
 import se.dykstrom.ronja.engine.ui.command.NoPostCommand;
+import se.dykstrom.ronja.engine.ui.command.OptionCommand;
 import se.dykstrom.ronja.engine.ui.command.OtimCommand;
 import se.dykstrom.ronja.engine.ui.command.PingCommand;
 import se.dykstrom.ronja.engine.ui.command.PlayOtherCommand;
@@ -85,6 +86,7 @@ class CommandFactory {
         COMMANDS.put(NameCommand.NAME, NameCommand.class);
         COMMANDS.put(NewCommand.NAME, NewCommand.class);
         COMMANDS.put(NoPostCommand.NAME, NoPostCommand.class);
+        COMMANDS.put(OptionCommand.NAME, OptionCommand.class);
         COMMANDS.put(OtimCommand.NAME, OtimCommand.class);
         COMMANDS.put(PingCommand.NAME, PingCommand.class);
         COMMANDS.put(PlayOtherCommand.NAME, PlayOtherCommand.class);

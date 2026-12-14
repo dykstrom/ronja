@@ -18,9 +18,11 @@
 package se.dykstrom.ronja.engine.ui.command;
 
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import se.dykstrom.ronja.common.book.BookMove;
 import se.dykstrom.ronja.common.book.OpeningBook;
 import se.dykstrom.ronja.common.model.*;
 import se.dykstrom.ronja.common.parser.FenParser;
@@ -41,6 +43,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static se.dykstrom.ronja.common.model.Piece.PAWN;
 import static se.dykstrom.ronja.common.model.Square.A2_IDX;
 import static se.dykstrom.ronja.common.model.Square.A4_IDX;
+import static se.dykstrom.ronja.common.model.Square.H5_IDX;
+import static se.dykstrom.ronja.common.model.Square.H7_IDX;
 import static se.dykstrom.ronja.engine.time.TimeControlType.*;
 import static se.dykstrom.ronja.test.TestUtils.assertContainsRegex;
 
@@ -107,6 +111,25 @@ public class CommandTest extends AbstractTestCase {
     }
 
     @Test
+    public void testHintCommand_OwnBookOff() throws Exception {
+        final var bookGame = createGameWithQuietBookMoveInMateInOne();
+        bookGame.setOwnBook(false);
+        ListResponse response = new ListResponse();
+        Command command = new HintCommand(null, response, bookGame);
+        command.execute();
+        assertEquals(List.of("Hint: Rxc1#"), response.getList());
+    }
+
+    @Test
+    public void testHintCommand_OwnBookOn() throws Exception {
+        final var bookGame = createGameWithQuietBookMoveInMateInOne();
+        ListResponse response = new ListResponse();
+        Command command = new HintCommand(null, response, bookGame);
+        command.execute();
+        assertEquals(List.of("Hint: h5"), response.getList());
+    }
+
+    @Test
     public void testForceCommand() {
         Command command = new ForceCommand(null, new ListResponse(), game);
         command.execute();
@@ -123,6 +146,54 @@ public class CommandTest extends AbstractTestCase {
         assertEquals("*", game.getResult());
         assertNotNull(game.getStartTime());
         assertEquals(TimeData.from(game.getTimeControl()), game.getTimeData());
+    }
+
+    @Test
+    public void testNewCommand_KeepsOwnBook() {
+        game.setOwnBook(false);
+        Command command = new NewCommand(null, new ListResponse(), game);
+        command.execute();
+        assertFalse(game.isOwnBook());
+    }
+
+    @Test
+    public void testOptionCommand_OwnBook() throws Exception {
+        assertTrue(game.isOwnBook());
+        ListResponse response = new ListResponse();
+        new OptionCommand("OwnBook=0", response, game).execute();
+        assertFalse(game.isOwnBook());
+        new OptionCommand("OwnBook=1", response, game).execute();
+        assertTrue(game.isOwnBook());
+        new OptionCommand("OwnBook=false", response, game).execute();
+        assertFalse(game.isOwnBook());
+        new OptionCommand("OwnBook=true", response, game).execute();
+        assertTrue(game.isOwnBook());
+        new OptionCommand("OwnBook = FALSE", response, game).execute();
+        assertFalse(game.isOwnBook());
+        assertTrue(response.getList().isEmpty());
+    }
+
+    @Test
+    public void testOptionCommand_InvalidArguments() {
+        final var response = new ListResponse();
+        assertThrows(InvalidCommandException.class, () -> new OptionCommand(null, response, game));
+        assertThrows(InvalidCommandException.class, () -> new OptionCommand("OwnBook", response, game));
+        assertThrows(InvalidCommandException.class, () -> new OptionCommand("OwnBook=", response, game));
+        assertThrows(InvalidCommandException.class, () -> new OptionCommand("OwnBook=2", response, game));
+        assertThrows(InvalidCommandException.class, () -> new OptionCommand("Ponder=1", response, game));
+        assertTrue(game.isOwnBook());
+    }
+
+    @Test
+    public void testProtoverCommand_DeclaresOwnBook() throws Exception {
+        ListResponse response = new ListResponse();
+        new ProtoverCommand("2", response, game).execute();
+        assertContainsRegex("^feature option=\"OwnBook -check 1\"$", response.getList());
+
+        game.setOwnBook(false);
+        response = new ListResponse();
+        new ProtoverCommand("2", response, game).execute();
+        assertContainsRegex("^feature option=\"OwnBook -check 0\"$", response.getList());
     }
 
     @Test
@@ -228,6 +299,23 @@ public class CommandTest extends AbstractTestCase {
         command.execute();
         assertEquals(2, response.getList().size());
         assertTrue(response.getList().containsAll(List.of("move a1c1", "0-1 {Black mates}")));
+    }
+
+    @Test
+    public void testGoCommand_OwnBookOn() throws Exception {
+        final var bookGame = createGameWithQuietBookMoveInMateInOne();
+        ListResponse response = new ListResponse();
+        new GoCommand(null, response, bookGame).execute();
+        assertEquals(List.of("move h7h5"), response.getList());
+    }
+
+    @Test
+    public void testGoCommand_OwnBookOff() throws Exception {
+        final var bookGame = createGameWithQuietBookMoveInMateInOne();
+        bookGame.setOwnBook(false);
+        ListResponse response = new ListResponse();
+        new GoCommand(null, response, bookGame).execute();
+        assertEquals(List.of("move a1c1", "0-1 {Black mates}"), response.getList());
     }
 
     @Test
@@ -572,5 +660,19 @@ public class CommandTest extends AbstractTestCase {
     @Test
     public void testUserMoveCommand_NoArgument() {
         assertThrows(InvalidCommandException.class, () -> new UserMoveCommand(null, new ListResponse(), game).execute());
+    }
+
+    /**
+     * Returns a game in a position where black mates in one, with a book that suggests a quiet
+     * pawn move instead. The move the engine plays shows whether it used the book.
+     */
+    private Game createGameWithQuietBookMoveInMateInOne() throws Exception {
+        final var position = FenParser.parse(FEN_CHECKMATE_1_2);
+        final var bookMove = new BookMove(Move.create(PAWN, H7_IDX, H5_IDX), 100);
+        final var bookGame = new Game(new OpeningBook(Map.of(position, List.of(bookMove))));
+        bookGame.setPosition(position);
+        bookGame.setTimeControl(TC_0_0_0_100);
+        bookGame.setTimeData(TD_0_0_0_100);
+        return bookGame;
     }
 }

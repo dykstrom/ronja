@@ -41,6 +41,7 @@ import static java.util.regex.Pattern.quote;
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static se.dykstrom.ronja.test.TestUtils.assertContainsRegex;
 
@@ -177,6 +178,26 @@ public class XBoardProtocolIT extends AbstractTestCase {
         assertContainsRegex("feature myname=\"" + ENGINE_NAME + "\"", list);
         assertContainsRegex("feature done=1", list);
         writer.println("new");
+        writer.println("quit");
+    }
+
+    /**
+     * Tests that the engine declares the OwnBook option, and accepts a value for it without an error.
+     */
+    @Test
+    public void testOwnBookOption() throws Exception {
+        writer.println("xboard");
+        writer.println("protover 2");
+        List<String> list = readAllInput();
+        assertContainsRegex(quote("feature option=\"OwnBook -check 1\""), list);
+        writer.println("accepted option");
+        writer.println("accepted done");
+        writer.println("option OwnBook=0");
+        writer.println("new");
+        writer.println("ping 1");
+        list = readAllInput();
+        assertContainsRegex("pong 1", list);
+        assertTrue(list.stream().noneMatch(line -> line.startsWith("Error")), "Unexpected error: " + list);
         writer.println("quit");
     }
 

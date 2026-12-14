@@ -48,6 +48,7 @@ public final class HelpCommand extends AbstractCommand {
         response.write("moves     = show the moves made so far");
         response.write("name      = tell the chess engine the name of the opponent");
         response.write("new       = start a new game with the chess engine as black");
+        response.write("option    = set an option, e.g. OwnBook=0 to stop using the opening book");
         response.write("otim      = report the opponent's remaining time in centiseconds");
         response.write("ping      = ping the chess engine");
         response.write("playother = turn force mode off and set the chess engine to");

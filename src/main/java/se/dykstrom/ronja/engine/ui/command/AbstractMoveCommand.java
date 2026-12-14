@@ -54,8 +54,8 @@ public abstract class AbstractMoveCommand extends AbstractCommand {
 
             checkActiveColor(game);
 
-            // Try to find a move in the opening book
-            final int bookMove = game.getBook().findBestMove(position);
+            // Try to find a move in the opening book, if the GUI lets the engine use it
+            final int bookMove = game.isOwnBook() ? game.getBook().findBestMove(position) : 0;
 
             // If no book move found, use Finder to find best move
             final int move;

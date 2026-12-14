@@ -148,6 +148,7 @@ public class CommandFactoryTest {
         assertInstanceOf(NameCommand.class, CommandFactory.create(NameCommand.NAME, "", response, game));
         assertInstanceOf(NewCommand.class, CommandFactory.create(NewCommand.NAME, "", response, game));
         assertInstanceOf(NoPostCommand.class, CommandFactory.create(NoPostCommand.NAME, "", response, game));
+        assertInstanceOf(OptionCommand.class, CommandFactory.create(OptionCommand.NAME, "OwnBook=1", response, game));
         assertInstanceOf(OtimCommand.class, CommandFactory.create(OtimCommand.NAME, "1", response, game));
         assertInstanceOf(PingCommand.class, CommandFactory.create(PingCommand.NAME, "", response, game));
         assertInstanceOf(PlayOtherCommand.class, CommandFactory.create(PlayOtherCommand.NAME, "", response, game));

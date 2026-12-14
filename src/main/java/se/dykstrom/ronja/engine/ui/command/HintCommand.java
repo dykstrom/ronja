@@ -17,7 +17,6 @@
 
 package se.dykstrom.ronja.engine.ui.command;
 
-import se.dykstrom.ronja.common.book.OpeningBook;
 import se.dykstrom.ronja.common.model.Game;
 import se.dykstrom.ronja.common.model.Position;
 import se.dykstrom.ronja.common.parser.SanParser;
@@ -41,10 +40,10 @@ public final class HintCommand extends AbstractCommand {
 
     @Override
     public void execute() {
-        OpeningBook book = game.getBook();
         Position position = game.getPosition();
         if (!PositionUtils.isGameOver(position, game)) {
-            int move = book.findBestMove(position);
+            // Suggest the move the engine would play, so use the book only if the engine does
+            int move = game.isOwnBook() ? game.getBook().findBestMove(position) : 0;
             if (move == 0) {
                 var finder = new AlphaBetaFinder(game);
                 move = finder.findBestMoveWithinTime(50);
