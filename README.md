@@ -40,20 +40,12 @@ See [Installation](INSTALLATION.md) for the steps for XBoard, WinBoard,
 Arena, and Cute Chess.
 
 
-## Building from Source
+## Opening Book
 
-To build Ronja yourself, you need JDK 25 or later, and Maven 3.9.0 or later:
-
-    mvn package
-
-This writes the archive for your platform to the `target` folder.
-
-On Ubuntu and other Linux distributions, note that:
-
-* The Maven package may be too old. Ubuntu 24.04 has Maven 3.8.7. If so,
-  install a newer version from the [Maven website](https://maven.apache.org/download.cgi).
-* The build needs the program `objcopy`. If it is missing, install the
-  package `binutils`.
+Ronja plays the first moves of a game from its own opening book, `book.csv`.
+To make Ronja think about every move instead, turn off the engine option
+`OwnBook` in your chess GUI. The option is on by default. See
+[Installation](INSTALLATION.md) for how to add Ronja to your GUI.
 
 
 ## Log Files
@@ -70,12 +62,20 @@ same folder. When you start Ronja in a terminal on Linux or macOS, it
 prints the folder on a line that starts with `# Log folder`.
 
 
-## Opening Book
+## Building from Source
 
-Ronja plays the first moves of a game from its own opening book, `book.csv`.
-To make Ronja think about every move instead, turn off the engine option
-`OwnBook` in your chess GUI. The option is on by default. See
-[Installation](INSTALLATION.md) for how to add Ronja to your GUI.
+To build Ronja yourself, you need JDK 25 or later, and Maven 3.9.0 or later:
+
+    mvn package
+
+This writes the archive for your platform to the `target` folder.
+
+On Ubuntu and other Linux distributions, note that:
+
+* The Maven package may be too old. Ubuntu 24.04 has Maven 3.8.7. If so,
+  install a newer version from the [Maven website](https://maven.apache.org/download.cgi).
+* The build needs the program `objcopy`. If it is missing, install the
+  package `binutils`.
 
 
 ## Description
@@ -86,7 +86,3 @@ It implements a few of the commonly seen features of chess engines:
 * Iterative deepening
 * Alpha-beta pruning
 * Move ordering
-
-Ronja is designed in an object-oriented way, with classes representing 
-positions, and other entities. This makes the engine rather slow, and
-so may be changed in the future.
