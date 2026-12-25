@@ -90,20 +90,20 @@ public class FullMoveGenerator extends AbstractGenerator implements MoveGenerato
         this.moveIndex = 0;
 
         // Squares occupied by any piece in any color
-        occupied = position.white | position.black;
+        occupied = position.white() | position.black();
 
         // The side to move
         isWhiteMove = position.getActiveColor() == Color.WHITE;
 
         // My pieces, and the enemy's pieces
         if (isWhiteMove) {
-            friend = position.white;
-            foe = position.black;
-            attacked = position.blackAttack;
+            friend = position.white();
+            foe = position.black();
+            attacked = position.blackAttack();
         } else {
-            friend = position.black;
-            foe = position.white;
-            attacked = position.whiteAttack;
+            friend = position.black();
+            foe = position.white();
+            attacked = position.whiteAttack();
         }
 
         // The 'en passant' target square, if any
@@ -214,7 +214,7 @@ public class FullMoveGenerator extends AbstractGenerator implements MoveGenerato
      */
     void generateKingMoves() {
         // There is only one king
-        long fromSquare = position.king & friend;
+        long fromSquare = position.king() & friend;
         int fromIndex = Square.idToIndex(fromSquare);
 
         // Generate possible moves
@@ -245,7 +245,7 @@ public class FullMoveGenerator extends AbstractGenerator implements MoveGenerato
      */
     void generateKnightMoves() {
         // Find all my knights
-        int numberOfKnights = bitboardToIndices(position.knight & friend);
+        int numberOfKnights = bitboardToIndices(position.knight() & friend);
 
         // For each knight, generate possible moves
         for (int knightIndex = 0; knightIndex < numberOfKnights; knightIndex++) {
@@ -352,7 +352,7 @@ public class FullMoveGenerator extends AbstractGenerator implements MoveGenerato
      */
     void generatePawnMoves() {
         // Find the squares of all of my pawns
-        int fromSquareCount = Square.bitboardToIds(position.pawn & friend);
+        int fromSquareCount = Square.bitboardToIds(position.pawn() & friend);
 
         // For each pawn, find all of its 'to' squares
         for (int fromSquareIdx = 0; fromSquareIdx < fromSquareCount; fromSquareIdx++) {
@@ -396,7 +396,7 @@ public class FullMoveGenerator extends AbstractGenerator implements MoveGenerato
      */
     void generateBishopMoves() {
         // Find all my bishops
-        int fromSquareCount = Square.bitboardToIds(position.bishop & friend);
+        int fromSquareCount = Square.bitboardToIds(position.bishop() & friend);
 
         // For each bishop, find all of its 'to' squares
         for (int fromSquareIdx = 0; fromSquareIdx < fromSquareCount; fromSquareIdx++) {
@@ -417,7 +417,7 @@ public class FullMoveGenerator extends AbstractGenerator implements MoveGenerato
      */
     void generateQueenMoves() {
         // Find all my queens
-        int fromSquareCount = Square.bitboardToIds(position.queen & friend);
+        int fromSquareCount = Square.bitboardToIds(position.queen() & friend);
 
         // For each queen, find all of its 'to' squares
         for (int fromSquareIdx = 0; fromSquareIdx < fromSquareCount; fromSquareIdx++) {
@@ -444,7 +444,7 @@ public class FullMoveGenerator extends AbstractGenerator implements MoveGenerato
      */
     void generateRookMoves() {
         // Find all my rooks
-        int fromSquareCount = Square.bitboardToIds(position.rook & friend);
+        int fromSquareCount = Square.bitboardToIds(position.rook() & friend);
 
         // For each rook, find all of its 'to' squares
         for (int fromSquareIdx = 0; fromSquareIdx < fromSquareCount; fromSquareIdx++) {
@@ -705,6 +705,6 @@ public class FullMoveGenerator extends AbstractGenerator implements MoveGenerato
      * Returns {@code true} if the rook is still on its start square, given by {@code square}.
      */
     private boolean isRookOnStartSquare(long square) {
-        return (position.rook & friend & square) != 0;
+        return (position.rook() & friend & square) != 0;
     }
 }

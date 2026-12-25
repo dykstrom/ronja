@@ -86,10 +86,10 @@ public class AttackGenerator extends AbstractGenerator {
         isWhiteAttack = color == Color.WHITE;
 
         // My pieces
-        friend = isWhiteAttack ? position.white : position.black;
+        friend = isWhiteAttack ? position.white() : position.black();
 
         // Squares occupied by any piece in any color
-        occupied = position.white | position.black;
+        occupied = position.white() | position.black();
     }
 
     // ------------------------------------------------------------------------
@@ -121,14 +121,14 @@ public class AttackGenerator extends AbstractGenerator {
      * Returns a bitboard of all squares attacked by my king.
      */
     long getAllKingAttacks() {
-        return KING_MOVES[Square.idToIndex(position.king & friend)];
+        return KING_MOVES[Square.idToIndex(position.king() & friend)];
     }
 
     /**
      * Returns a bitboard of all squares attacked by all my knights.
      */
     long getAllKnightAttacks() {
-        int numberOfKnights = Square.bitboardToIndices(position.knight & friend);
+        int numberOfKnights = Square.bitboardToIndices(position.knight() & friend);
 
         long squares = 0;
         for (int knightIndex = 0; knightIndex < numberOfKnights; knightIndex++) {
@@ -142,7 +142,7 @@ public class AttackGenerator extends AbstractGenerator {
      * Returns a bitboard of all squares attacked by all my pawns.
      */
     long getAllPawnAttacks() {
-        long squares = position.pawn & friend;
+        long squares = position.pawn() & friend;
 
         if (isWhiteAttack) {
             return Square.northWest(squares & NOT_WEST_BORDER) | Square.northEast(squares & NOT_EAST_BORDER);
@@ -157,7 +157,7 @@ public class AttackGenerator extends AbstractGenerator {
      * Returns a bitboard of all squares attacked by all my rooks.
      */
     long getAllRookAttacks() {
-        int count = Square.bitboardToIndices(position.rook & friend);
+        int count = Square.bitboardToIndices(position.rook() & friend);
 
         long squares = 0;
         for (int i = 0; i < count; i++) {
@@ -173,7 +173,7 @@ public class AttackGenerator extends AbstractGenerator {
      * Returns a bitboard of all squares attacked by all my bishops.
      */
     long getAllBishopAttacks() {
-        int count = Square.bitboardToIds(position.bishop & friend);
+        int count = Square.bitboardToIds(position.bishop() & friend);
 
         long squares = 0;
         for (int i = 0; i < count; i++) {
@@ -186,7 +186,7 @@ public class AttackGenerator extends AbstractGenerator {
      * Returns a bitboard of all squares attacked by all my queens.
      */
     long getAllQueenAttacks() {
-        int count = Square.bitboardToIndices(position.queen & friend);
+        int count = Square.bitboardToIndices(position.queen() & friend);
 
         long squares = 0;
         for (int i = 0; i < count; i++) {

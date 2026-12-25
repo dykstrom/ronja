@@ -1,7 +1,7 @@
 # Move generation
 
 `FullMoveGenerator` generates pseudo-legal moves. A generated move can leave the
-mover's king in check, so the caller makes it with `Position.withMove` and drops
+mover's king in check, so the caller makes it with `Position.setAfterMove` and drops
 it if `isIllegalCheck()` returns true. The generator castles only if the
 castling right is set in `Position` and a rook stands on the corner square.
 
@@ -10,7 +10,7 @@ castling right is set in `Position` and a rook stands on the corner square.
 `PerftTest` counts the legal move sequences from the six standard positions on
 the chessprogramming wiki, at depths 1 to 4 or 5, and compares them with the
 published counts. It runs in `mvn test` and takes about one second. A wrong
-count means a chess-rule bug in `FullMoveGenerator`, `Position.withMove` or
+count means a chess-rule bug in `FullMoveGenerator`, `Position.setAfterMove` or
 `AttackGenerator`. Surefire names a failing row by its number, so look up that
 row in the `@CsvSource` to find the position and depth.
 
@@ -46,6 +46,7 @@ legal games:
 - `CanParser.format` and then `CanParser.parse` give back the same move, for every legal move
 - `SanParser.format` and then `SanParser.parse` give back the same move
 - `Game.unmakeMove` restores the previous position, attack bitboards included
+- `Position.makeMove`, which changes the position itself, gives the same position as `Position.setAfterMove` in another instance
 - Each side has one king, and the side that just moved is not in check
 
 Two test helper classes run the games. They use no library:
@@ -84,7 +85,7 @@ castling rights. The properties are:
 - Mirroring a position or a move twice gives back the original
 - The attack bitboards of the mirror are the flipped attack bitboards of the other colour
 - The legal moves of the mirror are the mirrored legal moves of the position
-- `Position.withMove` gives mirrored positions for a move and its mirror
+- `Position.setAfterMove` gives mirrored positions for a move and its mirror
 - `MaterialEvaluator.evaluate` returns the same score for both
 - The best moves at search depth 2 have the same score in both
 

@@ -51,16 +51,17 @@ class MirrorSymmetryTest extends MirrorSymmetryProperties {
         Position actual = Mirror.mirror(FenParser.parse(FEN_PERFT_4));
         assertEquals(FEN_PERFT_4_MIRRORED, FenParser.format(actual));
         assertEquals(expected, actual);
-        assertEquals(expected.whiteAttack, actual.whiteAttack);
-        assertEquals(expected.blackAttack, actual.blackAttack);
+        assertEquals(expected.whiteAttack(), actual.whiteAttack());
+        assertEquals(expected.blackAttack(), actual.blackAttack());
     }
 
     @Test
     void mirrorOfStartPositionIsStartPositionWithBlackToMove() {
-        Position expected = Position.START.withActiveColor(Color.BLACK);
-        Position actual = Mirror.mirror(Position.START);
+        Position expected = Position.start();
+        expected.setActiveColor(Color.BLACK);
+        Position actual = Mirror.mirror(Position.start());
         assertEquals(expected, actual);
-        assertEquals(expected.whiteAttack, actual.whiteAttack);
-        assertEquals(expected.blackAttack, actual.blackAttack);
+        assertEquals(expected.whiteAttack(), actual.whiteAttack());
+        assertEquals(expected.blackAttack(), actual.blackAttack());
     }
 }

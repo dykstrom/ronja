@@ -148,11 +148,20 @@ public class SanParser extends AbstractMoveParser {
         int numberOfMoves = MOVE_GENERATOR.generateMoves(position, 0);
         for (int moveIndex = 0; moveIndex < numberOfMoves; moveIndex++) {
             int move = MOVE_GENERATOR.moves[0][moveIndex];
-            if (Move.getPiece(move) == piece && Move.getTo(move) == to && !Move.isCastling(move) && !position.withMove(move).isIllegalCheck()) {
+            if (Move.getPiece(move) == piece && Move.getTo(move) == to && !Move.isCastling(move) && !isIllegalCheckAfter(move, position)) {
                 moves.add(move);
             }
         }
         return moves;
+    }
+
+    /**
+     * Returns {@code true} if making {@code move} in {@code position} leaves the mover's king in check.
+     */
+    private static boolean isIllegalCheckAfter(int move, Position position) {
+        Position newPosition = position.copy();
+        newPosition.makeMove(move);
+        return newPosition.isIllegalCheck();
     }
 
     /**
@@ -316,10 +325,10 @@ public class SanParser extends AbstractMoveParser {
      */
     public static List<String> format(Position startPosition, int... moves) {
         List<String> formattedMoves = new ArrayList<>(moves.length);
-        Position position = startPosition;
+        Position position = startPosition.copy();
         for (int move : moves) {
             formattedMoves.add(format(position, move));
-            position = position.withMove(move);
+            position.makeMove(move);
         }
         return formattedMoves;
     }
@@ -456,7 +465,8 @@ public class SanParser extends AbstractMoveParser {
 
     private static String formatCheck(int move, Position position) {
         try {
-            Position newPosition = position.withMove(move);
+            Position newPosition = position.copy();
+            newPosition.makeMove(move);
             if (PositionUtils.isCheckMate(newPosition)) {
                 return "#";
             } else if (newPosition.isCheck(newPosition.getActiveColor())) {

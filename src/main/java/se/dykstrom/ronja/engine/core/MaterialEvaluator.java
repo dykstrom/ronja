@@ -63,8 +63,8 @@ public class MaterialEvaluator implements Evaluator {
      * Calculates the value of attacked squares in the given {@code position}.
      */
     public int calculateAttackedSquares(Position position) {
-        int noOfAttackedSquaresWhite = Board.popCount(position.whiteAttack);
-        int noOfAttackedSquaresBlack = Board.popCount(position.blackAttack);
+        int noOfAttackedSquaresWhite = Board.popCount(position.whiteAttack());
+        int noOfAttackedSquaresBlack = Board.popCount(position.blackAttack());
         return (noOfAttackedSquaresWhite - noOfAttackedSquaresBlack) * ATTACKED_SQUARE_VALUE;
     }
 
@@ -74,21 +74,21 @@ public class MaterialEvaluator implements Evaluator {
     public int calculatePieceValues(Position position) {
         int score = 0;
 
-        int noOfBishopsWhite = Board.popCount(position.white & position.bishop);
+        int noOfBishopsWhite = Board.popCount(position.white() & position.bishop());
         score += noOfBishopsWhite * BISHOP_VALUE;
         score += (noOfBishopsWhite > 1) ? BISHOP_PAIR_VALUE : 0;
-        score += Board.popCount(position.white & position.knight) * KNIGHT_VALUE;
-        score += Board.popCount(position.white & position.queen) * QUEEN_VALUE;
-        score += Board.popCount(position.white & position.pawn) * PAWN_VALUE;
-        score += Board.popCount(position.white & position.rook) * ROOK_VALUE;
+        score += Board.popCount(position.white() & position.knight()) * KNIGHT_VALUE;
+        score += Board.popCount(position.white() & position.queen()) * QUEEN_VALUE;
+        score += Board.popCount(position.white() & position.pawn()) * PAWN_VALUE;
+        score += Board.popCount(position.white() & position.rook()) * ROOK_VALUE;
 
-        int noOfBishopsBlack = Board.popCount(position.black & position.bishop);
+        int noOfBishopsBlack = Board.popCount(position.black() & position.bishop());
         score -= noOfBishopsBlack * BISHOP_VALUE;
         score -= (noOfBishopsBlack > 1) ? BISHOP_PAIR_VALUE : 0;
-        score -= Board.popCount(position.black & position.knight) * KNIGHT_VALUE;
-        score -= Board.popCount(position.black & position.queen) * QUEEN_VALUE;
-        score -= Board.popCount(position.black & position.pawn) * PAWN_VALUE;
-        score -= Board.popCount(position.black & position.rook) * ROOK_VALUE;
+        score -= Board.popCount(position.black() & position.knight()) * KNIGHT_VALUE;
+        score -= Board.popCount(position.black() & position.queen()) * QUEEN_VALUE;
+        score -= Board.popCount(position.black() & position.pawn()) * PAWN_VALUE;
+        score -= Board.popCount(position.black() & position.rook()) * ROOK_VALUE;
 
         return score;
     }

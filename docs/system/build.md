@@ -43,7 +43,7 @@ To turn off one check for one method, annotate the method with `@SuppressWarning
 
 | Method | Reason |
 |--------|--------|
-| `Position.withMove` | Its switches update six local bitboards. Splitting them would need an array or a holder object for every move made during the search |
+| `Position.setAfterMove` | Its switches update six local bitboards. Splitting them would need an array or a holder object for every move made during the search |
 | `AlphaBetaFinder.alphaBeta` | It is the core search loop. Eight of its decision points are `if (DEBUG)` trace statements |
 | `AttackGenerator.getDiagonalAttacks` | Splitting it into one method per pair of directions made `SlowFinderTest` about 5% slower |
 

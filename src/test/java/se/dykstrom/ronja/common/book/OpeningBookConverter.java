@@ -120,7 +120,7 @@ public class OpeningBookConverter implements Callable<Integer> {
         final String inputBookMove = fields[1].strip();
         final String inputComment = fields[2].strip();
 
-        Position position = Position.START;
+        Position position = Position.start();
 
         final List<String> outputMoves = new ArrayList<>();
         for (final String inputMove : inputMoves) {
@@ -128,7 +128,7 @@ public class OpeningBookConverter implements Callable<Integer> {
                 final int parsedMove = parseMove(inputMove, position);
                 final String formattedMove = formatMove(parsedMove, position);
                 outputMoves.add(formattedMove);
-                position = position.withMove(parsedMove);
+                position.makeMove(parsedMove);
             }
         }
 

@@ -23,6 +23,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import se.dykstrom.ronja.common.parser.FenParser;
 import se.dykstrom.ronja.common.parser.MoveParser;
 import se.dykstrom.ronja.test.AbstractTestCase;
+import se.dykstrom.ronja.test.TestUtils;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static se.dykstrom.ronja.common.model.Piece.BISHOP;
@@ -46,15 +47,15 @@ public class PositionTest extends AbstractTestCase {
 	 */
     @Test
 	public void testSetAndGetProperties() {
-		p1 = Position.START;
-	    p1 = p1.withActiveColor(Color.WHITE);
-	    p1 = p1.withFullMoveNumber(17);
-	    p1 = p1.withHalfMoveClock(3);
-	    p1 = p1.withEnPassantSquare(0);
-        p1 = p1.withKingSideCastlingAllowed(Color.WHITE, true);
-        p1 = p1.withKingSideCastlingAllowed(Color.BLACK, true);
-        p1 = p1.withQueenSideCastlingAllowed(Color.WHITE, false);
-        p1 = p1.withQueenSideCastlingAllowed(Color.BLACK, false);
+		p1 = Position.start();
+	    p1.setActiveColor(Color.WHITE);
+	    p1.setFullMoveNumber(17);
+	    p1.setHalfMoveClock(3);
+	    p1.setEnPassantSquare(0);
+        p1.setKingSideCastlingAllowed(Color.WHITE, true);
+        p1.setKingSideCastlingAllowed(Color.BLACK, true);
+        p1.setQueenSideCastlingAllowed(Color.WHITE, false);
+        p1.setQueenSideCastlingAllowed(Color.BLACK, false);
 	    assertEquals(Color.WHITE, p1.getActiveColor());
 	    assertEquals(17, p1.getFullMoveNumber());
 	    assertEquals(3, p1.getHalfMoveClock());
@@ -64,15 +65,15 @@ public class PositionTest extends AbstractTestCase {
         assertFalse(p1.isQueenSideCastlingAllowed(Color.WHITE));
         assertFalse(p1.isQueenSideCastlingAllowed(Color.BLACK));
 
-		p1 = Position.START;
-        p1 = p1.withActiveColor(Color.BLACK);
-        p1 = p1.withFullMoveNumber(51);
-        p1 = p1.withHalfMoveClock(0);
-        p1 = p1.withEnPassantSquare(Square.F4);
-        p1 = p1.withKingSideCastlingAllowed(Color.WHITE, true);
-        p1 = p1.withKingSideCastlingAllowed(Color.BLACK, false);
-        p1 = p1.withQueenSideCastlingAllowed(Color.WHITE, true);
-        p1 = p1.withQueenSideCastlingAllowed(Color.BLACK, false);
+		p1 = Position.start();
+        p1.setActiveColor(Color.BLACK);
+        p1.setFullMoveNumber(51);
+        p1.setHalfMoveClock(0);
+        p1.setEnPassantSquare(Square.F4);
+        p1.setKingSideCastlingAllowed(Color.WHITE, true);
+        p1.setKingSideCastlingAllowed(Color.BLACK, false);
+        p1.setQueenSideCastlingAllowed(Color.WHITE, true);
+        p1.setQueenSideCastlingAllowed(Color.BLACK, false);
         assertEquals(Color.BLACK, p1.getActiveColor());
         assertEquals(51, p1.getFullMoveNumber());
         assertEquals(0, p1.getHalfMoveClock());
@@ -82,15 +83,15 @@ public class PositionTest extends AbstractTestCase {
         assertTrue(p1.isQueenSideCastlingAllowed(Color.WHITE));
         assertFalse(p1.isQueenSideCastlingAllowed(Color.BLACK));
 
-		p1 = Position.START;
-        p1 = p1.withActiveColor(Color.WHITE);
-        p1 = p1.withFullMoveNumber(123);
-        p1 = p1.withHalfMoveClock(50);
-        p1 = p1.withEnPassantSquare(Square.H1);
-        p1 = p1.withKingSideCastlingAllowed(Color.WHITE, false);
-        p1 = p1.withKingSideCastlingAllowed(Color.BLACK, false);
-        p1 = p1.withQueenSideCastlingAllowed(Color.WHITE, false);
-        p1 = p1.withQueenSideCastlingAllowed(Color.BLACK, false);
+		p1 = Position.start();
+        p1.setActiveColor(Color.WHITE);
+        p1.setFullMoveNumber(123);
+        p1.setHalfMoveClock(50);
+        p1.setEnPassantSquare(Square.H1);
+        p1.setKingSideCastlingAllowed(Color.WHITE, false);
+        p1.setKingSideCastlingAllowed(Color.BLACK, false);
+        p1.setQueenSideCastlingAllowed(Color.WHITE, false);
+        p1.setQueenSideCastlingAllowed(Color.BLACK, false);
         assertEquals(Color.WHITE, p1.getActiveColor());
         assertEquals(123, p1.getFullMoveNumber());
         assertEquals(50, p1.getHalfMoveClock());
@@ -105,12 +106,12 @@ public class PositionTest extends AbstractTestCase {
 	 * Tests setting the piece and color on a square.
 	 */
     @Test
-	public void testWithPieceAndColor() {
-		Position position = Position.START;
+	public void testSetPieceAndColor() {
+		Position position = Position.start();
 
-        position = position.withPieceAndColor(Square.E4, Piece.KNIGHT, Color.BLACK);
-        position = position.withPieceAndColor(Square.A8, Piece.QUEEN, Color.WHITE);
-        position = position.withPieceAndColor(Square.A1, 0, null);
+        position.setPieceAndColor(Square.E4, Piece.KNIGHT, Color.BLACK);
+        position.setPieceAndColor(Square.A8, Piece.QUEEN, Color.WHITE);
+        position.setPieceAndColor(Square.A1, 0, null);
 
         assertEquals(Piece.KNIGHT, position.getPiece(Square.E4));
         assertEquals(Color.BLACK, position.getColor(Square.E4));
@@ -119,6 +120,34 @@ public class PositionTest extends AbstractTestCase {
         assertEquals(0, position.getPiece(Square.A1));
         assertNull(position.getColor(Square.A1));
 	}
+
+    /**
+     * Tests that changing a copy does not change the original, and the other way around.
+     */
+    @Test
+    public void testCopyIsIndependent() throws Exception {
+        Position original = FenParser.parse(FEN_MIDDLE_GAME_0);
+        Position copy = original.copy();
+        assertEquals(original, copy);
+        assertEquals(original.whiteAttack(), copy.whiteAttack());
+        assertEquals(original.blackAttack(), copy.blackAttack());
+
+        copy.makeMove(MoveParser.parse("h7h6", copy));
+        assertEquals(FenParser.parse(FEN_MIDDLE_GAME_0), original);
+
+        Position secondCopy = original.copy();
+        original.makeMove(MoveParser.parse("h7h6", original));
+        assertEquals(FenParser.parse(FEN_MIDDLE_GAME_0), secondCopy);
+    }
+
+    /**
+     * Tests that changing one start position does not change the next one.
+     */
+    @Test
+    public void testStartReturnsNewInstance() throws Exception {
+        Position.start().makeMove(MoveParser.parse("e2e4", Position.start()));
+        assertEquals(FenParser.parse(FEN_START), Position.start());
+    }
 
     /**
      * Tests that equal positions are equal.
@@ -134,29 +163,29 @@ public class PositionTest extends AbstractTestCase {
 		String d7d5 = "d7d5";
 
 		// The initial positions are equal
-		p1 = Position.START;
-		p2 = Position.START;
+		p1 = Position.start();
+		p2 = Position.start();
 		assertEquals(p1, p2);
 		assertEquals(p2, p1);
-		p1 = p1.withMove(MoveParser.parse(e2e4, p1));
-		p2 = p2.withMove(MoveParser.parse(d2d4, p2));
+		p1.makeMove(MoveParser.parse(e2e4, p1));
+		p2.makeMove(MoveParser.parse(d2d4, p2));
         assertNotEquals(p1, p2);
         assertNotEquals(p2, p1);
 
-		p1 = p1.withMove(MoveParser.parse(e7e5, p1));
-		p2 = p2.withMove(MoveParser.parse(e7e5, p2));
+		p1.makeMove(MoveParser.parse(e7e5, p1));
+		p2.makeMove(MoveParser.parse(e7e5, p2));
         assertNotEquals(p1, p2);
         assertNotEquals(p2, p1);
 
-		p1 = p1.withMove(MoveParser.parse(d2d4, p1));
-		p2 = p2.withMove(MoveParser.parse(e2e4, p2));
+		p1.makeMove(MoveParser.parse(d2d4, p1));
+		p2.makeMove(MoveParser.parse(e2e4, p2));
 
 		// The positions look equal, but have different 'en passant' squares
         assertNotEquals(p1, p2);
         assertNotEquals(p2, p1);
 
-        p1 = p1.withMove(MoveParser.parse(d7d5, p1));
-        p2 = p2.withMove(MoveParser.parse(d7d5, p2));
+        p1.makeMove(MoveParser.parse(d7d5, p1));
+        p2.makeMove(MoveParser.parse(d7d5, p2));
 
         // Now the 'en passant' squares are equal too
 		assertEquals(p1, p2);
@@ -178,17 +207,17 @@ public class PositionTest extends AbstractTestCase {
 		String e8e7 = "e8e7";
 		String e7e8 = "e7e8";
 
-		p1 = Position.START;
-		p1 = p1.withMove(MoveParser.parse(e2e4, p1));
-		p1 = p1.withMove(MoveParser.parse(e7e5, p1));
-		p1 = p1.withMove(MoveParser.parse(e1e2, p1)); // White king forward
-		p1 = p1.withMove(MoveParser.parse(e8e7, p1)); // Black king forward
-		p1 = p1.withMove(MoveParser.parse(e2e1, p1)); // White king back
-		p1 = p1.withMove(MoveParser.parse(e7e8, p1)); // Black king back
+		p1 = Position.start();
+		p1.makeMove(MoveParser.parse(e2e4, p1));
+		p1.makeMove(MoveParser.parse(e7e5, p1));
+		p1.makeMove(MoveParser.parse(e1e2, p1)); // White king forward
+		p1.makeMove(MoveParser.parse(e8e7, p1)); // Black king forward
+		p1.makeMove(MoveParser.parse(e2e1, p1)); // White king back
+		p1.makeMove(MoveParser.parse(e7e8, p1)); // Black king back
 
-		p2 = Position.START;
-		p2 = p2.withMove(MoveParser.parse(e2e4, p2));
-		p2 = p2.withMove(MoveParser.parse(e7e5, p2));
+		p2 = Position.start();
+		p2.makeMove(MoveParser.parse(e2e4, p2));
+		p2.makeMove(MoveParser.parse(e7e5, p2));
 
         assertNotEquals(p1, p2);
         assertNotEquals(p2, p1);
@@ -237,11 +266,11 @@ public class PositionTest extends AbstractTestCase {
     }
 
     @Test
-    public void testWithMove() throws Exception {
+    public void testSetAfterMove() throws Exception {
         p0 = FenParser.parse(FEN_START);
-        p1 = p0.withMove(MoveParser.parse("a2a4", p0));
-        p2 = p1.withMove(MoveParser.parse("g8f6", p1));
-        p3 = p2.withMove(MoveParser.parse("a1a3", p2));
+        p1 = TestUtils.afterMove(p0, MoveParser.parse("a2a4", p0));
+        p2 = TestUtils.afterMove(p1, MoveParser.parse("g8f6", p1));
+        p3 = TestUtils.afterMove(p2, MoveParser.parse("a1a3", p2));
 
         assertPiece(p0, Square.A2, Color.WHITE, Piece.PAWN);
         assertPiece(p0, Square.G8, Color.BLACK, Piece.KNIGHT);
@@ -265,11 +294,11 @@ public class PositionTest extends AbstractTestCase {
     }
 
     @Test
-    public void testWithMoveMiddleGame0() throws Exception {
+    public void testSetAfterMoveMiddleGame0() throws Exception {
         p0 = FenParser.parse(FEN_MIDDLE_GAME_0);
-        p1 = p0.withMove(MoveParser.parse("h7h6", p0));
-        p2 = p1.withMove(MoveParser.parse("g5f4", p1));
-        p3 = p2.withMove(MoveParser.parse("e8c8", p2));
+        p1 = TestUtils.afterMove(p0, MoveParser.parse("h7h6", p0));
+        p2 = TestUtils.afterMove(p1, MoveParser.parse("g5f4", p1));
+        p3 = TestUtils.afterMove(p2, MoveParser.parse("e8c8", p2));
 
         assertPiece(p0, Square.H7, Color.BLACK, Piece.PAWN);
         assertPiece(p0, Square.G5, Color.WHITE, Piece.BISHOP);
@@ -303,7 +332,7 @@ public class PositionTest extends AbstractTestCase {
     public void testMakeMoveWhiteCastling() throws Exception {
         // White king-side castling
         Position originalPosition = FenParser.parse(FEN_WKC_OK);
-        Position castledPosition = originalPosition.withMove(MoveParser.parse("e1g1", originalPosition));
+        Position castledPosition = TestUtils.afterMove(originalPosition, MoveParser.parse("e1g1", originalPosition));
 
         assertEquals(Piece.KING, castledPosition.getPiece(Square.G1));
         assertEquals(Piece.ROOK, castledPosition.getPiece(Square.F1));
@@ -314,7 +343,7 @@ public class PositionTest extends AbstractTestCase {
 
         // White queen-side castling
         originalPosition = FenParser.parse(FEN_WQC_OK);
-        castledPosition = originalPosition.withMove(MoveParser.parse("e1c1", originalPosition));
+        castledPosition = TestUtils.afterMove(originalPosition, MoveParser.parse("e1c1", originalPosition));
         assertEquals(Piece.KING, castledPosition.getPiece(Square.C1));
         assertEquals(Piece.ROOK, castledPosition.getPiece(Square.D1));
         assertFalse(castledPosition.isKingSideCastlingAllowed(Color.WHITE));
@@ -330,7 +359,7 @@ public class PositionTest extends AbstractTestCase {
     public void testMakeMoveBlackCastling() throws Exception {
         // Black king-side castling
         Position originalPosition = FenParser.parse(FEN_BKC_OK);
-        Position castledPosition = originalPosition.withMove(MoveParser.parse("e8g8", originalPosition));
+        Position castledPosition = TestUtils.afterMove(originalPosition, MoveParser.parse("e8g8", originalPosition));
         assertEquals(Piece.KING, castledPosition.getPiece(Square.G8));
         assertEquals(Piece.ROOK, castledPosition.getPiece(Square.F8));
         assertTrue(castledPosition.isKingSideCastlingAllowed(Color.WHITE));
@@ -340,7 +369,7 @@ public class PositionTest extends AbstractTestCase {
 
         // Black queen-side castling
         originalPosition = FenParser.parse(FEN_BQC_OK);
-        castledPosition = originalPosition.withMove(MoveParser.parse("e8c8", originalPosition));
+        castledPosition = TestUtils.afterMove(originalPosition, MoveParser.parse("e8c8", originalPosition));
         assertEquals(Piece.KING, castledPosition.getPiece(Square.C8));
         assertEquals(Piece.ROOK, castledPosition.getPiece(Square.D8));
         assertFalse(castledPosition.isKingSideCastlingAllowed(Color.WHITE)); // White has also castled
@@ -358,7 +387,7 @@ public class PositionTest extends AbstractTestCase {
         assertEquals(Square.D6, originalPosition.getEnPassantSquare());
 
         // Make the 'en passant' move
-        Position resultPosition = originalPosition.withMove(Move.createEnPassant(E5_IDX, D6_IDX));
+        Position resultPosition = TestUtils.afterMove(originalPosition, Move.createEnPassant(E5_IDX, D6_IDX));
 
         // Verify that the white pawn is on d6
         assertEquals(Piece.PAWN, resultPosition.getPiece(Square.D6));
@@ -378,7 +407,7 @@ public class PositionTest extends AbstractTestCase {
         assertEquals(Square.C3, originalPosition.getEnPassantSquare());
 
         // Make the 'en passant' move
-        Position resultPosition = originalPosition.withMove(Move.createEnPassant(D4_IDX, C3_IDX));
+        Position resultPosition = TestUtils.afterMove(originalPosition, Move.createEnPassant(D4_IDX, C3_IDX));
 
         // Verify that the black pawn is on c3
         assertEquals(Piece.PAWN, resultPosition.getPiece(Square.C3));
@@ -397,7 +426,7 @@ public class PositionTest extends AbstractTestCase {
         Position originalPosition = FenParser.parse(FEN_WP_E7F8);
 
         // Make the promotion move
-        Position resultPosition = originalPosition.withMove(Move.createPromotion(E7_IDX, F8_IDX, BISHOP));
+        Position resultPosition = TestUtils.afterMove(originalPosition, Move.createPromotion(E7_IDX, F8_IDX, BISHOP));
 
         // Verify that the white bishop is on f8
         assertEquals(Piece.BISHOP, resultPosition.getPiece(Square.F8));
@@ -416,7 +445,7 @@ public class PositionTest extends AbstractTestCase {
         Position originalPosition = FenParser.parse(FEN_BP_A2A1);
 
         // Make the promotion move
-        Position resultPosition = originalPosition.withMove(Move.createPromotion(A2_IDX, A1_IDX, ROOK));
+        Position resultPosition = TestUtils.afterMove(originalPosition, Move.createPromotion(A2_IDX, A1_IDX, ROOK));
 
         // Verify that the black rook is on a1
         assertEquals(Piece.ROOK,  resultPosition.getPiece(Square.A1));
@@ -440,7 +469,7 @@ public class PositionTest extends AbstractTestCase {
     })
     public void testMakeMoveCaptureRookOnHomeSquare(String fen, String move, String expectedCastling) throws Exception {
         Position position = FenParser.parse(fen);
-        Position resultPosition = position.withMove(MoveParser.parse(move, position));
+        Position resultPosition = TestUtils.afterMove(position, MoveParser.parse(move, position));
         assertEquals(expectedCastling, castlingField(resultPosition));
     }
 
@@ -456,7 +485,7 @@ public class PositionTest extends AbstractTestCase {
     })
     public void testMakeMoveRookCapturesRook(String fen, String move, String expectedCastling) throws Exception {
         Position position = FenParser.parse(fen);
-        Position resultPosition = position.withMove(MoveParser.parse(move, position));
+        Position resultPosition = TestUtils.afterMove(position, MoveParser.parse(move, position));
         assertEquals(expectedCastling, castlingField(resultPosition));
     }
 

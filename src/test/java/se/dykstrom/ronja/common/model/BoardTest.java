@@ -106,33 +106,33 @@ public class BoardTest extends AbstractTestCase {
     public void testCountPiecesStart() throws Exception {
         Position position = FenParser.parse(FEN_START);
 
-        assertEquals(2, Board.popCount(position.white & position.bishop));
-        assertEquals(2, Board.popCount(position.white & position.knight));
-        assertEquals(1, Board.popCount(position.white & position.queen));
-        assertEquals(8, Board.popCount(position.white & position.pawn));
-        assertEquals(2, Board.popCount(position.white & position.rook));
+        assertEquals(2, Board.popCount(position.white() & position.bishop()));
+        assertEquals(2, Board.popCount(position.white() & position.knight()));
+        assertEquals(1, Board.popCount(position.white() & position.queen()));
+        assertEquals(8, Board.popCount(position.white() & position.pawn()));
+        assertEquals(2, Board.popCount(position.white() & position.rook()));
 
-        assertEquals(2, Board.popCount(position.black & position.bishop));
-        assertEquals(2, Board.popCount(position.black & position.knight));
-        assertEquals(1, Board.popCount(position.black & position.queen));
-        assertEquals(8, Board.popCount(position.black & position.pawn));
-        assertEquals(2, Board.popCount(position.black & position.rook));
+        assertEquals(2, Board.popCount(position.black() & position.bishop()));
+        assertEquals(2, Board.popCount(position.black() & position.knight()));
+        assertEquals(1, Board.popCount(position.black() & position.queen()));
+        assertEquals(8, Board.popCount(position.black() & position.pawn()));
+        assertEquals(2, Board.popCount(position.black() & position.rook()));
     }
 
     @Test
     public void testCountPiecesTwoQueens() throws Exception {
         Position position = FenParser.parse(FEN_TWO_QUEENS);
 
-        assertEquals(2, Board.popCount(position.white & position.bishop));
-        assertEquals(0, Board.popCount(position.white & position.knight));
-        assertEquals(1, Board.popCount(position.white & position.queen));
-        assertEquals(5, Board.popCount(position.white & position.pawn));
-        assertEquals(0, Board.popCount(position.white & position.rook));
+        assertEquals(2, Board.popCount(position.white() & position.bishop()));
+        assertEquals(0, Board.popCount(position.white() & position.knight()));
+        assertEquals(1, Board.popCount(position.white() & position.queen()));
+        assertEquals(5, Board.popCount(position.white() & position.pawn()));
+        assertEquals(0, Board.popCount(position.white() & position.rook()));
 
-        assertEquals(0, Board.popCount(position.black & position.bishop));
-        assertEquals(0, Board.popCount(position.black & position.knight));
-        assertEquals(2, Board.popCount(position.black & position.queen));
-        assertEquals(3, Board.popCount(position.black & position.pawn));
-        assertEquals(1, Board.popCount(position.black & position.rook));
+        assertEquals(0, Board.popCount(position.black() & position.bishop()));
+        assertEquals(0, Board.popCount(position.black() & position.knight()));
+        assertEquals(2, Board.popCount(position.black() & position.queen()));
+        assertEquals(3, Board.popCount(position.black() & position.pawn()));
+        assertEquals(1, Board.popCount(position.black() & position.rook()));
     }
 }

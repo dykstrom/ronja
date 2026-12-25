@@ -22,7 +22,6 @@ import se.dykstrom.ronja.common.model.Color;
 import se.dykstrom.ronja.common.model.Piece;
 import se.dykstrom.ronja.common.model.Position;
 import se.dykstrom.ronja.common.model.Square;
-import se.dykstrom.ronja.engine.core.AttackGenerator;
 
 import java.text.ParseException;
 
@@ -35,8 +34,6 @@ import static se.dykstrom.ronja.common.model.Piece.QUEEN;
  * @author Johan Dykstrom
  */
 public class FenParser {
-
-    private static final AttackGenerator ATTACK_GENERATOR = new AttackGenerator();
 
     // -----------------------------------------------------------------------
     // Formatting:
@@ -183,7 +180,7 @@ public class FenParser {
      * Parses the given position specified in FEN format, and returns a {@code Position} object.
      */
     public static Position parse(String fen) throws ParseException {
-        Position position = Position.START;
+        Position position = Position.start();
 
         String[] fields = fen.split(" ");
         if (fields.length != 6) {
@@ -192,25 +189,25 @@ public class FenParser {
 
         try {
             // Field 1 - piece placement
-            position = parsePieces(fields[0], position);
+            parsePieces(fields[0], position);
 
             // Field 2 - active color
-            position = parseActiveColor(fields[1], position);
+            parseActiveColor(fields[1], position);
 
             // Field 3 - castling availability
-            position = parseCastlingAvailability(fields[2], position);
+            parseCastlingAvailability(fields[2], position);
 
             // Field 4 - 'en passant' target square
-            position = parseEnPassantSquare(fields[3], position);
+            parseEnPassantSquare(fields[3], position);
 
             // Field 5 - half move clock
-            position = parseHalfMoveClock(fields[4], position);
+            parseHalfMoveClock(fields[4], position);
 
             // Field 6 - full move number
-            position = parseFullMoveNumber(fields[5], position);
+            parseFullMoveNumber(fields[5], position);
 
             // Update attack bitboards in the parsed position
-            position = updateAttackBitboards(position);
+            position.updateAttackBitboards();
         } catch (ParseException pe) {
             throw pe;
         } catch (Exception e) {
@@ -223,16 +220,15 @@ public class FenParser {
     /**
      * Parses the piece placement sub string.
      */
-    private static Position parsePieces(String s, Position position) throws ParseException {
+    private static void parsePieces(String s, Position position) throws ParseException {
         String[] ranks = s.split("/");
         if (ranks.length != 8) {
             throw new ParseException("invalid number of ranks (" + ranks.length + " != 8)", 0);
         }
 
         for (int r = 8; r > 0; r--) {
-            position = parseRank(r, ranks[8 - r], position);
+            parseRank(r, ranks[8 - r], position);
         }
-        return position;
     }
 
     /**
@@ -241,83 +237,66 @@ public class FenParser {
      * @param r The number of the rank (1-8).
      * @param rank The string to parse for this rank.
      * @param position The position to update with pieces.
-     * @return The updated position.
      */
-    private static Position parseRank(int r, String rank, Position position) {
+    private static void parseRank(int r, String rank, Position position) {
         int f = 1;
         for (int i = 0; i < rank.length(); i++) {
             String s = rank.substring(i, i + 1);
             if (s.matches("[BKNPQR]")) {
-                position = withPieceAndColor(Piece.valueOf(s.charAt(0)), Color.WHITE, f, r, position);
+                position.setPieceAndColor(Board.getSquareId(f, r), Piece.valueOf(s.charAt(0)), Color.WHITE);
                 f++;
             } else if (s.matches("[bknpqr]")) {
-                position = withPieceAndColor(Piece.valueOf(s.charAt(0)), Color.BLACK, f, r, position);
+                position.setPieceAndColor(Board.getSquareId(f, r), Piece.valueOf(s.charAt(0)), Color.BLACK);
                 f++;
             } else {
                 int emptySquaresInRow = Integer.parseInt(s);
                 while (emptySquaresInRow-- > 0) {
-                    position = withPieceAndColor(0, null, f, r, position);
+                    position.setPieceAndColor(Board.getSquareId(f, r), 0, null);
                     f++;
                 }
             }
         }
-        return position;
-    }
-
-    /**
-     * Returns an updated position, with the given {@code piece} and {@code color} at file {@code f} and rank {@code r}.
-     */
-    private static Position withPieceAndColor(int piece, Color color, int f, int r, Position position) {
-        return position.withPieceAndColor(Board.getSquareId(f, r), piece, color);
     }
 
     /**
      * Parses the active color sub string.
      */
-    private static Position parseActiveColor(String s, Position position) {
-        return position.withActiveColor(Color.valueOf(s.charAt(0)));
+    private static void parseActiveColor(String s, Position position) {
+        position.setActiveColor(Color.valueOf(s.charAt(0)));
     }
 
     /**
      * Parses the castling availability sub string.
      */
-    private static Position parseCastlingAvailability(String s, Position position) {
-        return position.withKingSideCastlingAllowed(Color.WHITE, s.indexOf(Piece.toSymbol(KING, Color.WHITE)) != -1)
-                       .withKingSideCastlingAllowed(Color.BLACK, s.indexOf(Piece.toSymbol(KING, Color.BLACK)) != -1)
-                       .withQueenSideCastlingAllowed(Color.WHITE, s.indexOf(Piece.toSymbol(QUEEN, Color.WHITE)) != -1)
-                       .withQueenSideCastlingAllowed(Color.BLACK, s.indexOf(Piece.toSymbol(QUEEN, Color.BLACK)) != -1);
+    private static void parseCastlingAvailability(String s, Position position) {
+        position.setKingSideCastlingAllowed(Color.WHITE, s.indexOf(Piece.toSymbol(KING, Color.WHITE)) != -1);
+        position.setKingSideCastlingAllowed(Color.BLACK, s.indexOf(Piece.toSymbol(KING, Color.BLACK)) != -1);
+        position.setQueenSideCastlingAllowed(Color.WHITE, s.indexOf(Piece.toSymbol(QUEEN, Color.WHITE)) != -1);
+        position.setQueenSideCastlingAllowed(Color.BLACK, s.indexOf(Piece.toSymbol(QUEEN, Color.BLACK)) != -1);
     }
 
     /**
      * Parses the 'en passant' target square sub string.
      */
-    private static Position parseEnPassantSquare(String s, Position position) {
+    private static void parseEnPassantSquare(String s, Position position) {
         if (s.startsWith("-")) {
-            return position.withEnPassantSquare(0);
+            position.setEnPassantSquare(0);
         } else {
-            return position.withEnPassantSquare(Square.nameToId(s));
+            position.setEnPassantSquare(Square.nameToId(s));
         }
     }
 
     /**
      * Parses the half move clock sub string.
      */
-    private static Position parseHalfMoveClock(String s, Position position) {
-        return position.withHalfMoveClock(Integer.parseInt(s));
+    private static void parseHalfMoveClock(String s, Position position) {
+        position.setHalfMoveClock(Integer.parseInt(s));
     }
 
     /**
      * Parses the full move number sub string.
      */
-    private static Position parseFullMoveNumber(String s, Position position) {
-        return position.withFullMoveNumber(Integer.parseInt(s));
-    }
-
-    /**
-     * Returns a position with the attack bitboards updated.
-     */
-    private static Position updateAttackBitboards(Position position) {
-        return position.withAttackBitboards(ATTACK_GENERATOR.getAttackedSquares(Color.WHITE, position),
-                                            ATTACK_GENERATOR.getAttackedSquares(Color.BLACK, position));
+    private static void parseFullMoveNumber(String s, Position position) {
+        position.setFullMoveNumber(Integer.parseInt(s));
     }
 }

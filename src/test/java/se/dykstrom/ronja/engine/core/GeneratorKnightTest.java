@@ -29,6 +29,7 @@ import se.dykstrom.ronja.common.model.Square;
 import se.dykstrom.ronja.common.parser.FenParser;
 import se.dykstrom.ronja.test.AbstractTestCase;
 import se.dykstrom.ronja.test.NaiveGenerator;
+import se.dykstrom.ronja.test.TestUtils;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static se.dykstrom.ronja.common.model.Piece.KNIGHT;
@@ -103,7 +104,7 @@ public class GeneratorKnightTest extends AbstractTestCase {
     @EnumSource(Color.class)
     public void testSquareSweep(Color color) {
         for (int from = 0; from < MAX_SQUARES; from++) {
-            Position position = emptyPosition(color).withPieceAndColor(indexToId(from), KNIGHT, color);
+            Position position = TestUtils.withPiece(emptyPosition(color), indexToId(from), KNIGHT, color);
             List<Integer> expectedMoves = NaiveGenerator.knightMoves(position, from);
 
             MOVE_GENERATOR.setup(position, 0);

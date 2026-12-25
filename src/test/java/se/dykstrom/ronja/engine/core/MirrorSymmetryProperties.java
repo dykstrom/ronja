@@ -31,6 +31,7 @@ import se.dykstrom.ronja.test.Mirror;
 import se.dykstrom.ronja.test.RandomGameRunner;
 import se.dykstrom.ronja.test.RandomGames;
 import se.dykstrom.ronja.test.RandomGames.RandomGame;
+import se.dykstrom.ronja.test.TestUtils;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -39,7 +40,7 @@ import static se.dykstrom.ronja.engine.core.AlphaBetaFinder.BETA_START;
 
 /**
  * Properties that compare every position of a random legal game with its colour mirror, see
- * {@link Mirror}. The move generator, the attack generator and {@code Position.withMove} have
+ * {@link Mirror}. The move generator, the attack generator and {@code Position.setAfterMove} have
  * separate code for white and black, and the mirror gives both the same input. Each test checks
  * one property with {@link RandomGameRunner}. The subclasses {@link MirrorSymmetryTest} and
  * {@link MirrorSymmetryIT} decide how many games to check.
@@ -81,8 +82,8 @@ abstract class MirrorSymmetryProperties extends AbstractTestCase {
     }
 
     @Test
-    void withMoveIsMirrored() {
-        RandomGameRunner.check("withMoveIsMirrored", tries(), this::withMove);
+    void makeMoveIsMirrored() {
+        RandomGameRunner.check("makeMoveIsMirrored", tries(), this::makeMove);
     }
 
     @Test
@@ -101,8 +102,8 @@ abstract class MirrorSymmetryProperties extends AbstractTestCase {
             Position p = positions.get(i);
             Position twice = Mirror.mirror(Mirror.mirror(p));
             assertEquals(p, twice, () -> FenParser.format(p));
-            assertEquals(p.whiteAttack, twice.whiteAttack, () -> "white attacks: " + FenParser.format(p));
-            assertEquals(p.blackAttack, twice.blackAttack, () -> "black attacks: " + FenParser.format(p));
+            assertEquals(p.whiteAttack(), twice.whiteAttack(), () -> "white attacks: " + FenParser.format(p));
+            assertEquals(p.blackAttack(), twice.blackAttack(), () -> "black attacks: " + FenParser.format(p));
             for (int move : game.legalMoves().get(i)) {
                 assertEquals(move, Mirror.mirror(Mirror.mirror(move)), () -> describe(p, move));
             }
@@ -112,9 +113,9 @@ abstract class MirrorSymmetryProperties extends AbstractTestCase {
     private void attackBitboards(RandomGame game) {
         for (Position p : game.positions()) {
             Position m = Mirror.mirror(p);
-            assertEquals(Mirror.flip(p.blackAttack), m.whiteAttack,
+            assertEquals(Mirror.flip(p.blackAttack()), m.whiteAttack(),
                     () -> "white attacks in mirror of: " + FenParser.format(p));
-            assertEquals(Mirror.flip(p.whiteAttack), m.blackAttack,
+            assertEquals(Mirror.flip(p.whiteAttack()), m.blackAttack(),
                     () -> "black attacks in mirror of: " + FenParser.format(p));
         }
     }
@@ -135,20 +136,20 @@ abstract class MirrorSymmetryProperties extends AbstractTestCase {
 
     // The two positions differ in full move number, which increases after a black move,
     // so this property compares them with equalTo and not with equals.
-    private void withMove(RandomGame game) {
+    private void makeMove(RandomGame game) {
         List<Position> positions = game.positions();
         for (int i = 0; i < positions.size(); i++) {
             Position p = positions.get(i);
             Position m = Mirror.mirror(p);
             for (int move : game.legalMoves().get(i)) {
-                Position expected = Mirror.mirror(p.withMove(move));
-                Position actual = m.withMove(Mirror.mirror(move));
+                Position expected = Mirror.mirror(TestUtils.afterMove(p, move));
+                Position actual = TestUtils.afterMove(m, Mirror.mirror(move));
                 assertTrue(expected.equalTo(actual), () -> describe(p, move)
                         + ", expected " + FenParser.format(expected) + ", got " + FenParser.format(actual));
                 assertEquals(expected.getHalfMoveClock(), actual.getHalfMoveClock(),
                         () -> "half move clock: " + describe(p, move));
-                assertEquals(expected.whiteAttack, actual.whiteAttack, () -> "white attacks: " + describe(p, move));
-                assertEquals(expected.blackAttack, actual.blackAttack, () -> "black attacks: " + describe(p, move));
+                assertEquals(expected.whiteAttack(), actual.whiteAttack(), () -> "white attacks: " + describe(p, move));
+                assertEquals(expected.blackAttack(), actual.blackAttack(), () -> "black attacks: " + describe(p, move));
             }
         }
     }

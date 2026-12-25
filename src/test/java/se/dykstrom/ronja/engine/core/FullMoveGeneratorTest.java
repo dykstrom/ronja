@@ -119,7 +119,7 @@ public class FullMoveGeneratorTest extends AbstractTestCase {
     public void testNoCastlingWithReplacedRook() throws Exception {
         Position position = FenParser.parse(FEN_SECOND_ROOK_H8);
         for (String move : List.of("g6h8", "h5h8", "e1d1")) {
-            position = position.withMove(MoveParser.parse(move, position));
+            position.makeMove(MoveParser.parse(move, position));
         }
 
         int numberOfMoves = MOVE_GENERATOR.generateMoves(position, 0);

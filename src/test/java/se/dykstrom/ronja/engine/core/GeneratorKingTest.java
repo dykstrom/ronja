@@ -33,6 +33,7 @@ import se.dykstrom.ronja.common.model.Square;
 import se.dykstrom.ronja.common.parser.FenParser;
 import se.dykstrom.ronja.test.AbstractTestCase;
 import se.dykstrom.ronja.test.NaiveGenerator;
+import se.dykstrom.ronja.test.TestUtils;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static se.dykstrom.ronja.common.model.Piece.KING;
@@ -399,7 +400,7 @@ public class GeneratorKingTest extends AbstractTestCase {
     @EnumSource(Color.class)
     public void testSquareSweep(Color color) {
         for (int from = 0; from < MAX_SQUARES; from++) {
-            Position position = emptyPosition(color).withPieceAndColor(indexToId(from), KING, color);
+            Position position = TestUtils.withPiece(emptyPosition(color), indexToId(from), KING, color);
             List<Integer> expectedMoves = NaiveGenerator.kingMoves(position, from);
 
             MOVE_GENERATOR.setup(position, 0);
@@ -451,31 +452,31 @@ public class GeneratorKingTest extends AbstractTestCase {
 
         int numberOfCastlingPositions = 0;
         for (boolean isAllowed : new boolean[]{true, false}) {
-            Position kings = emptyPosition(color)
-                    .withPieceAndColor(kingSquare, KING, color)
-                    .withPieceAndColor(Board.getSquareId(5, foeHomeRank), KING, color.flip())
-                    .withKingSideCastlingAllowed(color, isKingSide == isAllowed)
-                    .withQueenSideCastlingAllowed(color, isKingSide != isAllowed)
-                    .withKingSideCastlingAllowed(color.flip(), !isAllowed)
-                    .withQueenSideCastlingAllowed(color.flip(), !isAllowed);
+            Position kings = emptyPosition(color);
+            kings.setPieceAndColor(kingSquare, KING, color);
+            kings.setPieceAndColor(Board.getSquareId(5, foeHomeRank), KING, color.flip());
+            kings.setKingSideCastlingAllowed(color, isKingSide == isAllowed);
+            kings.setQueenSideCastlingAllowed(color, isKingSide != isAllowed);
+            kings.setKingSideCastlingAllowed(color.flip(), !isAllowed);
+            kings.setQueenSideCastlingAllowed(color.flip(), !isAllowed);
 
             for (int blockedFile : withNone(filesBetween)) {
                 for (Color blockerColor : blockedFile == 0 ? List.of(color) : List.of(Color.values())) {
                     for (int attackedFile : withNone(filesToAttack)) {
                         for (Corner corner : Corner.values()) {
-                            Position position = kings;
+                            Position position = kings.copy();
                             if (blockedFile != 0) {
-                                position = position.withPieceAndColor(Board.getSquareId(blockedFile, homeRank), KNIGHT, blockerColor);
+                                position.setPieceAndColor(Board.getSquareId(blockedFile, homeRank), KNIGHT, blockerColor);
                             }
                             if (attackedFile != 0) {
-                                position = position.withPieceAndColor(Board.getSquareId(attackedFile, attackerRank), ROOK, color.flip());
+                                position.setPieceAndColor(Board.getSquareId(attackedFile, attackerRank), ROOK, color.flip());
                             }
                             // Compute the attacks before placing the piece in the corner. An enemy rook
                             // there would attack the king's squares, and then two conditions would prevent
                             // castling. This way, only the rook condition can.
-                            position = withAttackBitboards(position);
+                            position.updateAttackBitboards();
                             if (corner != Corner.EMPTY) {
-                                position = position.withPieceAndColor(cornerSquare, ROOK, corner == Corner.OWN_ROOK ? color : color.flip());
+                                position.setPieceAndColor(cornerSquare, ROOK, corner == Corner.OWN_ROOK ? color : color.flip());
                             }
 
                             boolean isCastlingExpected = isAllowed && blockedFile == 0

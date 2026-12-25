@@ -29,7 +29,9 @@ import java.util.function.LongSupplier;
 import java.util.regex.Pattern;
 
 import se.dykstrom.ronja.common.book.OpeningBook;
+import se.dykstrom.ronja.common.model.Color;
 import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.common.model.Position;
 import se.dykstrom.ronja.common.parser.SanParser;
 import se.dykstrom.ronja.engine.core.AlphaBetaFinder;
 import se.dykstrom.ronja.engine.core.ChessRules;
@@ -170,6 +172,25 @@ public class TestUtils {
         final var game = new Game(OpeningBook.DEFAULT);
         game.setPosition(parse(fen));
         return new AlphaBetaFinder(game, System::currentTimeMillis, generator, evaluator, rules);
+    }
+
+    /**
+     * Returns a new position, which is {@code position} after making the given move. The given position remains unchanged.
+     */
+    public static Position afterMove(final Position position, final int move) {
+        final var result = Position.empty();
+        result.setAfterMove(position, move);
+        return result;
+    }
+
+    /**
+     * Returns a copy of {@code position} with the given piece on the given square. The given position remains
+     * unchanged. The attack bitboards of the copy are not updated.
+     */
+    public static Position withPiece(final Position position, final long square, final int piece, final Color color) {
+        final var result = position.copy();
+        result.setPieceAndColor(square, piece, color);
+        return result;
     }
 
     /**

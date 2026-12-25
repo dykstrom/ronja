@@ -32,6 +32,7 @@ import se.dykstrom.ronja.common.parser.FenParser;
 import se.dykstrom.ronja.test.AbstractTestCase;
 import se.dykstrom.ronja.test.NaiveGenerator;
 import se.dykstrom.ronja.test.NaiveGenerator.Direction;
+import se.dykstrom.ronja.test.TestUtils;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static se.dykstrom.ronja.common.model.Piece.*;
@@ -224,7 +225,7 @@ public class GeneratorBishopTest extends AbstractTestCase {
     @EnumSource(Color.class)
     public void testSquareSweep(Color color) {
         for (int from = 0; from < MAX_SQUARES; from++) {
-            Position position = emptyPosition(color).withPieceAndColor(indexToId(from), BISHOP, color);
+            Position position = TestUtils.withPiece(emptyPosition(color), indexToId(from), BISHOP, color);
             assertBishopMovesAndAttacks(position, from);
             assertEquals(7 + 2 * distanceToEdge(from), MOVE_GENERATOR.getMoveIndex(), FenParser.format(position));
         }
@@ -238,7 +239,7 @@ public class GeneratorBishopTest extends AbstractTestCase {
     @MethodSource("blockerRays")
     public void testSlidingBlockers(Color color, String origin, Direction direction) {
         int from = nameToIndex(origin);
-        Position base = emptyPosition(color).withPieceAndColor(indexToId(from), BISHOP, color);
+        Position base = TestUtils.withPiece(emptyPosition(color), indexToId(from), BISHOP, color);
         for (Position position : blockerPatterns(base, NaiveGenerator.ray(from, direction))) {
             assertBishopMovesAndAttacks(position, from);
         }

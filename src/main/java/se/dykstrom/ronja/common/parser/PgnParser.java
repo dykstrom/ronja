@@ -75,7 +75,7 @@ public final class PgnParser {
         builder.append(getHeader("White", getWhite(game))).append(EOL);
         builder.append(getHeader("Black", getBlack(game))).append(EOL);
         builder.append(getHeader("Result", getShortResult(game))).append(EOL);
-        if (!game.getStartPosition().equals(Position.START)) {
+        if (!game.getStartPosition().equals(Position.start())) {
             builder.append(getHeader("FEN", getFen(game))).append(EOL);
             builder.append(getHeader("SetUp", "1")).append(EOL);
         }

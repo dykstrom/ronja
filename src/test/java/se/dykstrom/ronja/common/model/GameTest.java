@@ -28,7 +28,6 @@ import se.dykstrom.ronja.test.AbstractTestCase;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static se.dykstrom.ronja.engine.time.TimeControlType.*;
@@ -120,14 +119,47 @@ public class GameTest extends AbstractTestCase {
         }
         assertEquals(plies, game.getMoves().length);
         assertEquals(plies + 1, game.getPositionCount());
-        assertTrue(game.getPosition().equalTo(Position.START));
+        assertTrue(game.getPosition().equalTo(Position.start()));
 
         for (int i = 0; i < plies; i++) {
             game.unmakeMove();
         }
         assertEquals(0, game.getMoves().length);
         assertEquals(1, game.getPositionCount());
-        assertSame(Position.START, game.getPosition());
+        assertEquals(Position.start(), game.getPosition());
+    }
+
+    /**
+     * Tests that the game keeps its own copy of the position it is given.
+     */
+    @Test
+    public void testSetPositionCopiesPosition() throws Exception {
+        Position position = Position.start();
+        game.setPosition(position);
+
+        game.makeMove(MoveParser.parse("e2e4", game.getPosition()));
+        assertEquals(Position.start(), position);
+
+        position.makeMove(MoveParser.parse("d2d4", position));
+        assertEquals(Position.start(), game.getStartPosition());
+    }
+
+    /**
+     * Tests that a position does not change while moves are made and unmade after it, and that
+     * nothing remains of an unmade move when another move is made instead.
+     */
+    @Test
+    public void testMakeOtherMoveAfterUnmake() throws Exception {
+        game.makeMove(MoveParser.parse("e2e4", game.getPosition()));
+        Position afterE4 = game.getPosition();
+
+        game.makeMove(MoveParser.parse("d7d5", afterE4));
+        game.unmakeMove();
+        game.makeMove(MoveParser.parse("e7e5", afterE4));
+
+        assertEquals(Position.of(new String[]{"e2e4"}), afterE4);
+        assertEquals(Position.of(new String[]{"e2e4", "e7e5"}), game.getPosition());
+        assertEquals(Position.start(), game.getStartPosition());
     }
 
     /**
@@ -136,7 +168,7 @@ public class GameTest extends AbstractTestCase {
     @Test
     public void testSetLongMoveHistory() throws Exception {
         int[] moves = new int[1200];
-        Arrays.fill(moves, MoveParser.parse("e2e4", Position.START));
+        Arrays.fill(moves, MoveParser.parse("e2e4", Position.start()));
 
         game.setMoves(moves);
 
@@ -152,7 +184,7 @@ public class GameTest extends AbstractTestCase {
 
         assertEquals(0, game.getMoves().length);
         assertEquals(1, game.getPositionCount());
-        assertSame(Position.START, game.getPosition());
+        assertEquals(Position.start(), game.getPosition());
     }
 
     /**
@@ -164,6 +196,6 @@ public class GameTest extends AbstractTestCase {
         game.unmakeMove();
 
         assertThrows(IllegalStateException.class, game::unmakeMove);
-        assertSame(Position.START, game.getPosition());
+        assertEquals(Position.start(), game.getPosition());
     }
 }

@@ -35,6 +35,11 @@ import static se.dykstrom.ronja.common.model.Piece.ROOK;
  * Represents a chess position, including the move number, the active color,
  * castling rights, and a possible 'en passant' target square.
  * <p>
+ * A position is mutable, so that the search can reuse the same instances instead of
+ * allocating one for every move. Methods that return {@code void} change this position.
+ * No method shares state between two positions. Use {@link #copy()} to keep a position
+ * that someone else may change, for example the current position of a {@link Game}.
+ * <p>
  * Rules:
  * <p>
  * - A number of longs (bitboards) are used to store the positions.
@@ -69,11 +74,6 @@ import static se.dykstrom.ronja.common.model.Piece.ROOK;
 public class Position {
 
     /**
-     * The start position.
-     */
-    public static final Position START = new Position();
-
-    /**
      * Bit masks for manipulating castling rights.
      */
     private static final long WKS_CASTLING_MASK = 1L;
@@ -93,93 +93,80 @@ public class Position {
      * - Bit 02-03 - castling rights for black (1 = yes, 0 = no)
      * - Bit 04    - active color (1 = white, 0 = black)
      */
-    private final long flags;
+    private long flags;
 
     /**
      * Bitboards representing the squares occupied by different pieces.
      */
-    public final long bishop;
-    public final long king;
-    public final long knight;
-    public final long pawn;
-    public final long queen;
-    public final long rook;
+    private long bishop;
+    private long king;
+    private long knight;
+    private long pawn;
+    private long queen;
+    private long rook;
 
     /**
      * Bitboards representing the squares occupied by white/black pieces.
      */
-    public final long white;
-    public final long black;
+    private long white;
+    private long black;
 
     /**
      * Bitboards representing the squares attacked by white/black pieces.
      */
-    public final long whiteAttack;
-    public final long blackAttack;
+    private long whiteAttack;
+    private long blackAttack;
 
     /**
      * The ID of the 'en passant' target square, or 0 if 'en passant' is not allowed in this position.
      */
-    private final long enPassantSquare;
+    private long enPassantSquare;
 
     /**
      * The number of the full move, starts at 1.
      */
-    private final int fullMoveNumber;
+    private int fullMoveNumber;
 
     /**
      * The number of half moves since the last pawn advance or capture.
      */
-    private final int halfMoveClock;
+    private int halfMoveClock;
 
     /**
      * Used to find attacked squares.
      */
     private static final AttackGenerator ATTACK_GENERATOR = new AttackGenerator();
 
-    public Position(long bishop, long king, long knight, long pawn, long queen, long rook, long white, long black,
-                    long whiteAttack, long blackAttack, long enPassantSquare, int fullMoveNumber, int halfMoveClock, long flags) {
-        this.bishop = bishop;
-        this.king = king;
-        this.knight = knight;
-        this.pawn = pawn;
-        this.queen = queen;
-        this.rook = rook;
-        this.white = white;
-        this.black = black;
-        this.whiteAttack = whiteAttack;
-        this.blackAttack = blackAttack;
-        this.enPassantSquare = enPassantSquare;
-        this.fullMoveNumber = fullMoveNumber;
-        this.halfMoveClock = halfMoveClock;
-        this.flags = flags;
+    private Position() { }
+
+    /**
+     * Returns a new position with no pieces, no castling rights and no 'en passant' square, and with
+     * white to move. The attack bitboards are empty.
+     */
+    public static Position empty() {
+        Position position = new Position();
+        position.fullMoveNumber = 1;
+        position.flags = ACTIVE_COLOR_MASK;
+        return position;
     }
 
     /**
-     * Creates the initial position.
+     * Returns a new instance of the start position.
      */
-    private Position() {
-        bishop = Square.C1 | Square.F1 | Square.C8 | Square.F8;
-        king =   Square.E1 | Square.E8;
-        knight = Square.B1 | Square.G1 | Square.B8 | Square.G8;
-        pawn =   Square.A2 | Square.B2 | Square.C2 | Square.D2 | Square.E2 | Square.F2 | Square.G2 | Square.H2 |
-                 Square.A7 | Square.B7 | Square.C7 | Square.D7 | Square.E7 | Square.F7 | Square.G7 | Square.H7;
-        queen =  Square.D1 | Square.D8;
-        rook =   Square.A1 | Square.A8 | Square.H1 | Square.H8;
-        white =  Square.A1 | Square.B1 | Square.C1 | Square.D1 | Square.E1 | Square.F1 | Square.G1 | Square.H1 |
-                 Square.A2 | Square.B2 | Square.C2 | Square.D2 | Square.E2 | Square.F2 | Square.G2 | Square.H2;
-        black =  Square.A7 | Square.B7 | Square.C7 | Square.D7 | Square.E7 | Square.F7 | Square.G7 | Square.H7 |
-                 Square.A8 | Square.B8 | Square.C8 | Square.D8 | Square.E8 | Square.F8 | Square.G8 | Square.H8;
-        whiteAttack = Square.B1 | Square.C1 | Square.D1 | Square.E1 | Square.F1 | Square.G1 |
-                Square.A2 | Square.B2 | Square.C2 | Square.D2 | Square.E2 | Square.F2 | Square.G2 | Square.H2 |
-                Square.A3 | Square.B3 | Square.C3 | Square.D3 | Square.E3 | Square.F3 | Square.G3 | Square.H3;
-        blackAttack = Square.B8 | Square.C8 | Square.D8 | Square.E8 | Square.F8 | Square.G8 |
-                Square.A7 | Square.B7 | Square.C7 | Square.D7 | Square.E7 | Square.F7 | Square.G7 | Square.H7 |
-                Square.A6 | Square.B6 | Square.C6 | Square.D6 | Square.E6 | Square.F6 | Square.G6 | Square.H6;
-        enPassantSquare = 0;
-        fullMoveNumber = 1;
-        halfMoveClock = 0;
-        flags = WKS_CASTLING_MASK | WQS_CASTLING_MASK | BKS_CASTLING_MASK | BQS_CASTLING_MASK | ACTIVE_COLOR_MASK;
+    public static Position start() {
+        Position position = new Position();
+        position.bishop = Square.C1 | Square.F1 | Square.C8 | Square.F8;
+        position.king = Square.E1 | Square.E8;
+        position.knight = Square.B1 | Square.G1 | Square.B8 | Square.G8;
+        position.pawn = Board.RANK_2 | Board.RANK_7;
+        position.queen = Square.D1 | Square.D8;
+        position.rook = Square.A1 | Square.A8 | Square.H1 | Square.H8;
+        position.white = Board.RANK_1 | Board.RANK_2;
+        position.black = Board.RANK_7 | Board.RANK_8;
+        position.fullMoveNumber = 1;
+        position.flags = WKS_CASTLING_MASK | WQS_CASTLING_MASK | BKS_CASTLING_MASK | BQS_CASTLING_MASK | ACTIVE_COLOR_MASK;
+        position.updateAttackBitboards();
+        return position;
     }
 
     /**
@@ -201,40 +188,82 @@ public class Position {
      * @throws IllegalMoveException If any of the given moves is illegal.
      */
     public static Position of(List<String> moves) throws IllegalMoveException {
-        Position position = Position.START;
+        Position position = Position.start();
         for (String move : moves) {
-            position = position.withMove(MoveParser.parse(move, position));
+            position.makeMove(MoveParser.parse(move, position));
         }
         return position;
     }
 
     /**
-     * Returns a copy of this position, after making the given move. This position remains unchanged.
+     * Returns a new position that is equal to this one. Later changes to one of them do not affect the other.
+     */
+    public Position copy() {
+        Position position = new Position();
+        position.copyFrom(this);
+        return position;
+    }
+
+    /**
+     * Changes this position to be equal to the given position, which remains unchanged.
+     */
+    public void copyFrom(Position source) {
+        bishop = source.bishop;
+        king = source.king;
+        knight = source.knight;
+        pawn = source.pawn;
+        queen = source.queen;
+        rook = source.rook;
+        white = source.white;
+        black = source.black;
+        whiteAttack = source.whiteAttack;
+        blackAttack = source.blackAttack;
+        enPassantSquare = source.enPassantSquare;
+        fullMoveNumber = source.fullMoveNumber;
+        halfMoveClock = source.halfMoveClock;
+        flags = source.flags;
+    }
+
+    /**
+     * Makes the given move in this position. There is no way to unmake the move. To be able to
+     * go back, make the move in another instance with {@link #setAfterMove(Position, int)}.
      *
      * @param move The move to make.
-     * @return The position that arises when making the given move in this position.
+     */
+    public void makeMove(int move) {
+        setAfterMove(this, move);
+    }
+
+    /**
+     * Changes this position to the position that arises when making the given move in {@code source}.
+     * The previous contents of this position are lost. The {@code source} remains unchanged, unless it
+     * is this position.
+     *
+     * @param source The position to make the move in.
+     * @param move The move to make.
      */
     // The switches update six local bitboards. Splitting them into methods would need an array
     // or a holder object for every move made during the search.
     @SuppressWarnings("checkstyle:CyclomaticComplexity")
-    public Position withMove(int move) {
+    public void setAfterMove(Position source, int move) {
         long from = Move.getFrom(move);
         long to = Move.getTo(move);
+        boolean isWhiteMove = source.isWhiteMove();
 
         int fromPiece = Move.getPiece(move);
-        int toPiece = getPiece(to);
+        int toPiece = source.getPiece(to);
 
-        long white = this.white;
-        long black = this.black;
-        long bishop = this.bishop;
-        long king = this.king;
-        long knight = this.knight;
-        long queen = this.queen;
-        long pawn = this.pawn;
-        long rook = this.rook;
+        long white = source.white;
+        long black = source.black;
+        long bishop = source.bishop;
+        long king = source.king;
+        long knight = source.knight;
+        long queen = source.queen;
+        long pawn = source.pawn;
+        long rook = source.rook;
 
         // Update white/black bitboards
-        if (isWhiteMove()) {
+        if (isWhiteMove) {
             white = white ^ from | to;
         } else {
             black = black ^ from | to;
@@ -267,7 +296,7 @@ public class Position {
         // If there was a piece on the to square (a capture)
         if (toPiece != 0) {
             // Update white/black bitboards to remove the piece that has been captured
-            if (isWhiteMove()) {
+            if (isWhiteMove) {
                 black = black ^ to;
             } else {
                 white = white ^ to;
@@ -348,7 +377,7 @@ public class Position {
             // Update white/black bitboards to remove the pawn that has been captured
             // This pawn is not on the 'to' square, but one square closer to the
             // center of the board, so we shift the 'to' square towards the center
-            if (isWhiteMove()) {
+            if (isWhiteMove) {
                 black = black ^ Square.south(to);
                 pawn = pawn ^ Square.south(to);
             } else {
@@ -357,59 +386,112 @@ public class Position {
             }
         }
 
-        // Update 'en passant' target square
-        long enPassantSquare = updateEnPassantSquare(fromPiece, from, to);
+        // Store the result. The source can be this position, so read each source field before writing it
+        this.bishop = bishop;
+        this.king = king;
+        this.knight = knight;
+        this.pawn = pawn;
+        this.queen = queen;
+        this.rook = rook;
+        this.white = white;
+        this.black = black;
+        this.enPassantSquare = calculateEnPassantSquare(isWhiteMove, fromPiece, from, to);
+        this.fullMoveNumber = isWhiteMove ? source.fullMoveNumber : source.fullMoveNumber + 1;
+        this.halfMoveClock = isPawnMoveOrCapture(fromPiece, toPiece) ? 0 : source.halfMoveClock + 1;
 
-        // Increment move number
-        int fullMoveNumber = isWhiteMove() ? this.fullMoveNumber : this.fullMoveNumber + 1;
+        // Update castling rights and flip sides
+        this.flags = calculateCastlingRights(from, to, source.flags) ^ ACTIVE_COLOR_MASK;
 
-        // Update half move clock
-        int halfMoveClock = isPawnMoveOrCapture(fromPiece, toPiece) ? 0 : this.halfMoveClock + 1;
-
-        // Update castling rights
-        long flags = updateCastlingRights(from, to, this.flags);
-
-        // Flip sides
-        flags = flags ^ ACTIVE_COLOR_MASK;
-
-        // Create the new position, though we still have the old attack bitboards
-        Position position = new Position(bishop, king, knight, pawn, queen, rook, white, black,
-                whiteAttack, blackAttack, enPassantSquare, fullMoveNumber, halfMoveClock, flags);
-
-        // Return the new position, including new attack bitboards
-        return position.withAttackBitboards(
-                ATTACK_GENERATOR.getAttackedSquares(Color.WHITE, position),
-                ATTACK_GENERATOR.getAttackedSquares(Color.BLACK, position)
-        );
+        updateAttackBitboards();
     }
 
     /**
-     * Returns a copy of this position, with the attack bitboards altered. This position remains unchanged.
-     *
-     * @param whiteAttack The new attack bitboard for white.
-     * @param blackAttack The new attack bitboard for black.
-     * @return A position, based on this position with the attack bitboards altered.
+     * Computes the attack bitboards from the pieces. The position must have both kings.
+     * Call this method after placing pieces with {@link #setPieceAndColor(long, int, Color)},
+     * which leaves the attack bitboards as they are.
      */
-    public Position withAttackBitboards(long whiteAttack, long blackAttack) {
-        return new Position(bishop, king, knight, pawn, queen, rook, white, black,
-                whiteAttack, blackAttack, enPassantSquare, fullMoveNumber, halfMoveClock, flags);
+    public void updateAttackBitboards() {
+        whiteAttack = ATTACK_GENERATOR.getAttackedSquares(Color.WHITE, this);
+        blackAttack = ATTACK_GENERATOR.getAttackedSquares(Color.BLACK, this);
     }
 
     /**
-     * Returns a copy of this position, with the active color altered. This position remains unchanged.
+     * Returns a bitboard of the squares occupied by bishops of both colors.
+     */
+    public long bishop() {
+        return bishop;
+    }
+
+    /**
+     * Returns a bitboard of the squares occupied by the kings.
+     */
+    public long king() {
+        return king;
+    }
+
+    /**
+     * Returns a bitboard of the squares occupied by knights of both colors.
+     */
+    public long knight() {
+        return knight;
+    }
+
+    /**
+     * Returns a bitboard of the squares occupied by pawns of both colors.
+     */
+    public long pawn() {
+        return pawn;
+    }
+
+    /**
+     * Returns a bitboard of the squares occupied by queens of both colors.
+     */
+    public long queen() {
+        return queen;
+    }
+
+    /**
+     * Returns a bitboard of the squares occupied by rooks of both colors.
+     */
+    public long rook() {
+        return rook;
+    }
+
+    /**
+     * Returns a bitboard of the squares occupied by white pieces.
+     */
+    public long white() {
+        return white;
+    }
+
+    /**
+     * Returns a bitboard of the squares occupied by black pieces.
+     */
+    public long black() {
+        return black;
+    }
+
+    /**
+     * Returns a bitboard of the squares attacked by white pieces.
+     */
+    public long whiteAttack() {
+        return whiteAttack;
+    }
+
+    /**
+     * Returns a bitboard of the squares attacked by black pieces.
+     */
+    public long blackAttack() {
+        return blackAttack;
+    }
+
+    /**
+     * Sets the active color.
      *
      * @param color The new active color, {@code WHITE} or {@code BLACK}.
-     * @return A position, based on this position with the active color altered.
      */
-    public Position withActiveColor(Color color) {
-        long flags;
-        if (color == Color.WHITE) {
-            flags = this.flags | ACTIVE_COLOR_MASK;
-        } else {
-            flags = this.flags & ~ACTIVE_COLOR_MASK;
-        }
-        return new Position(bishop, king, knight, pawn, queen, rook, white, black,
-                whiteAttack, blackAttack, enPassantSquare, fullMoveNumber, halfMoveClock, flags);
+    public void setActiveColor(Color color) {
+        setFlag(ACTIVE_COLOR_MASK, color == Color.WHITE);
     }
 
     /**
@@ -432,7 +514,7 @@ public class Position {
      * Returns {@code true} if this move is a pawn move or a capture, based on the
      * {@code fromPiece} and the {@code toPiece}.
      */
-    private boolean isPawnMoveOrCapture(int fromPiece, int toPiece) {
+    private static boolean isPawnMoveOrCapture(int fromPiece, int toPiece) {
         return (fromPiece == Piece.PAWN) || (toPiece != 0);
     }
 
@@ -440,8 +522,8 @@ public class Position {
      * Calculates the new 'en passant' square if the given piece is a pawn that has made a two-square move.
      * Otherwise, this method returns 0, which means 'en passant' not allowed.
      */
-    private long updateEnPassantSquare(int piece, long from, long to) {
-        if (isWhiteMove()) {
+    private static long calculateEnPassantSquare(boolean isWhiteMove, int piece, long from, long to) {
+        if (isWhiteMove) {
             if ((piece == Piece.PAWN) && ((from & Board.RANK_2) != 0) && ((to & Board.RANK_4) != 0)) {
                 return Square.north(from);
             } else {
@@ -461,7 +543,7 @@ public class Position {
      * to square {@code to}. Moving the king or a rook from its home square clears the matching rights. So does
      * moving to a rook's home square, because that captures the rook, if it is still there.
      */
-    private long updateCastlingRights(long from, long to, long flags) {
+    private static long calculateCastlingRights(long from, long to, long flags) {
         long fromOrTo = from | to;
         if (((from & Square.E1) | (fromOrTo & Square.H1)) != 0) {
             flags = flags & ~WKS_CASTLING_MASK;
@@ -479,14 +561,10 @@ public class Position {
     }
 
     /**
-     * Returns a copy of this position, with the full move number altered. This position remains unchanged.
-     *
-     * @param fullMoveNumber The new full move number.
-     * @return A position, based on this position with the full move number altered.
+     * Sets the number of the full move in progress.
      */
-    public Position withFullMoveNumber(int fullMoveNumber) {
-        return new Position(bishop, king, knight, pawn, queen, rook, white, black,
-                whiteAttack, blackAttack, enPassantSquare, fullMoveNumber, halfMoveClock, flags);
+    public void setFullMoveNumber(int fullMoveNumber) {
+        this.fullMoveNumber = fullMoveNumber;
     }
 
     /**
@@ -498,14 +576,10 @@ public class Position {
     }
 
     /**
-     * Returns a copy of this position, with the half move clock altered. This position remains unchanged.
-     *
-     * @param halfMoveClock The new half move clock.
-     * @return A position, based on this position with the half move clock altered.
+     * Sets the number of half moves since the last pawn advance or capture.
      */
-    public Position withHalfMoveClock(int halfMoveClock) {
-        return new Position(bishop, king, knight, pawn, queen, rook, white, black,
-                whiteAttack, blackAttack, enPassantSquare, fullMoveNumber, halfMoveClock, flags);
+    public void setHalfMoveClock(int halfMoveClock) {
+        this.halfMoveClock = halfMoveClock;
     }
 
     /**
@@ -553,51 +627,41 @@ public class Position {
     }
 
     /**
-     * Returns a copy of this position, with the piece and color of the given square altered.
-     * This position remains unchanged.
+     * Sets the piece and color on the given square, and replaces any piece that stands there.
+     * This method does not update the attack bitboards. See {@link #updateAttackBitboards()}.
      *
      * @param square The square to change.
      * @param piece  The piece to place on the square, may be 0.
      * @param color  The color of the piece, may be {@code null}.
-     * @return A position, based on this position with the piece and color altered.
      */
-    public Position withPieceAndColor(long square, int piece, Color color) {
-        // Remove old piece
-        long bishop = this.bishop & ~square;
-        long king = this.king & ~square;
-        long knight = this.knight & ~square;
-        long pawn = this.pawn & ~square;
-        long queen = this.queen & ~square;
-        long rook = this.rook & ~square;
+    public void setPieceAndColor(long square, int piece, Color color) {
+        // Remove old piece and color
+        bishop &= ~square;
+        king &= ~square;
+        knight &= ~square;
+        pawn &= ~square;
+        queen &= ~square;
+        rook &= ~square;
+        white &= ~square;
+        black &= ~square;
 
         // Set new piece
-        if (piece == Piece.BISHOP) {
-            bishop = bishop | square;
-        } else if (piece == Piece.KING) {
-            king = king | square;
-        } else if (piece == Piece.KNIGHT) {
-            knight = knight | square;
-        } else if (piece == Piece.PAWN) {
-            pawn = pawn | square;
-        } else if (piece == Piece.QUEEN) {
-            queen = queen | square;
-        } else if (piece == Piece.ROOK) {
-            rook = rook | square;
+        switch (piece) {
+            case BISHOP -> bishop |= square;
+            case KING -> king |= square;
+            case KNIGHT -> knight |= square;
+            case PAWN -> pawn |= square;
+            case QUEEN -> queen |= square;
+            case ROOK -> rook |= square;
+            default -> { }
         }
-
-        // Remove old color
-        long white = this.white & ~square;
-        long black = this.black & ~square;
 
         // Set new color
         if (color == Color.WHITE) {
-            white = white | square;
+            white |= square;
         } else if (color == Color.BLACK) {
-            black = black | square;
+            black |= square;
         }
-
-        return new Position(bishop, king, knight, pawn, queen, rook, white, black,
-                whiteAttack, blackAttack, enPassantSquare, fullMoveNumber, halfMoveClock, flags);
     }
 
     /**
@@ -623,58 +687,31 @@ public class Position {
     }
 
     /**
-     * Returns a copy of this position, with the king-side castling rights altered. This position remains unchanged.
-     *
-     * @param color     The color for which to update castling rights.
-     * @param isAllowed True if king-side castling is allowed for this color.
-     * @return A position, based on this position with the king-side castling rights altered.
+     * Sets whether king-side castling is allowed for the given color.
      */
-    public Position withKingSideCastlingAllowed(Color color, boolean isAllowed) {
-        if (color == Color.WHITE) {
-            return withCastlingAllowed(WKS_CASTLING_MASK, isAllowed);
-        } else {
-            return withCastlingAllowed(BKS_CASTLING_MASK, isAllowed);
-        }
+    public void setKingSideCastlingAllowed(Color color, boolean isAllowed) {
+        setFlag(color == Color.WHITE ? WKS_CASTLING_MASK : BKS_CASTLING_MASK, isAllowed);
     }
 
     /**
-     * Returns a copy of this position, with the queen-side castling rights altered. This position remains unchanged.
-     *
-     * @param color     The color for which to update castling rights.
-     * @param isAllowed True if queen-side castling is allowed for this color.
-     * @return A position, based on this position with the queen-side castling rights altered.
+     * Sets whether queen-side castling is allowed for the given color.
      */
-    public Position withQueenSideCastlingAllowed(Color color, boolean isAllowed) {
-        if (color == Color.WHITE) {
-            return withCastlingAllowed(WQS_CASTLING_MASK, isAllowed);
-        } else {
-            return withCastlingAllowed(BQS_CASTLING_MASK, isAllowed);
-        }
+    public void setQueenSideCastlingAllowed(Color color, boolean isAllowed) {
+        setFlag(color == Color.WHITE ? WQS_CASTLING_MASK : BQS_CASTLING_MASK, isAllowed);
     }
 
     /**
-     * Returns a copy of this position, with the castling rights defined by {@code mask} altered.
-     * This position remains unchanged.
-     *
-     * @param mask      Castling mask used to update the flags attribute.
-     * @param isAllowed True if castling is allowed for this color.
-     * @return A position, based on this position with the castling rights altered.
+     * Sets or clears the flag defined by {@code mask}.
      */
-    private Position withCastlingAllowed(long mask, boolean isAllowed) {
-        long flags = isAllowed ? this.flags | mask : this.flags & ~mask;
-        return new Position(bishop, king, knight, pawn, queen, rook, white, black,
-                whiteAttack, blackAttack, enPassantSquare, fullMoveNumber, halfMoveClock, flags);
+    private void setFlag(long mask, boolean isSet) {
+        flags = isSet ? flags | mask : flags & ~mask;
     }
 
     /**
-     * Returns a copy of this position, with the 'en passant' square altered. This position remains unchanged.
-     *
-     * @param enPassantSquare The new 'en passant' square.
-     * @return A position, based on this position with the 'en passant' square altered.
+     * Sets the 'en passant' target square, or 0 if 'en passant' is not allowed.
      */
-    public Position withEnPassantSquare(long enPassantSquare) {
-        return new Position(bishop, king, knight, pawn, queen, rook, white, black,
-                whiteAttack, blackAttack, enPassantSquare, fullMoveNumber, halfMoveClock, flags);
+    public void setEnPassantSquare(long enPassantSquare) {
+        this.enPassantSquare = enPassantSquare;
     }
 
     /**
@@ -705,6 +742,9 @@ public class Position {
         return isCheck(isWhiteMove() ? Color.BLACK : Color.WHITE);
     }
 
+    /**
+     * Returns a hash code that depends on the pieces. A position that is used as a key in a map must therefore not change.
+     */
     @Override
     public int hashCode() {
         return (int) (((white) ^

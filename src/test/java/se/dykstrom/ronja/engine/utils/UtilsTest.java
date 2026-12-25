@@ -27,8 +27,8 @@ public class UtilsTest {
     @Test
     public void shouldConvertBitboardToString() {
         final String board = Utils.toString(
-                Position.START.rook & Position.START.black,
-                Position.START.bishop & Position.START.white
+                Position.start().rook() & Position.start().black(),
+                Position.start().bishop() & Position.start().white()
         );
         assertTrue(board.startsWith("10000001  00000000\n"));
         assertTrue(board.endsWith("00000000  00100100\n"));
