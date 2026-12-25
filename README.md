@@ -40,6 +40,22 @@ See [Installation](INSTALLATION.md) for the steps for XBoard, WinBoard,
 Arena, and Cute Chess.
 
 
+## Building from Source
+
+To build Ronja yourself, you need JDK 25 or later, and Maven 3.9.0 or later:
+
+    mvn package
+
+This writes the archive for your platform to the `target` folder.
+
+On Ubuntu and other Linux distributions, note that:
+
+* The Maven package may be too old. Ubuntu 24.04 has Maven 3.8.7. If so,
+  install a newer version from the [Maven website](https://maven.apache.org/download.cgi).
+* The build needs the program `objcopy`. If it is missing, install the
+  package `binutils`.
+
+
 ## Log Files
 
 Ronja writes its log file `ronja.log` to a folder of your own, so that
