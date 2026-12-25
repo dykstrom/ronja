@@ -26,7 +26,6 @@ import se.dykstrom.ronja.test.AbstractTestCase;
 import se.dykstrom.ronja.test.TestUtils;
 
 import java.text.ParseException;
-import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static se.dykstrom.ronja.common.parser.FenParser.parse;
@@ -37,6 +36,7 @@ import static se.dykstrom.ronja.common.parser.FenParser.parse;
  * @author Johan Dykstrom
  * @see AlphaBetaFinder
  */
+@SuppressWarnings({"JavaPrintToLogpoint", "java:S2925"})
 @Disabled
 public class SlowFinderTest extends AbstractTestCase {
 
@@ -72,25 +72,28 @@ public class SlowFinderTest extends AbstractTestCase {
     /**
      * A test to be used together with a profiler.
      */
-    @SuppressWarnings("java:S2925")
     @Test
     public void testFindBestMove_Profiler() throws Exception {
         var waitTime = 15;
         System.out.println("Warming up...");
         findBestMoveWithDepth(FEN_MIDDLE_GAME_1, 8);
-        System.out.printf("Waiting %d seconds...", waitTime);
-        Thread.sleep(TimeUnit.SECONDS.toMillis(waitTime));
-        System.out.println("Starting test...");
+        System.out.println("Starting test in... ");
+        for (int i = waitTime; i > 0; i--) {
+            System.out.printf("%2d%n", i);
+            Thread.sleep(1_000);
+        }
+        System.out.println("now!");
         var start = System.nanoTime();
-        assertNotEquals(0, findBestMoveWithDepth(FEN_MIDDLE_GAME_0, 6));
-        System.out.printf("Finished step after %7.3f seconds%n", elapsedTime(start));
-        assertNotEquals(0, findBestMoveWithDepth(FEN_MIDDLE_GAME_1, 7));
-        System.out.printf("Finished step after %7.3f seconds%n", elapsedTime(start));
-        assertNotEquals(0, findBestMoveWithDepth(FEN_MIDDLE_GAME_2, 6));
-        System.out.printf("Finished step after %7.3f seconds%n", elapsedTime(start));
+        assertNotEquals(0, findBestMoveWithDepth(FEN_MIDDLE_GAME_0, 9));
+        System.out.printf("Finished step in %7.3f seconds%n", elapsedTime(start));
+        start = System.nanoTime();
+        assertNotEquals(0, findBestMoveWithDepth(FEN_MIDDLE_GAME_1, 10));
+        System.out.printf("Finished step in %7.3f seconds%n", elapsedTime(start));
+        start = System.nanoTime();
+        assertNotEquals(0, findBestMoveWithDepth(FEN_MIDDLE_GAME_2, 8));
+        System.out.printf("Finished step in %7.3f seconds%n", elapsedTime(start));
     }
 
-    @SuppressWarnings("java:S2925")
     @Test
     public void testFindBestMove_WithTime() throws Exception {
         System.out.println("Warming up...");
@@ -98,10 +101,10 @@ public class SlowFinderTest extends AbstractTestCase {
         System.out.println("Starting test...");
         var start = System.nanoTime();
         assertNotEquals(0, findBestMoveWithTime(FEN_MIDDLE_GAME_0, 60_000));
-        System.out.printf("Finished step after %7.3f seconds%n", elapsedTime(start));
+        System.out.printf("Finished step in %7.3f seconds%n", elapsedTime(start));
     }
 
-    static void main(String[] args) throws Exception {
+    static void main() throws Exception {
         final var test = new SlowFinderTest();
         System.out.println("Warming up...");
         test.findBestMoveWithDepth(FEN_MIDDLE_GAME_1, 8);
@@ -117,7 +120,7 @@ public class SlowFinderTest extends AbstractTestCase {
         runStep(FEN_END_GAME_0, 7, test);
         runStep(FEN_NON_QUIET, 7, test);
         runStep(FEN_FORK_1, 8, test);
-        System.out.printf("Finished test after %7.3f seconds%n", elapsedTime(start));
+        System.out.printf("Finished step in %7.3f seconds%n", elapsedTime(start));
     }
 
     private int findBestMoveWithDepth(final String fen, final int maxDepth) throws ParseException {
