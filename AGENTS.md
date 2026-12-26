@@ -67,3 +67,9 @@ docs/
 - Everything the engine writes to stdout reaches XBoard as a protocol message. A
   `System.out.println` that is not protocol output must start with `#`. XBoard
   reads such a line as a comment and ignores it.
+- `MoveParser.parse` accepts illegal moves in coordinate notation, such as `e2e5`
+  or `a1a8` in the start position. `CanParser` checks whose pieces are on the two
+  squares and the castling rights, but not how the piece moves. `UserMoveCommand`
+  therefore plays such a move. `SanParser` does check it. To be sure that a move is
+  legal, look for it among the moves that `FullMoveGenerator` generates, and check
+  that it does not leave the king in check.

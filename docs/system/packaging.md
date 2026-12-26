@@ -30,6 +30,15 @@ code starts to use another JDK module, add it there and to the `MODULES` check
 in `LauncherIT`. `jdeps --print-module-deps` on the jar lists the modules the
 code needs.
 
+## Libraries
+
+`src/assembly/bin.xml` copies only the jars in `target/`, which is Ronja's own jar.
+A `compile` dependency in `pom.xml` is therefore not in the archive. This works for
+JSpecify, because Java ignores annotations whose classes are missing. If the engine
+calls a library at runtime, add its jar to the archive, beside Ronja's jar. The
+manifest already names it, because `addClasspath` is on in `pom.xml`. The unit
+tests do not find a missing jar, because Maven puts it on their class path.
+
 ## Files the engine reads and writes
 
 The launchers do not run the engine in the install folder, because a user may
