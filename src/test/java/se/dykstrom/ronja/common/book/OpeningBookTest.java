@@ -24,7 +24,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.commons.lang3.ArrayUtils;
 import org.junit.jupiter.api.Test;
 import se.dykstrom.ronja.common.model.Position;
 import se.dykstrom.ronja.test.AbstractTestCase;
@@ -255,10 +254,10 @@ public class OpeningBookTest extends AbstractTestCase {
     public void testFindAllMoves() throws Exception {
         OpeningBook book = OpeningBook.DEFAULT;
 
-        List<Integer> moves = List.of(ArrayUtils.toObject(findAllMoves(book, FEN_START)));
+        List<Integer> moves = findAllMoves(book, FEN_START);
         assertEquals(2, moves.size());
         assertTrue(moves.containsAll(List.of(MOVE_E2E4, MOVE_D2D4)));
-        moves = List.of(ArrayUtils.toObject(findAllMoves(book, FEN_E4)));
+        moves = findAllMoves(book, FEN_E4);
         assertEquals(List.of(MOVE_E7E5), moves);
 
         assertNull(book.findAllMoves(parse(FEN_E4_C5)));
@@ -268,8 +267,8 @@ public class OpeningBookTest extends AbstractTestCase {
     /**
      * Finds all book moves in the position identified by {@code fen} and returns those as normal moves.
      */
-    private int[] findAllMoves(OpeningBook book, String fen) throws ParseException {
-        return book.findAllMoves(parse(fen)).stream().map(BookMove::move).mapToInt(move -> move).toArray();
+    private List<Integer> findAllMoves(OpeningBook book, String fen) throws ParseException {
+        return book.findAllMoves(parse(fen)).stream().map(BookMove::move).toList();
     }
 
     /**

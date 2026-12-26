@@ -20,7 +20,6 @@ package se.dykstrom.ronja.engine.core;
 import java.util.Arrays;
 import java.util.List;
 
-import org.apache.commons.lang3.ArrayUtils;
 import org.junit.jupiter.api.Test;
 import se.dykstrom.ronja.common.parser.CanParser;
 import se.dykstrom.ronja.common.model.Position;
@@ -136,11 +135,9 @@ public class FullMoveGeneratorTest extends AbstractTestCase {
      * @param expectedMoves An array of expected moves, in CAN format.
      */
     private void assertMoves(String[] expectedMoves) {
-        int moveIndex = MOVE_GENERATOR.getMoveIndex();
-        int[][] actualMoves = MOVE_GENERATOR.moves;
-        
-        List<Integer> actualMoveList = List.of(ArrayUtils.toObject(actualMoves[0])).subList(0, moveIndex);
-        String[] formattedMoves = actualMoveList.stream().map(CanParser::format).toArray(String[]::new);
+        String[] formattedMoves = Arrays.stream(MOVE_GENERATOR.moves[0], 0, MOVE_GENERATOR.getMoveIndex())
+                                        .mapToObj(CanParser::format)
+                                        .toArray(String[]::new);
 
         Arrays.sort(expectedMoves);
         Arrays.sort(formattedMoves);

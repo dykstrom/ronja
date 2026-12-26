@@ -22,7 +22,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
-import org.apache.commons.lang3.ArrayUtils;
 import org.junit.jupiter.params.provider.Arguments;
 import se.dykstrom.ronja.common.model.Color;
 import se.dykstrom.ronja.common.model.Move;
@@ -35,7 +34,6 @@ import se.dykstrom.ronja.common.parser.MoveParser;
 import se.dykstrom.ronja.engine.core.FullMoveGenerator;
 import se.dykstrom.ronja.test.NaiveGenerator.Direction;
 
-import static java.util.Arrays.asList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -337,11 +335,8 @@ public abstract class AbstractTestCase {
      * @param expectedMoves The moves to check.
      */
     protected static void assertGeneratedMoves(FullMoveGenerator moveGenerator, int... expectedMoves) {
-        int moveIndex = moveGenerator.getMoveIndex();
-        int[][] actualMoves = moveGenerator.moves;
-        
-        List<Integer> expectedMoveList = asList(ArrayUtils.toObject(expectedMoves));
-        List<Integer> actualMoveList = asList(ArrayUtils.toObject(actualMoves[0])).subList(0, moveIndex);
+        List<Integer> expectedMoveList = Arrays.stream(expectedMoves).boxed().toList();
+        List<Integer> actualMoveList = Arrays.stream(moveGenerator.moves[0], 0, moveGenerator.getMoveIndex()).boxed().toList();
 
         assertTrue(actualMoveList.containsAll(expectedMoveList));
     }
