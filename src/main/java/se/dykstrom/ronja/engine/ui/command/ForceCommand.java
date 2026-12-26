@@ -19,7 +19,7 @@ package se.dykstrom.ronja.engine.ui.command;
 
 import java.util.logging.Logger;
 
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 
 public final class ForceCommand extends AbstractCommand {
@@ -29,13 +29,13 @@ public final class ForceCommand extends AbstractCommand {
     private static final Logger TLOG = Logger.getLogger(ForceCommand.class.getName());
 
     @SuppressWarnings("WeakerAccess")
-    public ForceCommand(String args, Response response, Game game) {
-        super(args, response, game);
+    public ForceCommand(String args, Response response, Engine engine) {
+        super(args, response, engine);
     }
 
     @Override
     public void execute() {
-        game.setForceMode(true);
+        engine.setForceMode(true);
         TLOG.info("Entering force mode, engine plays neither color");
     }
 }

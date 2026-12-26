@@ -11,14 +11,14 @@ the weights of a position to percentages and picks at random among its moves.
 The book copies the positions it is given, because a `Position` is mutable and a
 map key must not change.
 
-If the file cannot be read or parsed, `Ronja.createGame` logs the failure and
+If the file cannot be read or parsed, `Ronja.createEngine` logs the failure and
 falls back to `OpeningBook.DEFAULT`, which holds only a few opening moves.
 `OpeningBookConverter`, in the test sources, converts the book between CAN and SAN
 notation.
 
 ## Turning the book off
 
-The engine always loads the book, but plays from it only while `Game.isOwnBook` is
+The engine always loads the book, but plays from it only while `Engine.isOwnBook` is
 true. The GUI turns it off with the option `OwnBook`, see
 [xboard-protocol.md](xboard-protocol.md). When it is off, the engine searches
 every move, including the first, and `hint` searches too. `bk` still lists the

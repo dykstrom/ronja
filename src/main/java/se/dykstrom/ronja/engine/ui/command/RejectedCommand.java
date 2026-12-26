@@ -19,7 +19,7 @@ package se.dykstrom.ronja.engine.ui.command;
 
 import java.util.logging.Logger;
 
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 
 public final class RejectedCommand extends AbstractCommand {
@@ -29,8 +29,8 @@ public final class RejectedCommand extends AbstractCommand {
     private static final Logger TLOG = Logger.getLogger(RejectedCommand.class.getName());
 
     @SuppressWarnings("WeakerAccess")
-    public RejectedCommand(String feature, Response response, Game game) throws InvalidCommandException {
-        super(feature, response, game);
+    public RejectedCommand(String feature, Response response, Engine engine) throws InvalidCommandException {
+        super(feature, response, engine);
         if (feature == null) {
             throw new InvalidCommandException("missing feature");
         }

@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import se.dykstrom.ronja.common.book.OpeningBook;
 import se.dykstrom.ronja.common.model.Game;
 import se.dykstrom.ronja.common.model.Move;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.command.*;
 import se.dykstrom.ronja.test.ListResponse;
 
@@ -47,13 +48,14 @@ public class CommandFactoryTest {
 
     private final ListResponse response = new ListResponse();
 
-    private final Game game = new Game(OpeningBook.DEFAULT);
+    private final Engine engine = new Engine(OpeningBook.DEFAULT);
+    private final Game game = engine.getGame();
 
     // ------------------------------------------------------------------------
 
     @Test
     public void testHintCommand() {
-        Command command = CommandFactory.create(HintCommand.NAME, null, response, game);
+        Command command = CommandFactory.create(HintCommand.NAME, null, response, engine);
         command.execute();
         assertEquals(1, response.getList().size());
         assertContainsRegex("Hint:", response.getList());
@@ -62,10 +64,10 @@ public class CommandFactoryTest {
     @Test
     public void testNameCommand() {
         String opponent = "GNU Chess";
-        Command command = CommandFactory.create(NameCommand.NAME, opponent, response, game);
+        Command command = CommandFactory.create(NameCommand.NAME, opponent, response, engine);
         command.execute();
         assertEquals(0, response.getList().size());
-        assertEquals(opponent, game.getOpponent());
+        assertEquals(opponent, engine.getOpponent());
     }
 
     @Test
@@ -79,7 +81,7 @@ public class CommandFactoryTest {
         game.makeMove(d2d4);
         assertArrayEquals(new int[]{e2e4, e7e5, d2d4}, game.getMoves());
 
-        Command command = CommandFactory.create(RemoveCommand.NAME, null, response, game);
+        Command command = CommandFactory.create(RemoveCommand.NAME, null, response, engine);
         command.execute();
         assertEquals(0, response.getList().size());
         assertArrayEquals(new int[]{e2e4}, game.getMoves());
@@ -90,7 +92,7 @@ public class CommandFactoryTest {
         final var e2e4 = Move.create(PAWN, E2_IDX, E4_IDX);
         game.makeMove(e2e4);
 
-        Command command = CommandFactory.create(RemoveCommand.NAME, null, response, game);
+        Command command = CommandFactory.create(RemoveCommand.NAME, null, response, engine);
         command.execute();
         assertEquals(1, response.getList().size());
         assertContainsRegex("Error \\(no move pair to remove\\): remove", response.getList());
@@ -106,7 +108,7 @@ public class CommandFactoryTest {
         game.makeMove(e7e5);
         assertArrayEquals(new int[]{e2e4, e7e5}, game.getMoves());
 
-        Command command = CommandFactory.create(UndoCommand.NAME, null, response, game);
+        Command command = CommandFactory.create(UndoCommand.NAME, null, response, engine);
         command.execute();
         assertEquals(0, response.getList().size());
         assertArrayEquals(new int[]{e2e4}, game.getMoves());
@@ -115,7 +117,7 @@ public class CommandFactoryTest {
 
     @Test
     public void testUndoCommandWithNoMoves() {
-        Command command = CommandFactory.create(UndoCommand.NAME, null, response, game);
+        Command command = CommandFactory.create(UndoCommand.NAME, null, response, engine);
         command.execute();
         assertEquals(1, response.getList().size());
         assertContainsRegex("Error \\(no move to undo\\): undo", response.getList());
@@ -124,7 +126,7 @@ public class CommandFactoryTest {
 
     @Test
     public void testInvalidCommand() {
-        Command command = CommandFactory.create("foo", null, response, game);
+        Command command = CommandFactory.create("foo", null, response, engine);
         assertInstanceOf(InvalidCommand.class, command);
         command.execute();
         assertEquals(1, response.getList().size());
@@ -133,37 +135,37 @@ public class CommandFactoryTest {
 
     @Test
     public void testAllCommands() {
-        assertInstanceOf(AcceptedCommand.class, CommandFactory.create(AcceptedCommand.NAME, "", response, game));
-        assertInstanceOf(BkCommand.class, CommandFactory.create(BkCommand.NAME, "", response, game));
-        assertInstanceOf(BoardCommand.class, CommandFactory.create(BoardCommand.NAME, "", response, game));
-        assertInstanceOf(ComputerCommand.class, CommandFactory.create(ComputerCommand.NAME, "", response, game));
-        assertInstanceOf(EasyCommand.class, CommandFactory.create(EasyCommand.NAME, "", response, game));
-        assertInstanceOf(ForceCommand.class, CommandFactory.create(ForceCommand.NAME, "", response, game));
-        assertInstanceOf(GoCommand.class, CommandFactory.create(GoCommand.NAME, "", response, game));
-        assertInstanceOf(HardCommand.class, CommandFactory.create(HardCommand.NAME, "", response, game));
-        assertInstanceOf(HelpCommand.class, CommandFactory.create(HelpCommand.NAME, "", response, game));
-        assertInstanceOf(HintCommand.class, CommandFactory.create(HintCommand.NAME, "", response, game));
-        assertInstanceOf(LevelCommand.class, CommandFactory.create(LevelCommand.NAME, "", response, game));
-        assertInstanceOf(MovesCommand.class, CommandFactory.create(MovesCommand.NAME, "", response, game));
-        assertInstanceOf(NameCommand.class, CommandFactory.create(NameCommand.NAME, "", response, game));
-        assertInstanceOf(NewCommand.class, CommandFactory.create(NewCommand.NAME, "", response, game));
-        assertInstanceOf(NoPostCommand.class, CommandFactory.create(NoPostCommand.NAME, "", response, game));
-        assertInstanceOf(OptionCommand.class, CommandFactory.create(OptionCommand.NAME, "OwnBook=1", response, game));
-        assertInstanceOf(OtimCommand.class, CommandFactory.create(OtimCommand.NAME, "1", response, game));
-        assertInstanceOf(PingCommand.class, CommandFactory.create(PingCommand.NAME, "", response, game));
-        assertInstanceOf(PlayOtherCommand.class, CommandFactory.create(PlayOtherCommand.NAME, "", response, game));
-        assertInstanceOf(PostCommand.class, CommandFactory.create(PostCommand.NAME, "", response, game));
-        assertInstanceOf(ProtoverCommand.class, CommandFactory.create(ProtoverCommand.NAME, "1", response, game));
-        assertInstanceOf(QuitCommand.class, CommandFactory.create(QuitCommand.NAME, "", response, game));
-        assertInstanceOf(RandomCommand.class, CommandFactory.create(RandomCommand.NAME, "", response, game));
-        assertInstanceOf(RejectedCommand.class, CommandFactory.create(RejectedCommand.NAME, "", response, game));
-        assertInstanceOf(RemoveCommand.class, CommandFactory.create(RemoveCommand.NAME, "", response, game));
-        assertInstanceOf(ResultCommand.class, CommandFactory.create(ResultCommand.NAME, "", response, game));
-        assertInstanceOf(SetBoardCommand.class, CommandFactory.create(SetBoardCommand.NAME, "", response, game));
-        assertInstanceOf(StCommand.class, CommandFactory.create(StCommand.NAME, "", response, game));
-        assertInstanceOf(TimeCommand.class, CommandFactory.create(TimeCommand.NAME, "1", response, game));
-        assertInstanceOf(UndoCommand.class, CommandFactory.create(UndoCommand.NAME, "", response, game));
-        assertInstanceOf(UserMoveCommand.class, CommandFactory.create(UserMoveCommand.NAME, "", response, game));
-        assertInstanceOf(XBoardCommand.class, CommandFactory.create(XBoardCommand.NAME, "", response, game));
+        assertInstanceOf(AcceptedCommand.class, CommandFactory.create(AcceptedCommand.NAME, "", response, engine));
+        assertInstanceOf(BkCommand.class, CommandFactory.create(BkCommand.NAME, "", response, engine));
+        assertInstanceOf(BoardCommand.class, CommandFactory.create(BoardCommand.NAME, "", response, engine));
+        assertInstanceOf(ComputerCommand.class, CommandFactory.create(ComputerCommand.NAME, "", response, engine));
+        assertInstanceOf(EasyCommand.class, CommandFactory.create(EasyCommand.NAME, "", response, engine));
+        assertInstanceOf(ForceCommand.class, CommandFactory.create(ForceCommand.NAME, "", response, engine));
+        assertInstanceOf(GoCommand.class, CommandFactory.create(GoCommand.NAME, "", response, engine));
+        assertInstanceOf(HardCommand.class, CommandFactory.create(HardCommand.NAME, "", response, engine));
+        assertInstanceOf(HelpCommand.class, CommandFactory.create(HelpCommand.NAME, "", response, engine));
+        assertInstanceOf(HintCommand.class, CommandFactory.create(HintCommand.NAME, "", response, engine));
+        assertInstanceOf(LevelCommand.class, CommandFactory.create(LevelCommand.NAME, "", response, engine));
+        assertInstanceOf(MovesCommand.class, CommandFactory.create(MovesCommand.NAME, "", response, engine));
+        assertInstanceOf(NameCommand.class, CommandFactory.create(NameCommand.NAME, "", response, engine));
+        assertInstanceOf(NewCommand.class, CommandFactory.create(NewCommand.NAME, "", response, engine));
+        assertInstanceOf(NoPostCommand.class, CommandFactory.create(NoPostCommand.NAME, "", response, engine));
+        assertInstanceOf(OptionCommand.class, CommandFactory.create(OptionCommand.NAME, "OwnBook=1", response, engine));
+        assertInstanceOf(OtimCommand.class, CommandFactory.create(OtimCommand.NAME, "1", response, engine));
+        assertInstanceOf(PingCommand.class, CommandFactory.create(PingCommand.NAME, "", response, engine));
+        assertInstanceOf(PlayOtherCommand.class, CommandFactory.create(PlayOtherCommand.NAME, "", response, engine));
+        assertInstanceOf(PostCommand.class, CommandFactory.create(PostCommand.NAME, "", response, engine));
+        assertInstanceOf(ProtoverCommand.class, CommandFactory.create(ProtoverCommand.NAME, "1", response, engine));
+        assertInstanceOf(QuitCommand.class, CommandFactory.create(QuitCommand.NAME, "", response, engine));
+        assertInstanceOf(RandomCommand.class, CommandFactory.create(RandomCommand.NAME, "", response, engine));
+        assertInstanceOf(RejectedCommand.class, CommandFactory.create(RejectedCommand.NAME, "", response, engine));
+        assertInstanceOf(RemoveCommand.class, CommandFactory.create(RemoveCommand.NAME, "", response, engine));
+        assertInstanceOf(ResultCommand.class, CommandFactory.create(ResultCommand.NAME, "", response, engine));
+        assertInstanceOf(SetBoardCommand.class, CommandFactory.create(SetBoardCommand.NAME, "", response, engine));
+        assertInstanceOf(StCommand.class, CommandFactory.create(StCommand.NAME, "", response, engine));
+        assertInstanceOf(TimeCommand.class, CommandFactory.create(TimeCommand.NAME, "1", response, engine));
+        assertInstanceOf(UndoCommand.class, CommandFactory.create(UndoCommand.NAME, "", response, engine));
+        assertInstanceOf(UserMoveCommand.class, CommandFactory.create(UserMoveCommand.NAME, "", response, engine));
+        assertInstanceOf(XBoardCommand.class, CommandFactory.create(XBoardCommand.NAME, "", response, engine));
     }
 }

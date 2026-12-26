@@ -32,14 +32,15 @@ All Java lives under `src/main/java/se/dykstrom/ronja/`, which `…/` stands for
 | Path | What's there |
 |------|-------------|
 | `…/common/` | The chess domain. `model/` (`Board`, `Position`, `Game`, `Move`), `parser/` (FEN, SAN, CAN, PGN), `book/` (opening book) |
-| `…/engine/` | The engine that plays. `core/` (search, evaluation, move generation), `time/` (time controls), `ui/` (XBoard front end, `Ronja` main class, one class per command), `utils/` (`AppConfig`, `Version`) |
+| `…/engine/` | The engine that plays. `core/` (`Engine`, search, evaluation, move generation), `time/` (time controls), `ui/` (XBoard front end, `Ronja` main class, one class per command), `utils/` (`AppConfig`, `Version`) |
 | `src/main/resources/` | `version.properties`, filtered by Maven so `${project.version}` is replaced at build time |
 | `src/main/scripts/` | What ships beside the jar: the `ronja` and `ronja.bat` launchers, `ronja.properties`, `book.csv`. Also Maven-filtered, copied to `target/scripts/`. The launchers always run `runtime/bin/java`, and ignore `JAVA_HOME` and the `PATH` |
 | `config/` | `checkstyle/checkstyle.xml` (the Checkstyle rules) and `spotbugs/exclude.xml` (the accepted SpotBugs findings, each with its reason) |
 | `src/test/java/se/dykstrom/ronja/test/` | Test helpers, such as `AbstractTestCase`, `TestUtils` and the fakes for the search. `docs/system/test-helpers.md` describes each one. Add a new test position to `AbstractTestCase`, not inline in the test |
 | `docs/` | Durable project context. Sub-folder layout below shows where each kind of doc goes. |
 
-`engine` depends on `common`. `common` must not import from `engine`.
+`engine` depends on `common`. `common` must not import from `engine`. `Position` and
+`SanParser` still break this rule. Do not add more such imports.
 
 ```
 docs/

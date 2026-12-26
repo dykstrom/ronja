@@ -30,7 +30,6 @@ import java.util.function.LongSupplier;
 import java.util.regex.Pattern;
 
 import org.awaitility.core.ConditionTimeoutException;
-import se.dykstrom.ronja.common.book.OpeningBook;
 import se.dykstrom.ronja.common.model.Color;
 import se.dykstrom.ronja.common.model.Game;
 import se.dykstrom.ronja.common.model.Position;
@@ -172,7 +171,7 @@ public class TestUtils {
     }
 
     public static AlphaBetaFinder setupFinder(final String fen) throws ParseException {
-        final var game = new Game(OpeningBook.DEFAULT);
+        final var game = new Game();
         game.setPosition(parse(fen));
         return new AlphaBetaFinder(game);
     }
@@ -181,7 +180,7 @@ public class TestUtils {
      * Returns a finder for the position {@code fen} that reads the time from {@code clock}.
      */
     public static AlphaBetaFinder setupFinder(final String fen, final LongSupplier clock) throws ParseException {
-        final var game = new Game(OpeningBook.DEFAULT);
+        final var game = new Game();
         game.setPosition(parse(fen));
         return new AlphaBetaFinder(game, clock, new FullMoveGenerator(), new MaterialEvaluator(), new ChessRules());
     }
@@ -193,7 +192,7 @@ public class TestUtils {
                                               final MoveGenerator generator,
                                               final Evaluator evaluator,
                                               final Rules rules) throws ParseException {
-        final var game = new Game(OpeningBook.DEFAULT);
+        final var game = new Game();
         game.setPosition(parse(fen));
         return new AlphaBetaFinder(game, System::currentTimeMillis, generator, evaluator, rules);
     }

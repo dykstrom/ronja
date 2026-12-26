@@ -17,7 +17,7 @@
 
 package se.dykstrom.ronja.engine.ui.command;
 
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 
 public final class InvalidCommand extends AbstractCommand {
@@ -25,8 +25,8 @@ public final class InvalidCommand extends AbstractCommand {
     private final String message;
 
     @SuppressWarnings("WeakerAccess")
-    public InvalidCommand(String command, Response response, String message, Game game) {
-        super(command, response, game);
+    public InvalidCommand(String command, Response response, String message, Engine engine) {
+        super(command, response, engine);
         this.message = message;
     }
 

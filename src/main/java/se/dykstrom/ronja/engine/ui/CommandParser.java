@@ -25,8 +25,8 @@ import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.util.logging.Logger;
 
-import se.dykstrom.ronja.common.model.Game;
 import se.dykstrom.ronja.common.parser.CanParser;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.command.Command;
 import se.dykstrom.ronja.engine.ui.command.UserMoveCommand;
 import se.dykstrom.ronja.engine.ui.io.PrintWriterResponse;
@@ -46,13 +46,13 @@ public class CommandParser {
     /** Response object to write responses to. */
     private final PrintWriterResponse response;
 
-    /** Holds game state. */
-    private final Game game;
+    /** The engine that the commands act on. */
+    private final Engine engine;
 
-    public CommandParser(InputStream in, OutputStream out, Game game) {
+    public CommandParser(InputStream in, OutputStream out, Engine engine) {
         this.in = new BufferedReader(new InputStreamReader(in));
         this.response = new PrintWriterResponse(new PrintWriter(out, true));
-        this.game = game;
+        this.engine = engine;
     }
 
     /**
@@ -67,9 +67,9 @@ public class CommandParser {
 
         // Check if command is a just a move, e.g. "e2e4"
         if (CanParser.isMove(array[0])) {
-            return CommandFactory.create(UserMoveCommand.NAME, array[0], response, game);
+            return CommandFactory.create(UserMoveCommand.NAME, array[0], response, engine);
         } else {
-            return CommandFactory.create(array[0], array[1], response, game);
+            return CommandFactory.create(array[0], array[1], response, engine);
         }
     }
 

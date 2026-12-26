@@ -19,9 +19,9 @@ package se.dykstrom.ronja.engine.ui.command;
 
 import java.util.logging.Logger;
 
-import se.dykstrom.ronja.common.model.Game;
 import se.dykstrom.ronja.common.parser.IllegalMoveException;
 import se.dykstrom.ronja.common.parser.MoveParser;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 import se.dykstrom.ronja.engine.utils.PositionUtils;
 
@@ -32,8 +32,8 @@ public final class UserMoveCommand extends AbstractMoveCommand {
     private static final Logger TLOG = Logger.getLogger(UserMoveCommand.class.getName());
 
     @SuppressWarnings("WeakerAccess")
-    public UserMoveCommand(String move, Response response, Game game) throws InvalidCommandException {
-        super(move, response, game);
+    public UserMoveCommand(String move, Response response, Engine engine) throws InvalidCommandException {
+        super(move, response, engine);
         if (move == null) {
             throw new InvalidCommandException("missing move argument");
         }
@@ -41,6 +41,7 @@ public final class UserMoveCommand extends AbstractMoveCommand {
 
     @Override
     public void execute() {
+        final var game = engine.getGame();
         final var position = game.getPosition();
 
         if (PositionUtils.isGameOver(position, game)) {

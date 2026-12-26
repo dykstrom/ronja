@@ -21,7 +21,7 @@ import java.lang.reflect.Constructor;
 import java.util.HashMap;
 import java.util.Map;
 
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.command.AcceptedCommand;
 import se.dykstrom.ronja.engine.ui.command.BkCommand;
 import se.dykstrom.ronja.engine.ui.command.BoardCommand;
@@ -114,20 +114,20 @@ class CommandFactory {
      * @param name The name of the command.
      * @param args The command arguments (may be null).
      * @param response The command response object.
-     * @param game The game state.
+     * @param engine The engine that the command acts on.
      * @return The created command.
      */
-    static Command create(final String name, final String args, final Response response, final Game game) {
+    static Command create(final String name, final String args, final Response response, final Engine engine) {
         final Class<? extends Command> clazz = COMMANDS.get(name);
         if (clazz == null) {
-            return new InvalidCommand(name, response, "unknown command", game);
+            return new InvalidCommand(name, response, "unknown command", engine);
         }
         try {
-            final Constructor<? extends Command> constructor = ClassUtils.getConstructorOrFail(clazz, String.class, Response.class, Game.class);
-            return ClassUtils.invokeConstructorOrFail(constructor, args, response, game);
+            final Constructor<? extends Command> constructor = ClassUtils.getConstructorOrFail(clazz, String.class, Response.class, Engine.class);
+            return ClassUtils.invokeConstructorOrFail(constructor, args, response, engine);
         } catch (Exception e) {
             if (e.getCause() instanceof InvalidCommandException) {
-                return new InvalidCommand(name, response, e.getCause().getMessage(), game);
+                return new InvalidCommand(name, response, e.getCause().getMessage(), engine);
             } else {
                 throw e;
             }

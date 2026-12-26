@@ -19,7 +19,7 @@ package se.dykstrom.ronja.engine.ui;
 
 import org.junit.jupiter.api.Test;
 import se.dykstrom.ronja.common.book.OpeningBook;
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.command.*;
 import se.dykstrom.ronja.test.AbstractTestCase;
 
@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  */
 public class CommandParserTest extends AbstractTestCase {
 
-    private final Game game = new Game(OpeningBook.DEFAULT);
+    private final Engine engine = new Engine(OpeningBook.DEFAULT);
 
     @Test
     public void testQuit() throws Exception {
@@ -101,7 +101,7 @@ public class CommandParserTest extends AbstractTestCase {
         assertEquals(classes.length, args.length);
 
         InputStream in = new ByteArrayInputStream(commands.getBytes(StandardCharsets.ISO_8859_1));
-        CommandParser commandParser = new CommandParser(in, System.out, game);
+        CommandParser commandParser = new CommandParser(in, System.out, engine);
 
         for (int i = 0; i < classes.length; i++) {
             AbstractCommand command = (AbstractCommand) commandParser.next();

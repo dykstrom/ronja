@@ -17,7 +17,7 @@
 
 package se.dykstrom.ronja.engine.ui.command;
 
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 
 public final class NoPostCommand extends AbstractCommand {
@@ -25,7 +25,7 @@ public final class NoPostCommand extends AbstractCommand {
     public static final String NAME = "nopost";
 
     @SuppressWarnings("WeakerAccess")
-    public NoPostCommand(String args, Response response, Game game) {
-        super(args, response, game);
+    public NoPostCommand(String args, Response response, Engine engine) {
+        super(args, response, engine);
     }
 }

@@ -17,7 +17,7 @@
 
 package se.dykstrom.ronja.engine.ui.command;
 
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 
 public final class QuitCommand extends AbstractCommand {
@@ -25,7 +25,7 @@ public final class QuitCommand extends AbstractCommand {
     public static final String NAME = "quit";
 
     @SuppressWarnings("WeakerAccess")
-    public QuitCommand(String args, Response response, Game game) {
-        super(args, response, game);
+    public QuitCommand(String args, Response response, Engine engine) {
+        super(args, response, engine);
     }
 }

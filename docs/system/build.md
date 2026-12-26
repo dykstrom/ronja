@@ -60,7 +60,7 @@ The exclude filter is `config/spotbugs/exclude.xml`. It holds these exclusions:
 | Pattern | Scope | Reason |
 |---------|-------|--------|
 | `CT_CONSTRUCTOR_THROW` | `AbstractCommand` | Its constructor calls `requireNonNull`, and an abstract class cannot be `final`. Every concrete command class is `final`, so SpotBugs does not report them |
-| `EI_EXPOSE_REP`, `EI_EXPOSE_REP2` | Whole project | The commands, the search and the XBoard front end share one mutable `Game` and one response writer by reference |
+| `EI_EXPOSE_REP`, `EI_EXPOSE_REP2` | Whole project | The commands, the search and the XBoard front end share one mutable `Engine`, its mutable `Game` and one response writer by reference |
 | `UPM_UNCALLED_PRIVATE_METHOD` | `AlphaBetaFinder` | The trace helpers `enter`, `stay` and `leave` are called only inside `if (DEBUG)` blocks. `DEBUG` is a constant `false`, so `javac` removes the calls |
 | `MS_MUTABLE_ARRAY` | `Square` | `SQUARE_IDS` and `SQUARE_INDICES` are shared buffers. `bitboardToIds` and `bitboardToIndices` fill them, and the move and attack generators read them |
 

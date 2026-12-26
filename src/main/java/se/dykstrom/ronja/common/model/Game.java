@@ -20,34 +20,19 @@ package se.dykstrom.ronja.common.model;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 
-import se.dykstrom.ronja.common.book.OpeningBook;
-import se.dykstrom.ronja.engine.time.TimeControl;
-import se.dykstrom.ronja.engine.time.TimeData;
-
-import static se.dykstrom.ronja.engine.time.TimeControlType.CLASSIC;
-import static se.dykstrom.ronja.engine.time.TimeControlType.SECONDS_PER_MOVE;
-
 /**
- * This class holds state information for the current game.
+ * This class holds the state of one chess game: its positions, its moves and its result.
+ * It knows nothing about who plays the game.
  *
  * @author Johan Dykstrom
  */
 public class Game {
 
-    /** Default time control is 40 moves in 2 minutes. */
-    private static final TimeControl TWO_MINUTES = new TimeControl(40, 2 * 60 * 1000L, 0, CLASSIC);
-
     /** The initial capacity of the move and position history. The history grows when it fills up. */
     private static final int INITIAL_CAPACITY = 500;
 
-    /** True if force mode is on. */
-    private boolean force;
-
     /** The current chess board position. This is the last one of the stored positions. */
     private Position position;
-
-    /** The color the engine is currently playing, or {@code null} if neither color (force mode). */
-    private Color engineColor;
 
     /** All moves made in this game. */
     private int[] moves = new int[INITIAL_CAPACITY];
@@ -64,23 +49,11 @@ public class Game {
     /** Index to keep track of the number of stored positions. */
     private int positionIndex;
 
-    /** The name of the opponent as set by the "name" command.*/
-    private String opponent;
-
-    /** A reference to the opening book used in this game. */
-    private final OpeningBook book;
-
-    /**
-     * True if the engine plays moves from its own opening book. The GUI sets this with the option
-     * OwnBook. It belongs to the engine, not to one game, so {@link #reset()} keeps it.
-     */
-    private boolean ownBook = true;
-
-    /** The game result, or {@code null} if the game has not yet ended. */
-    private String result;
+    /** The game result, or "*" if the game has not yet ended. */
+    private String result = "*";
 
     /** The date and time the game started. */
-    private LocalDateTime startTime;
+    private LocalDateTime startTime = LocalDateTime.now();
 
     /**
      * The number of the first move in the game. Normally 1, but can be something else
@@ -88,34 +61,13 @@ public class Game {
      */
     private int startMoveNumber;
 
-    /** Time control set by XBoard. */
-    private TimeControl timeControl;
-
-    /** Remaining time and moves for the engine. */
-    private TimeData timeData;
-
     // ------------------------------------------------------------------------
 
     /**
-     * Creates a new game that uses the given opening book.
+     * Creates a new game that starts now, in the normal start position.
      */
-    public Game(OpeningBook book) {
-        this.book = book;
-        reset();
-    }
-
-    /**
-     * Resets game information to start a new game.
-     */
-    public void reset() {
-        setForceMode(false);
+    public Game() {
         setPosition(Position.start());
-        setEngineColor(Color.BLACK);
-        setOpponent(null);
-        setResult("*");
-        setStartTime(LocalDateTime.now());
-        setTimeControl(TWO_MINUTES);
-        setTimeData(TimeData.from(TWO_MINUTES));
     }
 
     /**
@@ -190,49 +142,6 @@ public class Game {
     }
 
     /**
-     * Updates the time data in the game after a move, taking into account the {@code usedTime},
-     * and the type of the time control.
-     *
-     * @param usedTime The time used for this move in milliseconds.
-     */
-    public void updateTimeDataAfterMove(final long usedTime) {
-        final TimeControl timeControl = getTimeControl();
-        if (timeControl.type() == SECONDS_PER_MOVE) {
-            setTimeData(TimeData.from(timeControl));
-        } else if (timeControl.type() == CLASSIC) {
-            final TimeData timeData = getTimeData();
-            long remainingTime = Math.max(timeData.remainingTime() - usedTime, 0);
-            long numberOfMoves = timeData.numberOfMoves() - 1;
-            // If we have reached the time control, reset number of moves and add time
-            if (numberOfMoves == 0) {
-                numberOfMoves = timeControl.numberOfMoves();
-                remainingTime += timeControl.baseTime();
-            }
-            setTimeData(timeData.withRemainingTime(remainingTime).withNumberOfMoves(numberOfMoves));
-        } else { // INCREMENTAL
-            final TimeData timeData = getTimeData();
-            final long remainingTime = Math.max(timeData.remainingTime() - usedTime + timeControl.increment(), 0);
-            setTimeData(timeData.withRemainingTime(remainingTime));
-        }
-    }
-
-    /**
-     * Sets the color the engine plays.
-     *
-     * @param engineColor The color the engine plays, may be {@code null}.
-     */
-    public void setEngineColor(Color engineColor) {
-        this.engineColor = engineColor;
-    }
-
-    /**
-     * Returns the color the engine plays, or {@code null} if the engine plays neither color (force mode).
-     */
-    public Color getEngineColor() {
-        return engineColor;
-    }
-
-    /**
      * Sets the array of historical moves.
      */
     public void setMoves(int[] moves) {
@@ -246,22 +155,6 @@ public class Game {
      */
     public int[] getMoves() {
         return Arrays.copyOf(moves, moveIndex);
-    }
-
-    /**
-     * Sets the name of the opponent.
-     *
-     * @param opponent The name of the opponent.
-     */
-    public void setOpponent(String opponent) {
-        this.opponent = opponent;
-    }
-
-    /**
-     * Returns the name of the opponent as set by the "name" command.
-     */
-    public String getOpponent() {
-        return opponent;
     }
 
     /**
@@ -305,43 +198,6 @@ public class Game {
     }
 
     /**
-     * Turns force mode on or off.
-     *
-     * @param force True to turn force mode on, false to turn it off.
-     */
-    public void setForceMode(boolean force) {
-        this.force = force;
-    }
-
-    /**
-     * Returns true if force mode is on.
-     */
-    public boolean getForceMode() {
-        return force;
-    }
-
-    /**
-     * Returns a reference to the opening book used in this game.
-     */
-    public OpeningBook getBook() {
-        return book;
-    }
-
-    /**
-     * Sets whether the engine plays moves from its own opening book.
-     */
-    public void setOwnBook(boolean ownBook) {
-        this.ownBook = ownBook;
-    }
-
-    /**
-     * Returns true if the engine plays moves from its own opening book.
-     */
-    public boolean isOwnBook() {
-        return ownBook;
-    }
-
-    /**
      * Sets the result of the game.
      */
     public void setResult(String result) {
@@ -367,35 +223,6 @@ public class Game {
      */
     public LocalDateTime getStartTime() {
         return startTime;
-    }
-
-    /**
-     * Sets the time data.
-     */
-    public void setTimeData(TimeData timeData) {
-        this.timeData = timeData;
-    }
-
-    /**
-     * Returns the time data.
-     */
-    public TimeData getTimeData() {
-        return timeData;
-    }
-
-    /**
-     * Sets the time control. This method does not set the time data to match the time control.
-     * This must be done by invoking method {@link #setTimeData(TimeData)}.
-     */
-    public void setTimeControl(TimeControl timeControl) {
-        this.timeControl = timeControl;
-    }
-
-    /**
-     * Returns the time control.
-     */
-    public TimeControl getTimeControl() {
-        return timeControl;
     }
 
     @Override

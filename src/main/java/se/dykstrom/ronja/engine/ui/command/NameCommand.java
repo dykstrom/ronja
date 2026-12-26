@@ -19,7 +19,7 @@ package se.dykstrom.ronja.engine.ui.command;
 
 import java.util.logging.Logger;
 
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 
 public final class NameCommand extends AbstractCommand {
@@ -29,8 +29,8 @@ public final class NameCommand extends AbstractCommand {
     private static final Logger TLOG = Logger.getLogger(NameCommand.class.getName());
 
     @SuppressWarnings("WeakerAccess")
-    public NameCommand(String name, Response response, Game game) throws InvalidCommandException {
-        super(name, response, game);
+    public NameCommand(String name, Response response, Engine engine) throws InvalidCommandException {
+        super(name, response, engine);
         if (name == null) {
             throw new InvalidCommandException("missing name");
         }
@@ -39,6 +39,6 @@ public final class NameCommand extends AbstractCommand {
     @Override
     public void execute() {
         TLOG.info("Opponent name: " + getArgs());
-        game.setOpponent(getArgs());
+        engine.setOpponent(getArgs());
     }
 }

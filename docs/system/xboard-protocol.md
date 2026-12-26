@@ -16,6 +16,22 @@ order. A new command that does something needs a line there too, and nothing
 checks that the list matches the map. Commands that the engine accepts but
 ignores, such as `easy` and `post`, have no line.
 
+## The engine and the game
+
+Every command gets the one `Engine` that `Ronja` creates at start-up. `Engine`, in
+`engine/core/`, holds the opening book, the `OwnBook` setting and the current
+`Game`. It also holds the engine's part in that game: force mode, the engine's
+color, the opponent's name and the clock. `Game` holds only the positions, the
+moves, the result and the start time.
+
+`NewCommand` calls `Engine.newGame`, which creates a new `Game` and sets
+the engine's part in it to default values. The book and the `OwnBook` setting
+stay. A command must call `Engine.getGame` when it executes and must not store the
+result in a field, because `new` replaces the game.
+
+`ResultCommand` passes the player names and the time control to `PgnParser.format`
+in a `PgnHeaders` record, because `Game` does not know them.
+
 ## Reporting an error to the GUI
 
 A command constructor throws `InvalidCommandException` when its arguments are
@@ -35,7 +51,7 @@ below, and ends with `done=1`.
 ## Engine options
 
 The handshake declares one option, `feature option="OwnBook -check 1"`, which a
-GUI shows as a check box. The default is the current value of `Game.isOwnBook`,
+GUI shows as a check box. The default is the current value of `Engine.isOwnBook`,
 so it is `1` at start-up. The default must be written `1` or `0`, because Cute
 Chess reads anything but `1` as off. The GUI sends a value with
 `option OwnBook=<value>`, which `OptionCommand` handles. It accepts `1` and `0`,
@@ -47,7 +63,7 @@ setting unchanged.
 A GUI sends the option only when it has a value to set. XBoard and WinBoard send
 it only when it differs from the default, so the engine must work without it. The
 command can arrive at any time after `protover`, also in the middle of the
-handshake and between games. The setting lives in `Game` and `Game.reset` keeps it, so `new`
+handshake and between games. The setting lives in `Engine` and `Engine.newGame` keeps it, so `new`
 does not turn the book back on.
 
 A new option needs a `feature option=` line in `ProtoverCommand`, before

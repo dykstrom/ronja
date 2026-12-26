@@ -20,11 +20,11 @@ package se.dykstrom.ronja.engine.ui.command;
 import java.util.logging.Logger;
 
 import se.dykstrom.ronja.common.model.Color;
-import se.dykstrom.ronja.common.model.Game;
 import se.dykstrom.ronja.common.model.Position;
 import se.dykstrom.ronja.common.parser.CanParser;
 import se.dykstrom.ronja.common.parser.SanParser;
 import se.dykstrom.ronja.engine.core.AlphaBetaFinder;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.time.TimeUtils;
 import se.dykstrom.ronja.engine.ui.io.Response;
 import se.dykstrom.ronja.engine.utils.PositionUtils;
@@ -38,8 +38,8 @@ public abstract class AbstractMoveCommand extends AbstractCommand {
 
     private static final Logger TLOG = Logger.getLogger(AbstractMoveCommand.class.getName());
 
-    AbstractMoveCommand(String args, Response response, Game game) {
-        super(args, response, game);
+    AbstractMoveCommand(String args, Response response, Engine engine) {
+        super(args, response, engine);
     }
 
     /**
@@ -47,20 +47,21 @@ public abstract class AbstractMoveCommand extends AbstractCommand {
      */
     protected void move() {
         // If not in force mode, make a move
-        if (!game.getForceMode()) {
+        if (!engine.getForceMode()) {
+            final var game = engine.getGame();
             final long startTime = System.currentTimeMillis();
 
             final var position = game.getPosition();
 
-            checkActiveColor(game);
+            checkActiveColor();
 
             // Try to find a move in the opening book, if the GUI lets the engine use it
-            final int bookMove = game.isOwnBook() ? game.getBook().findBestMove(position) : 0;
+            final int bookMove = engine.isOwnBook() ? engine.getBook().findBestMove(position) : 0;
 
             // If no book move found, use Finder to find best move
             final int move;
             if (bookMove == 0) {
-                final var availableTime = TimeUtils.calculateTimeForNextMove(game.getTimeControl(), game.getTimeData());
+                final var availableTime = TimeUtils.calculateTimeForNextMove(engine.getTimeControl(), engine.getTimeData());
                 final var finder = new AlphaBetaFinder(game);
                 move = finder.findBestMoveWithinTime(availableTime);
                 TLOG.fine(() -> "Engine move: " + formatForLogging(move, position));
@@ -82,16 +83,17 @@ public abstract class AbstractMoveCommand extends AbstractCommand {
 
             final long stopTime = System.currentTimeMillis();
             final long usedTime = stopTime - startTime;
-            game.updateTimeDataAfterMove(usedTime);
+            engine.updateTimeDataAfterMove(usedTime);
         }
     }
 
     /**
      * Checks that the active color matches the engine color.
      */
-    private void checkActiveColor(Game game) {
+    private void checkActiveColor() {
+        final var game = engine.getGame();
         Color activeColor = game.getPosition().getActiveColor();
-        Color engineColor = game.getEngineColor();
+        Color engineColor = engine.getEngineColor();
         if (activeColor != engineColor) {
             String msg = "Active color " + activeColor + " does not match engine color " + engineColor;
             TLOG.severe(msg);
@@ -111,6 +113,7 @@ public abstract class AbstractMoveCommand extends AbstractCommand {
      * Notifies the user that the game is over, and what was the result.
      */
     void notifyUserGameOverOk() {
+        final var game = engine.getGame();
         String result;
         Position position = game.getPosition();
         if (PositionUtils.isCheckMate(position)) {
@@ -132,6 +135,7 @@ public abstract class AbstractMoveCommand extends AbstractCommand {
      * Notifies the user that the game is over, and that the last command was an error.
      */
     void notifyUserGameOverError(String command) {
+        final var game = engine.getGame();
         Position position = game.getPosition();
         if (PositionUtils.isCheckMate(position)) {
             response.write("Error (checkmate): " + command);

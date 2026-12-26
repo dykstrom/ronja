@@ -17,7 +17,7 @@
 
 package se.dykstrom.ronja.engine.ui.command;
 
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 
 public final class PingCommand extends AbstractCommand {
@@ -25,8 +25,8 @@ public final class PingCommand extends AbstractCommand {
     public static final String NAME = "ping";
 
     @SuppressWarnings("WeakerAccess")
-    public PingCommand(String number, Response response, Game game) throws InvalidCommandException {
-        super(number, response, game);
+    public PingCommand(String number, Response response, Engine engine) throws InvalidCommandException {
+        super(number, response, engine);
         if (number == null) {
             throw new InvalidCommandException("missing number");
         }

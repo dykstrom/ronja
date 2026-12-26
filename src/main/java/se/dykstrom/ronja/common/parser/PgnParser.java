@@ -24,10 +24,8 @@ import java.util.Iterator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import se.dykstrom.ronja.common.model.Color;
 import se.dykstrom.ronja.common.model.Game;
 import se.dykstrom.ronja.common.model.Position;
-import se.dykstrom.ronja.engine.utils.AppConfig;
 
 /**
  * A class that can parse and format files specified in Portable Game Notation (PGN).
@@ -57,30 +55,31 @@ public final class PgnParser {
      * Formats the given {@code game} as a PGN string.
      *
      * @param game The game to format.
+     * @param headers The header values that the game does not know.
      * @return The game contents as a PGN formatted string.
      */
-    public static String format(Game game) {
-        return getHeaders(game) + EOL + getMoves(game) + EOL + getResult(game) + EOL;
+    public static String format(Game game, PgnHeaders headers) {
+        return getHeaders(game, headers) + EOL + getMoves(game) + EOL + getResult(game) + EOL;
     }
 
     /**
      * Returns a string containing all the PGN format headers.
      */
-    private static String getHeaders(Game game) {
+    private static String getHeaders(Game game, PgnHeaders headers) {
         final var builder = new StringBuilder();
         builder.append(getHeader("Event", getEvent())).append(EOL);
         builder.append(getHeader("Site", getSite())).append(EOL);
         builder.append(getHeader("Date", getDate(game))).append(EOL);
         builder.append(getHeader("Round", getRound())).append(EOL);
-        builder.append(getHeader("White", getWhite(game))).append(EOL);
-        builder.append(getHeader("Black", getBlack(game))).append(EOL);
+        builder.append(getHeader("White", headers.white())).append(EOL);
+        builder.append(getHeader("Black", headers.black())).append(EOL);
         builder.append(getHeader("Result", getShortResult(game))).append(EOL);
         if (!game.getStartPosition().equals(Position.start())) {
             builder.append(getHeader("FEN", getFen(game))).append(EOL);
             builder.append(getHeader("SetUp", "1")).append(EOL);
         }
         builder.append(getHeader("Time", getTime(game))).append(EOL);
-        builder.append(getHeader("TimeControl", getTimeControl(game))).append(EOL);
+        builder.append(getHeader("TimeControl", headers.timeControl())).append(EOL);
         return builder.toString();
     }
 
@@ -149,42 +148,12 @@ public final class PgnParser {
         }
     }
 
-    /**
-     * Returns the name of the black player.
-     */
-    private static String getBlack(Game game) {
-        if (Color.BLACK == game.getEngineColor()) {
-            return AppConfig.getEngineName();
-        } else if (Color.WHITE == game.getEngineColor()) {
-            return game.getOpponent();
-        } else {
-            return null;
-        }
-    }
-
-    /**
-     * Returns the name of the white player.
-     */
-    private static String getWhite(Game game) {
-        if (Color.WHITE == game.getEngineColor()) {
-            return AppConfig.getEngineName();
-        } else if (Color.BLACK == game.getEngineColor()) {
-            return game.getOpponent();
-        } else {
-            return null;
-        }
-    }
-
     private static String getDate(Game game) {
         return DF.format(game.getStartTime());
     }
 
     private static String getTime(Game game) {
         return TF.format(game.getStartTime());
-    }
-
-    private static String getTimeControl(final Game game) {
-        return game.getTimeControl().toPgn();
     }
 
     private static String getFen(Game game) {

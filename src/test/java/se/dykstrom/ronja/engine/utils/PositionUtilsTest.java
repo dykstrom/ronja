@@ -18,7 +18,6 @@
 package se.dykstrom.ronja.engine.utils;
 
 import org.junit.jupiter.api.Test;
-import se.dykstrom.ronja.common.book.OpeningBook;
 import se.dykstrom.ronja.common.model.Board;
 import se.dykstrom.ronja.common.model.Game;
 import se.dykstrom.ronja.common.model.Position;
@@ -38,7 +37,7 @@ public class PositionUtilsTest extends AbstractTestCase {
 
     private static final String INSUFFICIENT = "Insufficient mating material";
 
-    private final Game game = new Game(OpeningBook.DEFAULT);
+    private final Game game = new Game();
 
     @Test
     public void testIsGameOver() throws Exception {
@@ -112,7 +111,7 @@ public class PositionUtilsTest extends AbstractTestCase {
     @Test
     public void testIsDrawByThreefoldRepetition() {
         // Set up game
-        Game game = new Game(OpeningBook.DEFAULT);
+        Game game = new Game();
         Position position = game.getPosition();
 
         // Make moves to repeat position

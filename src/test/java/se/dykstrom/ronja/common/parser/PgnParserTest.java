@@ -21,17 +21,12 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 import org.junit.jupiter.api.Test;
-import se.dykstrom.ronja.common.book.OpeningBook;
-import se.dykstrom.ronja.common.model.Color;
 import se.dykstrom.ronja.common.model.Game;
-import se.dykstrom.ronja.engine.time.TimeControl;
-import se.dykstrom.ronja.engine.utils.AppConfig;
 import se.dykstrom.ronja.test.AbstractTestCase;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static se.dykstrom.ronja.engine.time.TimeControlType.INCREMENTAL;
 
 /**
  * This class is for testing class {@code PgnParser} using JUnit.
@@ -46,12 +41,12 @@ public class PgnParserTest extends AbstractTestCase {
     private static final DateTimeFormatter DF = DateTimeFormatter.ofPattern("yyyy.MM.dd");
     private static final DateTimeFormatter TF = DateTimeFormatter.ofPattern("HH:mm:ss");
 
-    private final Game game = new Game(OpeningBook.DEFAULT);
+    private static final String ENGINE_NAME = "Ronja 1.0";
 
-    private void setUpGame(String opponent, String result) throws IllegalMoveException {
+    private final Game game = new Game();
+
+    private void setUpGame(String result) throws IllegalMoveException {
         game.setStartTime(DATE);
-        game.setEngineColor(Color.WHITE);
-        game.setOpponent(opponent);
         game.setResult(result);
         game.setMoves(parseMoves(MOVE_E4_C5_NF3));
     }
@@ -61,13 +56,13 @@ public class PgnParserTest extends AbstractTestCase {
         String opponent = "GNU Chess";
         String shortResult = "1-0";
         String fullResult = shortResult + " {Time forfeit}";
-        setUpGame(opponent, fullResult);
+        setUpGame(fullResult);
 
-        String contents = PgnParser.format(game);
+        String contents = PgnParser.format(game, new PgnHeaders(ENGINE_NAME, opponent, "40/120"));
         assertContains(contents,
                 "[Event \"Chess Game\"]",
                 "[Result \"" + shortResult + "\"]",
-                "[White \"" + AppConfig.getEngineName() + "\"]",
+                "[White \"" + ENGINE_NAME + "\"]",
                 "[Black \"" + opponent + "\"]",
                 "[Date \"" + DF.format(DATE) + "\"]",
                 "[Time \"" + TF.format(DATE) + "\"]",
@@ -81,12 +76,12 @@ public class PgnParserTest extends AbstractTestCase {
     @Test
     public void testFormat_NewGame() {
         LocalDateTime now = game.getStartTime();
-        String contents = PgnParser.format(game);
+        String contents = PgnParser.format(game, new PgnHeaders(null, ENGINE_NAME, "40/120"));
         assertContains(contents,
                 "[Event \"Chess Game\"]",
                 "[Result \"*\"]",
                 "[White \"\"]",
-                "[Black \"" + AppConfig.getEngineName() + "\"]",
+                "[Black \"" + ENGINE_NAME + "\"]",
                 "[Date \"" + DF.format(now) + "\"]",
                 "[Time \"" + TF.format(now) + "\"]");
         assertFalse(contents.contains("[SetUp \"1\"]"), contents);
@@ -99,19 +94,16 @@ public class PgnParserTest extends AbstractTestCase {
         String fullResult = shortResult + " {Black mates}";
 
         game.setStartTime(DATE);
-        game.setTimeControl(new TimeControl(0, 10 * 1000, 5 * 1000, INCREMENTAL));
-        game.setOpponent(opponent);
-        game.setEngineColor(Color.WHITE);
         game.setPosition(FenParser.parse(FEN_CHECKMATE_1_1));
         game.makeMove(MoveParser.parse("f4c1", game.getPosition()));
         game.makeMove(MoveParser.parse("a1c1", game.getPosition()));
         game.setResult(fullResult);
 
-        String contents = PgnParser.format(game);
+        String contents = PgnParser.format(game, new PgnHeaders(ENGINE_NAME, opponent, "10+5"));
         assertContains(contents,
                 "[Event \"Chess Game\"]",
                 "[Result \"" + shortResult + "\"]",
-                "[White \"" + AppConfig.getEngineName() + "\"]",
+                "[White \"" + ENGINE_NAME + "\"]",
                 "[Black \"" + opponent + "\"]",
                 "[Date \"" + DF.format(DATE) + "\"]",
                 "[Time \"" + TF.format(DATE) + "\"]",
@@ -129,18 +121,16 @@ public class PgnParserTest extends AbstractTestCase {
         String fullResult = shortResult + " {Black mates}";
 
         game.setStartTime(DATE);
-        game.setOpponent(opponent);
-        game.setEngineColor(Color.BLACK);
         game.setPosition(FenParser.parse(FEN_CHECKMATE_1_2));
         game.makeMove(MoveParser.parse("a1c1", game.getPosition()));
         game.setResult(fullResult);
 
-        String contents = PgnParser.format(game);
+        String contents = PgnParser.format(game, new PgnHeaders(opponent, ENGINE_NAME, "40/120"));
         assertContains(contents,
                 "[Event \"Chess Game\"]",
                 "[Result \"" + shortResult + "\"]",
                 "[White \"" + opponent + "\"]",
-                "[Black \"" + AppConfig.getEngineName() + "\"]",
+                "[Black \"" + ENGINE_NAME + "\"]",
                 "[Date \"" + DF.format(DATE) + "\"]",
                 "[Time \"" + TF.format(DATE) + "\"]",
                 "[SetUp \"1\"]",
