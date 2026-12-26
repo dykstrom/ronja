@@ -37,3 +37,25 @@ of the book still loads. A line with the wrong number of fields is different: th
 parser throws `ParseException`, and the engine falls back to `OpeningBook.DEFAULT`
 with the whole file unused. An illegal move in the book therefore fails quietly,
 and only the log records it.
+
+The parser does not check how a piece moves. It accepts `e2e5` as a first move, and
+logs nothing.
+
+## Checking the book
+
+`BookFileTest` runs in `mvn test` and checks `src/main/scripts/book.csv` with
+`BookChecker`. It reports:
+
+- a line that the parser cannot use, or that has an illegal move, including those
+  that the parser accepts
+- a move that is listed twice for the same position, also when two move orders
+  reach that position. Positions are the same when the parser's map treats them as
+  equal
+- an opening name that does not start with an ECO code, such as `C18`
+- a numbered move in an opening name that is not a possible move, such as `6... c7`.
+  An empty name is allowed
+
+The mistakes that the book is known to have are listed in
+`src/test/resources/known-book-violations.txt`. The test fails if the book has a
+mistake that is not in the list, and also if the list has one that is no longer in
+the book. When you fix a listed mistake, remove its line from the list.

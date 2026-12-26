@@ -1,0 +1,39 @@
+# Mistakes that book.csv is known to have. BookFileTest fails if this list and the book do not match.
+# When you fix a mistake in the book, remove its line here.
+
+# Malformed opening names
+No ECO code: Queen's Knight Variation
+No ECO code: King's Knight Gambit
+No ECO code: King's Bishop Gambit
+No ECO code: French, Winawer, 6... c7
+Bad move in name: French, Winawer, 6... c7
+No ECO code: French, Winawer, Moskalenko Variation
+No ECO code: French, Alekhine-Chatard Attack
+No ECO code: French Defence, Advance Variation
+No ECO code: Bird's Opening, Lasker Variation
+No ECO code: Bird's Opening, From's Gambit Accepted
+No ECO code: King's Gambit
+No ECO code: King's Gambit Accepted
+No ECO code: King's Gambit Declined, Classical Variation
+No ECO code: King's Gambit Declined, Falkbeer Counter-gambit
+
+# Moves listed twice for the same position
+Duplicate move: d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6;g1f3 = d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6;g1f3
+Duplicate move: d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3;e8g8 = d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3;e8g8
+Duplicate move: d2d4 d7d6 e2e4 g8f6;b1c3 = e2e4 d7d6 d2d4 g8f6;b1c3
+Duplicate move: d2d4 d7d6 e2e4 g7g6;b1c3 = e2e4 d7d6 d2d4 g7g6;b1c3
+Duplicate move: e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3;d7d6 = e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 d2d3 g8f6 c2c3;d7d6
+Duplicate move: e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3 d7d6;e1g1 = e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 d2d3 g8f6 c2c3 d7d6;e1g1
+Duplicate move: e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3;a7a6 = e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 d2d3 g8f6 c2c3;a7a6
+Duplicate move: e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3 a7a6;c4b3 = e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 d2d3 g8f6 c2c3 a7a6;c4b3
+Duplicate move: e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 d2d3 g8f6 e1g1 d7d6;c2c3 = e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 e1g1 g8f6 d2d3 d7d6;c2c3
+Duplicate move: e2e4 e7e5 b1c3 g8f6 f1c4 b8c6;d2d3 = e2e4 e7e5 b1c3 b8c6 f1c4 g8f6;d2d3
+Duplicate move: e2e4 e7e5 b1c3 g8f6 f1c4 b8c6 d2d3;f8b4 = e2e4 e7e5 b1c3 b8c6 f1c4 g8f6 d2d3;f8b4
+Duplicate move: e2e4 e7e5 b1c3 g8f6 f1c4 b8c6 d2d3 f8b4;g1e2 = e2e4 e7e5 b1c3 b8c6 f1c4 g8f6 d2d3 f8b4;g1e2
+Duplicate move: e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 d5e4 c3e4 f8e7 g5f6;e7f6 = e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 f8e7 g5f6;e7f6
+Duplicate move: e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 d5e4 c3e4 f8e7 g5f6;g7f6 = e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 f8e7 g5f6;g7f6
+Duplicate move: e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 b8d7 g1f3 g8f6 c1g5;f8e7 = e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 b8d7 g1f3;f8e7
+Duplicate move: e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 b8d7 g1f3 g8f6 c1g5 f8e7;e4f6 = e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 b8d7 g1f3 f8e7;e4f6
+Duplicate move: e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 b8d7 g1f3 g8f6 c1g5 f8e7 e4f6;e7f6 = e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 b8d7 g1f3 f8e7 e4f6;e7f6
+Duplicate move: e2e4 e7e6 d2d4 d7d5 e4d5 e6d5 f1d3 f8d6 g1f3;g8e7 = e2e4 e7e6 d2d4 d7d5 e4d5 e6d5 g1f3 f8d6 f1d3;g8e7
+Duplicate move: e2e4 e7e6 d2d4 d7d5 e4d5 e6d5 g1f3 f8d6 c2c4;c7c6 = e2e4 e7e6 g1f3 d7d5 e4d5 e6d5 d2d4 f8d6 c2c4;c7c6
