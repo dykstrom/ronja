@@ -32,7 +32,6 @@ import se.dykstrom.ronja.common.parser.CanParser;
 import se.dykstrom.ronja.common.parser.FenParser;
 import se.dykstrom.ronja.common.parser.IllegalMoveException;
 import se.dykstrom.ronja.common.parser.MoveParser;
-import se.dykstrom.ronja.engine.core.AttackGenerator;
 import se.dykstrom.ronja.engine.core.FullMoveGenerator;
 import se.dykstrom.ronja.test.NaiveGenerator.Direction;
 
@@ -369,17 +368,9 @@ public abstract class AbstractTestCase {
      * and with {@code activeColor} to move. The attack bitboards are empty.
      */
     protected static Position emptyPosition(Color activeColor) {
-        return new Position(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0).withActiveColor(activeColor);
-    }
-
-    /**
-     * Returns {@code position} with the attack bitboards computed from its pieces.
-     * The position must have both kings.
-     */
-    protected static Position withAttackBitboards(Position position) {
-        AttackGenerator attackGenerator = new AttackGenerator();
-        return position.withAttackBitboards(attackGenerator.getAttackedSquares(Color.WHITE, position),
-                                            attackGenerator.getAttackedSquares(Color.BLACK, position));
+        Position position = Position.empty();
+        position.setActiveColor(activeColor);
+        return position;
     }
 
     /**
@@ -393,8 +384,8 @@ public abstract class AbstractTestCase {
             List<Position> extended = new ArrayList<>();
             for (Position pattern : patterns) {
                 extended.add(pattern);
-                extended.add(pattern.withPieceAndColor(square, KNIGHT, Color.WHITE));
-                extended.add(pattern.withPieceAndColor(square, KNIGHT, Color.BLACK));
+                extended.add(TestUtils.withPiece(pattern, square, KNIGHT, Color.WHITE));
+                extended.add(TestUtils.withPiece(pattern, square, KNIGHT, Color.BLACK));
             }
             patterns = extended;
         }
@@ -438,11 +429,11 @@ public abstract class AbstractTestCase {
      */
     protected static int[] parseMoves(String[] moves) throws IllegalMoveException {
         var result = new int[moves.length];
-        var position = Position.START;
+        var position = Position.start();
 
         for (int i = 0; i < moves.length; i++) {
             result[i] = MoveParser.parse(moves[i], position);
-            position = position.withMove(result[i]);
+            position.makeMove(result[i]);
         }
 
         return result;

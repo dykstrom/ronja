@@ -33,6 +33,9 @@ public final class PositionUtils {
 
     private static final FullMoveGenerator MOVE_GENERATOR = new FullMoveGenerator();
 
+    /** Reused for trying out moves, to avoid an allocation per move in the search. */
+    private static final Position TMP_POS = Position.empty();
+
     private PositionUtils() { }
 
     /**
@@ -40,7 +43,7 @@ public final class PositionUtils {
      * contains exactly one white king and one black king.
      */
     public static boolean isLegal(Position position) {
-        return (Board.popCount(position.king & position.white) == 1) && (Board.popCount(position.king & position.black) == 1);
+        return (Board.popCount(position.king() & position.white()) == 1) && (Board.popCount(position.king() & position.black()) == 1);
     }
 
     /**
@@ -65,7 +68,8 @@ public final class PositionUtils {
         int numberOfMoves = MOVE_GENERATOR.generateMoves(position, 0);
         for (int moveIndex = 0; moveIndex < numberOfMoves; moveIndex++) {
             int move = MOVE_GENERATOR.moves[0][moveIndex];
-            if (!position.withMove(move).isCheck(color)) {
+            TMP_POS.makeMoveFromPosition(position, move);
+            if (!TMP_POS.isCheck(color)) {
                 return false;
             }
         }
@@ -127,7 +131,8 @@ public final class PositionUtils {
         int numberOfMoves = MOVE_GENERATOR.generateMoves(position, 0);
         for (int moveIndex = 0; moveIndex < numberOfMoves; moveIndex++) {
             int move = MOVE_GENERATOR.moves[0][moveIndex];
-            if (!position.withMove(move).isCheck(color)) {
+            TMP_POS.makeMoveFromPosition(position, move);
+            if (!TMP_POS.isCheck(color)) {
                 return false;
             }
         }
@@ -139,9 +144,9 @@ public final class PositionUtils {
      * is neither occupied by its own pieces nor attacked by the enemy.
      */
     private static boolean hasSafeKingSquare(Position position, Color color) {
-        final long friend = (color == Color.WHITE) ? position.white : position.black;
-        final long attacked = (color == Color.WHITE) ? position.blackAttack : position.whiteAttack;
-        final long king = position.king & friend;
+        final long friend = (color == Color.WHITE) ? position.white() : position.black();
+        final long attacked = (color == Color.WHITE) ? position.blackAttack() : position.whiteAttack();
+        final long king = position.king() & friend;
 
         // The king and the squares beside it, then the ranks above and below
         final long rank = king | Square.west(king & ~Board.FILE_A) | Square.east(king & ~Board.FILE_H);
@@ -182,12 +187,12 @@ public final class PositionUtils {
      * on squares of one colour, whichever side they belong to, or only a single knight.
      */
     private static boolean isDrawByLackOfMatingMaterial(Position position) {
-        if (position.pawn == 0 && position.queen == 0 && position.rook == 0) {
-            if (position.knight == 0
-                    && ((position.bishop & Board.LIGHT_SQUARES) == 0 || (position.bishop & Board.DARK_SQUARES) == 0)) {
+        if (position.pawn() == 0 && position.queen() == 0 && position.rook() == 0) {
+            if (position.knight() == 0
+                    && ((position.bishop() & Board.LIGHT_SQUARES) == 0 || (position.bishop() & Board.DARK_SQUARES) == 0)) {
                 return true;
             }
-            return position.bishop == 0 && Board.popCount(position.knight) <= 1;
+            return position.bishop() == 0 && Board.popCount(position.knight()) <= 1;
         }
         return false;
     }

@@ -121,6 +121,20 @@ public class OpeningBookTest extends AbstractTestCase {
         assertWeights(new int[]{0, 70, 20, 0, 10}, result);
     }
 
+    /**
+     * Tests that the book still finds its moves when the position it was created from has changed.
+     */
+    @Test
+    public void testBookCopiesPositions() throws Exception {
+        Position position = Position.start();
+        OpeningBook book = new OpeningBook(Map.of(position, List.of(new BookMove(MOVE_E2E4, 100))));
+
+        position.makeMove(MOVE_E2E4);
+
+        assertEquals(MOVE_E2E4, book.findBestMove(Position.start()));
+        assertEquals(0, book.findBestMove(position));
+    }
+
     @Test
     public void testConvertAllWeightsToPercent() throws Exception {
         BookMove bookMoveE4 = new BookMove(MOVE_E2E4, 100);

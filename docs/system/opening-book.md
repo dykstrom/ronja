@@ -8,6 +8,8 @@ by semicolons: the moves leading to a position, the book move and its weight aft
 a slash, and a comment. The parser skips empty lines and lines starting with `#`,
 and builds a map from `Position` to a list of `BookMove`. `OpeningBook` converts
 the weights of a position to percentages and picks at random among its moves.
+The book copies the positions it is given, because a `Position` is mutable and a
+map key must not change.
 
 If the file cannot be read or parsed, `Ronja.createGame` logs the failure and
 falls back to `OpeningBook.DEFAULT`, which holds only a few opening moves.

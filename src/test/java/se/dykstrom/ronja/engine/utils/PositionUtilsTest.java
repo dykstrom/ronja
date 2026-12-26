@@ -94,11 +94,11 @@ public class PositionUtilsTest extends AbstractTestCase {
     public void testMirroredSameColouredBishopsAreInsufficientMaterial() throws Exception {
         // Mirroring flips the ranks, so bishops on light squares end up on dark squares, and the reverse
         Position lightToDark = Mirror.mirror(FenParser.parse(FEN_BISHOPS_LIGHT));
-        assertEquals(0, lightToDark.bishop & Board.LIGHT_SQUARES);
+        assertEquals(0, lightToDark.bishop() & Board.LIGHT_SQUARES);
         assertEquals(INSUFFICIENT, PositionUtils.getDrawType(lightToDark, game));
 
         Position darkToLight = Mirror.mirror(FenParser.parse(FEN_MANY_BISHOPS_DARK));
-        assertEquals(0, darkToLight.bishop & Board.DARK_SQUARES);
+        assertEquals(0, darkToLight.bishop() & Board.DARK_SQUARES);
         assertEquals(INSUFFICIENT, PositionUtils.getDrawType(darkToLight, game));
     }
 

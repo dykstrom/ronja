@@ -54,7 +54,7 @@ public class OpeningBook {
     /** A small opening book to use if the opening book file cannot be loaded. */
     public static final OpeningBook DEFAULT = new OpeningBook();
 
-    /** Map with board positions. */
+    /** Map with board positions. The positions belong to the book, and must not change. */
     private final Map<Position, List<BookMove>> positions;
 
     /** Used when there are several possible moves in one position. */
@@ -69,7 +69,7 @@ public class OpeningBook {
         int d2d4 = Move.create(PAWN, D2_IDX, D4_IDX);
         int d7d5 = Move.create(PAWN, D7_IDX, D5_IDX);
         try {
-            positions.put(Position.START, Arrays.asList(new BookMove(e2e4, 50), new BookMove(d2d4, 50)));
+            positions.put(Position.start(), Arrays.asList(new BookMove(e2e4, 50), new BookMove(d2d4, 50)));
             positions.put(Position.of(new String[]{"e2e4"}), singletonList(new BookMove(e7e5, 100)));
             positions.put(Position.of(new String[]{"d2d4"}), singletonList(new BookMove(d7d5, 100)));
         } catch (IllegalMoveException e) {
@@ -95,7 +95,8 @@ public class OpeningBook {
 
     /**
      * Returns a new map of positions, where all weights in all positions have been converted to percent.
-     * The given map of positions remains unchanged.
+     * The given map of positions remains unchanged. The new map contains copies of the positions,
+     * so later changes to the original positions do not affect it.
      *
      * @param positions The original map of positions.
      * @return A new map of positions with all weights converted to percent.
@@ -103,7 +104,7 @@ public class OpeningBook {
     public static Map<Position, List<BookMove>> convertAllWeightsToPercent(Map<Position, List<BookMove>> positions) {
         return positions.entrySet()
                         .stream()
-                        .collect(toMap(Map.Entry::getKey, e -> convertWeightsToPercent(e.getValue())));
+                        .collect(toMap(e -> e.getKey().copy(), e -> convertWeightsToPercent(e.getValue())));
     }
 
     /**

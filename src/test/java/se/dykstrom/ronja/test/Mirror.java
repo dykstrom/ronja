@@ -21,7 +21,6 @@ import se.dykstrom.ronja.common.model.Color;
 import se.dykstrom.ronja.common.model.Move;
 import se.dykstrom.ronja.common.model.Position;
 import se.dykstrom.ronja.common.model.Square;
-import se.dykstrom.ronja.engine.core.AttackGenerator;
 
 /**
  * Mirrors positions and moves by colour. The mirror of a position has the ranks flipped, so rank 1
@@ -36,8 +35,6 @@ public final class Mirror {
     /** Flips the rank of a square index, and keeps the file. */
     private static final int RANK_FLIP = 56;
 
-    private static final AttackGenerator ATTACK_GENERATOR = new AttackGenerator();
-
     private Mirror() { }
 
     /**
@@ -45,28 +42,24 @@ public final class Mirror {
      * The attack bitboards are computed from the mirrored pieces, not copied from {@code position}.
      */
     public static Position mirror(Position position) {
-        Position mirrored = new Position(
-                flip(position.bishop),
-                flip(position.king),
-                flip(position.knight),
-                flip(position.pawn),
-                flip(position.queen),
-                flip(position.rook),
-                flip(position.black),
-                flip(position.white),
-                0,
-                0,
-                flip(position.getEnPassantSquare()),
-                position.getFullMoveNumber(),
-                position.getHalfMoveClock(),
-                0)
-                .withActiveColor(position.isWhiteMove() ? Color.BLACK : Color.WHITE)
-                .withKingSideCastlingAllowed(Color.WHITE, position.isKingSideCastlingAllowed(Color.BLACK))
-                .withQueenSideCastlingAllowed(Color.WHITE, position.isQueenSideCastlingAllowed(Color.BLACK))
-                .withKingSideCastlingAllowed(Color.BLACK, position.isKingSideCastlingAllowed(Color.WHITE))
-                .withQueenSideCastlingAllowed(Color.BLACK, position.isQueenSideCastlingAllowed(Color.WHITE));
-        return mirrored.withAttackBitboards(ATTACK_GENERATOR.getAttackedSquares(Color.WHITE, mirrored),
-                                            ATTACK_GENERATOR.getAttackedSquares(Color.BLACK, mirrored));
+        Position mirrored = Position.empty();
+        for (int index = 0; index < 64; index++) {
+            long square = Square.indexToId(index);
+            Color color = position.getColor(square);
+            if (color != null) {
+                mirrored.setPieceAndColor(flip(square), position.getPiece(square), color.flip());
+            }
+        }
+        mirrored.setActiveColor(position.getActiveColor().flip());
+        mirrored.setKingSideCastlingAllowed(Color.WHITE, position.isKingSideCastlingAllowed(Color.BLACK));
+        mirrored.setQueenSideCastlingAllowed(Color.WHITE, position.isQueenSideCastlingAllowed(Color.BLACK));
+        mirrored.setKingSideCastlingAllowed(Color.BLACK, position.isKingSideCastlingAllowed(Color.WHITE));
+        mirrored.setQueenSideCastlingAllowed(Color.BLACK, position.isQueenSideCastlingAllowed(Color.WHITE));
+        mirrored.setEnPassantSquare(flip(position.getEnPassantSquare()));
+        mirrored.setFullMoveNumber(position.getFullMoveNumber());
+        mirrored.setHalfMoveClock(position.getHalfMoveClock());
+        mirrored.updateAttackBitboards();
+        return mirrored;
     }
 
     /**

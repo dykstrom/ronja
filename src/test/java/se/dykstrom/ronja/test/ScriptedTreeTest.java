@@ -77,9 +77,9 @@ public class ScriptedTreeTest {
         final var tree = ScriptedTree.builder().moves("", "a", "b", "c").moves("a", "d").build();
         final var generator = new FakeGenerator(tree, game);
 
-        assertEquals(3, generator.generateMoves(Position.START, 2));
+        assertEquals(3, generator.generateMoves(Position.start(), 2));
         game.makeMove(ScriptedTree.move(0));
-        assertEquals(1, generator.generateMoves(Position.START, 1));
+        assertEquals(1, generator.generateMoves(Position.start(), 1));
 
         final int[] expected = {ScriptedTree.move(0), ScriptedTree.move(1), ScriptedTree.move(2)};
         assertArrayEquals(expected, Arrays.copyOf(generator.moves(2), 3));
@@ -101,13 +101,13 @@ public class ScriptedTreeTest {
                 .build();
         final var evaluator = new FakeEvaluator(tree, game);
 
-        assertEquals(1, evaluator.evaluate(Position.START));
+        assertEquals(1, evaluator.evaluate(Position.start()));
         game.makeMove(ScriptedTree.move(0));
-        assertEquals(-2, evaluator.evaluate(Position.START));
+        assertEquals(-2, evaluator.evaluate(Position.start()));
         game.makeMove(ScriptedTree.move(0));
-        assertEquals(3, evaluator.evaluate(Position.START));
+        assertEquals(3, evaluator.evaluate(Position.start()));
         game.makeMove(ScriptedTree.move(0));
-        assertEquals(-4, evaluator.evaluate(Position.START));
+        assertEquals(-4, evaluator.evaluate(Position.start()));
     }
 
     @Test
@@ -116,15 +116,15 @@ public class ScriptedTreeTest {
 
         game.makeMove(ScriptedTree.move(1));
         game.makeMove(ScriptedTree.move(1));
-        evaluator.evaluate(Position.START);
+        evaluator.evaluate(Position.start());
         game.unmakeMove();
         game.makeMove(ScriptedTree.move(0));
-        evaluator.evaluate(Position.START);
+        evaluator.evaluate(Position.start());
         game.unmakeMove();
         game.unmakeMove();
         game.makeMove(ScriptedTree.move(0));
         game.makeMove(ScriptedTree.move(0));
-        evaluator.evaluate(Position.START);
+        evaluator.evaluate(Position.start());
 
         assertEquals(List.of("b f", "b e", "a c"), evaluator.leaves());
     }
@@ -245,12 +245,12 @@ public class ScriptedTreeTest {
         final var evaluator = new FakeEvaluator(EXAMPLE, game);
 
         game.makeMove(Move.create(PAWN, E2_IDX, E4_IDX));
-        assertFailsWith("\"\"", () -> generator.generateMoves(Position.START, 1));
-        assertFailsWith("\"\"", () -> evaluator.evaluate(Position.START));
+        assertFailsWith("\"\"", () -> generator.generateMoves(Position.start(), 1));
+        assertFailsWith("\"\"", () -> evaluator.evaluate(Position.start()));
 
         game.unmakeMove();
         game.makeMove(ScriptedTree.move(2));
-        assertFailsWith("\"\"", () -> generator.generateMoves(Position.START, 1));
+        assertFailsWith("\"\"", () -> generator.generateMoves(Position.start(), 1));
     }
 
     @Test
@@ -261,7 +261,7 @@ public class ScriptedTreeTest {
         game.makeMove(ScriptedTree.move(0));
         game.makeMove(ScriptedTree.move(0));
 
-        assertFailsWith("\"a c\"", () -> evaluator.evaluate(Position.START));
+        assertFailsWith("\"a c\"", () -> evaluator.evaluate(Position.start()));
     }
 
     @Test
@@ -279,7 +279,7 @@ public class ScriptedTreeTest {
     // -----------------------------------------------------------------------
 
     private static void assertMoves(final FakeGenerator generator, final int depth, final int expectedCount) {
-        final int count = generator.generateMoves(Position.START, depth);
+        final int count = generator.generateMoves(Position.start(), depth);
         assertEquals(expectedCount, count);
         final int[] expected = new int[count];
         Arrays.setAll(expected, ScriptedTree::move);

@@ -84,9 +84,9 @@ public class RonjaIT {
 
     @Test
     public void shouldQuit() throws Exception {
-        commandStream.println("quit");
         List<String> list = readAllInput();
         assertContainsRegex("# Ronja", list);
+        commandStream.println("quit");
     }
 
     @Test
@@ -121,7 +121,7 @@ public class RonjaIT {
     }
 
     private List<String> readAllInput() throws Exception {
-        return TestUtils.readAllInput(responseReader);
+        return TestUtils.readAllInput(responseReader, commandStream::println);
     }
 
     private void discardAllInput() throws Exception {

@@ -390,11 +390,11 @@ public class AlphaBetaFinderTest extends AbstractTestCase {
 
         int timedMove = findBestMoveWithTime(FEN_CHECKMATE_0, 50);
         assertNotEquals(0, timedMove);
-        assertTrue(position.withMove(timedMove).isIllegalCheck());
+        assertTrue(TestUtils.makeMoveFromPosition(position, timedMove).isIllegalCheck());
 
         int depthMove = findBestMoveWithDepth(FEN_CHECKMATE_0, 2);
         assertNotEquals(0, depthMove);
-        assertTrue(position.withMove(depthMove).isIllegalCheck());
+        assertTrue(TestUtils.makeMoveFromPosition(position, depthMove).isIllegalCheck());
     }
 
     /**
@@ -463,7 +463,7 @@ public class AlphaBetaFinderTest extends AbstractTestCase {
     };
 
     private static boolean hasWhitePawnOnH3(final Position position) {
-        return (position.pawn & position.white & Square.H3) != 0;
+        return (position.pawn() & position.white() & Square.H3) != 0;
     }
 
     /**

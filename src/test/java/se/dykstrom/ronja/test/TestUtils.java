@@ -25,11 +25,15 @@ import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import java.util.regex.Pattern;
 
+import org.awaitility.core.ConditionTimeoutException;
 import se.dykstrom.ronja.common.book.OpeningBook;
+import se.dykstrom.ronja.common.model.Color;
 import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.common.model.Position;
 import se.dykstrom.ronja.common.parser.SanParser;
 import se.dykstrom.ronja.engine.core.AlphaBetaFinder;
 import se.dykstrom.ronja.engine.core.ChessRules;
@@ -51,6 +55,9 @@ import static se.dykstrom.ronja.common.parser.FenParser.parse;
  * @author Johan Dykstrom
  */
 public class TestUtils {
+
+    /** The number in the ping commands that readAllInput sends. No test may use it in a ping of its own. */
+    private static final int PING_NUMBER = 987654321;
 
     private TestUtils() { }
 
@@ -86,23 +93,27 @@ public class TestUtils {
     }
 
     /**
-     * Reads all lines of input that is available from the given {@code reader},
-     * and returns this as a list of strings. This method assumes that some input
-     * will be available, and will fail the test if that is not the case. It will
-     * also fail the test if the input read contains an exception.
+     * Reads everything the engine writes until it has executed all commands sent so far,
+     * and returns this as a list of strings. The list is empty if the engine wrote nothing.
+     * <p>
+     * The engine executes its commands in order, so this method sends a ping command, and
+     * reads until the engine answers it. A pause in the output does not end the reading.
+     * This method fails the test if the engine is silent for too long without answering
+     * the ping, or if the input read contains an exception.
      *
-     * @param reader The reader to read input from.
-     * @return The lines of input read from the reader.
+     * @param reader The reader to read engine output from.
+     * @param commandSender Sends a command to the engine.
+     * @return The lines read from the reader, except the answer to the ping command.
      */
-    public static List<String> readAllInput(final BufferedReader reader) throws Exception {
-        List<String> list = new ArrayList<>();
+    public static List<String> readAllInput(final BufferedReader reader,
+                                            final Consumer<String> commandSender) throws Exception {
+        final List<String> list = new ArrayList<>();
 
-        // Assume there will be some input
-        await().atMost(10, SECONDS).until(reader::ready);
-
-        while (reader.ready()) {
-            list.add(reader.readLine());
-            Thread.sleep(100);
+        commandSender.accept("ping " + PING_NUMBER);
+        String line = readLine(reader, list);
+        while (!line.equals("pong " + PING_NUMBER)) {
+            list.add(line);
+            line = readLine(reader, list);
         }
 
         // Fail if we discover an exception
@@ -111,6 +122,21 @@ public class TestUtils {
         }
 
         return list;
+    }
+
+    /**
+     * Returns the next line from the given {@code reader}, or fails the test if there is none in time.
+     */
+    private static String readLine(final BufferedReader reader, final List<String> previousLines) throws IOException {
+        // Awaitility waits before its first check, so do not use it when there is input already
+        if (!reader.ready()) {
+            try {
+                await().atMost(10, SECONDS).until(reader::ready);
+            } catch (ConditionTimeoutException e) {
+                fail("No answer to ping from engine. Output so far: " + previousLines, e);
+            }
+        }
+        return reader.readLine();
     }
 
     /**
@@ -170,6 +196,25 @@ public class TestUtils {
         final var game = new Game(OpeningBook.DEFAULT);
         game.setPosition(parse(fen));
         return new AlphaBetaFinder(game, System::currentTimeMillis, generator, evaluator, rules);
+    }
+
+    /**
+     * Returns a new position, which is {@code position} after making the given move. The given position remains unchanged.
+     */
+    public static Position makeMoveFromPosition(final Position position, final int move) {
+        final var result = Position.empty();
+        result.makeMoveFromPosition(position, move);
+        return result;
+    }
+
+    /**
+     * Returns a copy of {@code position} with the given piece on the given square. The given position remains
+     * unchanged. The attack bitboards of the copy are not updated.
+     */
+    public static Position withPiece(final Position position, final long square, final int piece, final Color color) {
+        final var result = position.copy();
+        result.setPieceAndColor(square, piece, color);
+        return result;
     }
 
     /**

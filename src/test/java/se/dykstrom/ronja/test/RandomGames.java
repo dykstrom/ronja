@@ -90,7 +90,7 @@ public final class RandomGames {
                 break;
             }
             int move = legal.get(choice % legal.size());
-            position = position.withMove(move);
+            position = TestUtils.makeMoveFromPosition(position, move);
             moves.add(move);
             positions.add(position);
             legalMoves.add(legalMoves(position, generator));
@@ -107,7 +107,7 @@ public final class RandomGames {
         int numberOfMoves = generator.generateMoves(position, 0);
         for (int i = 0; i < numberOfMoves; i++) {
             int move = generator.moves[0][i];
-            if (!position.withMove(move).isIllegalCheck()) {
+            if (!TestUtils.makeMoveFromPosition(position, move).isIllegalCheck()) {
                 legal.add(move);
             }
         }

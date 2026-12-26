@@ -24,7 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.text.ParseException;
 
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import se.dykstrom.ronja.common.model.*;
@@ -58,14 +57,14 @@ public class FenParserTest extends AbstractTestCase {
      */
     @Test
     public void testParse() throws Exception {
-        Assertions.assertEquals(Position.of(MOVE_START),            FenParser.parse(FEN_START));
-        Assertions.assertEquals(Position.of(MOVE_E4),               FenParser.parse(FEN_E4));
-        Assertions.assertEquals(Position.of(MOVE_E4_C5),            FenParser.parse(FEN_E4_C5));
-        Assertions.assertEquals(Position.of(MOVE_E4_C5_KE2),        FenParser.parse(FEN_E4_C5_KE2));
-        Assertions.assertEquals(Position.of(MOVE_E4_C5_NF3),        FenParser.parse(FEN_E4_C5_NF3));
-        Assertions.assertEquals(Position.of(MOVE_E4_C5_NF3_NC6),    FenParser.parse(FEN_E4_C5_NF3_NC6));
-        Assertions.assertEquals(Position.of(MOVE_E4_C5_NF3_NC6_D4), FenParser.parse(FEN_E4_C5_NF3_NC6_D4));
-        Assertions.assertEquals(Position.of(MOVE_SCHOLARS_MATE),    FenParser.parse(FEN_SCHOLARS_MATE));
+        assertEquals(Position.of(MOVE_START),            FenParser.parse(FEN_START));
+        assertEquals(Position.of(MOVE_E4),               FenParser.parse(FEN_E4));
+        assertEquals(Position.of(MOVE_E4_C5),            FenParser.parse(FEN_E4_C5));
+        assertEquals(Position.of(MOVE_E4_C5_KE2),        FenParser.parse(FEN_E4_C5_KE2));
+        assertEquals(Position.of(MOVE_E4_C5_NF3),        FenParser.parse(FEN_E4_C5_NF3));
+        assertEquals(Position.of(MOVE_E4_C5_NF3_NC6),    FenParser.parse(FEN_E4_C5_NF3_NC6));
+        assertEquals(Position.of(MOVE_E4_C5_NF3_NC6_D4), FenParser.parse(FEN_E4_C5_NF3_NC6_D4));
+        assertEquals(Position.of(MOVE_SCHOLARS_MATE),    FenParser.parse(FEN_SCHOLARS_MATE));
     }
 
     /**
@@ -117,14 +116,14 @@ public class FenParserTest extends AbstractTestCase {
         Position position = FenParser.parse(FEN_MIDDLE_GAME_0);
 
         assertEquals(8, position.getFullMoveNumber());
-        Assertions.assertEquals(Color.BLACK, position.getActiveColor());
+        assertEquals(Color.BLACK, position.getActiveColor());
         assertEquals(0, position.getEnPassantSquare());
         assertTrue(position.isKingSideCastlingAllowed(Color.BLACK));
         assertTrue(position.isQueenSideCastlingAllowed(Color.BLACK));
         assertFalse(position.isKingSideCastlingAllowed(Color.WHITE));
         assertFalse(position.isQueenSideCastlingAllowed(Color.WHITE));
-        Assertions.assertEquals(16, Board.popCount(position.white));
-        assertEquals(16, Board.popCount(position.black));
+        assertEquals(16, Board.popCount(position.white()));
+        assertEquals(16, Board.popCount(position.black()));
 
         assertPiece(position, Square.D7, Color.BLACK, Piece.KNIGHT);
         assertPiece(position, Square.F6, Color.BLACK, Piece.KNIGHT);
@@ -149,8 +148,8 @@ public class FenParserTest extends AbstractTestCase {
         assertFalse(position.isQueenSideCastlingAllowed(Color.BLACK));
         assertFalse(position.isKingSideCastlingAllowed(Color.WHITE));
         assertFalse(position.isQueenSideCastlingAllowed(Color.WHITE));
-        assertEquals(9, Board.popCount(position.white));
-        assertEquals(8, Board.popCount(position.black));
+        assertEquals(9, Board.popCount(position.white()));
+        assertEquals(8, Board.popCount(position.black()));
 
         assertPiece(position, Square.F7, Color.WHITE, Piece.BISHOP);
         assertPiece(position, Square.H5, Color.WHITE, Piece.QUEEN);
@@ -177,8 +176,8 @@ public class FenParserTest extends AbstractTestCase {
         assertFalse(position.isQueenSideCastlingAllowed(Color.BLACK));
         assertFalse(position.isKingSideCastlingAllowed(Color.WHITE));
         assertFalse(position.isQueenSideCastlingAllowed(Color.WHITE));
-        assertEquals(10, Board.popCount(position.white));
-        assertEquals(10, Board.popCount(position.black));
+        assertEquals(10, Board.popCount(position.white()));
+        assertEquals(10, Board.popCount(position.black()));
 
         assertPiece(position, Square.D8, Color.WHITE, Piece.ROOK);
         assertPiece(position, Square.G5, Color.WHITE, Piece.BISHOP);
@@ -205,8 +204,8 @@ public class FenParserTest extends AbstractTestCase {
         assertFalse(position.isQueenSideCastlingAllowed(Color.BLACK));
         assertFalse(position.isKingSideCastlingAllowed(Color.WHITE));
         assertFalse(position.isQueenSideCastlingAllowed(Color.WHITE));
-        assertEquals(5, Board.popCount(position.white));
-        assertEquals(8, Board.popCount(position.black));
+        assertEquals(5, Board.popCount(position.white()));
+        assertEquals(8, Board.popCount(position.black()));
 
         assertPiece(position, Square.B2, Color.WHITE, Piece.PAWN);
         assertPiece(position, Square.F2, Color.WHITE, Piece.PAWN);
@@ -233,8 +232,8 @@ public class FenParserTest extends AbstractTestCase {
         assertFalse(position.isQueenSideCastlingAllowed(Color.BLACK));
         assertFalse(position.isKingSideCastlingAllowed(Color.WHITE));
         assertFalse(position.isQueenSideCastlingAllowed(Color.WHITE));
-        assertEquals(5, Board.popCount(position.white));
-        assertEquals(7, Board.popCount(position.black));
+        assertEquals(5, Board.popCount(position.white()));
+        assertEquals(7, Board.popCount(position.black()));
 
         assertPiece(position, Square.E3, Color.WHITE, Piece.KNIGHT);
         assertPiece(position, Square.A5, Color.WHITE, Piece.PAWN);
@@ -261,8 +260,8 @@ public class FenParserTest extends AbstractTestCase {
         assertTrue(position.isQueenSideCastlingAllowed(Color.BLACK));
         assertTrue(position.isKingSideCastlingAllowed(Color.WHITE));
         assertTrue(position.isQueenSideCastlingAllowed(Color.WHITE));
-        assertEquals(16, Board.popCount(position.white));
-        assertEquals(15, Board.popCount(position.black));
+        assertEquals(16, Board.popCount(position.white()));
+        assertEquals(15, Board.popCount(position.black()));
 
         assertPiece(position, Square.C6, Color.WHITE, Piece.BISHOP);
         assertPiece(position, Square.D4, Color.WHITE, Piece.PAWN);
@@ -289,8 +288,8 @@ public class FenParserTest extends AbstractTestCase {
         assertFalse(position.isQueenSideCastlingAllowed(Color.BLACK));
         assertFalse(position.isKingSideCastlingAllowed(Color.WHITE));
         assertFalse(position.isQueenSideCastlingAllowed(Color.WHITE));
-        assertEquals(2, Board.popCount(position.white));
-        assertEquals(1, Board.popCount(position.black));
+        assertEquals(2, Board.popCount(position.white()));
+        assertEquals(1, Board.popCount(position.black()));
 
         assertPiece(position, Square.A4, Color.WHITE, Piece.KING);
         assertPiece(position, Square.H1, Color.WHITE, Piece.QUEEN);
@@ -313,8 +312,8 @@ public class FenParserTest extends AbstractTestCase {
         assertFalse(position.isQueenSideCastlingAllowed(Color.BLACK));
         assertFalse(position.isKingSideCastlingAllowed(Color.WHITE));
         assertFalse(position.isQueenSideCastlingAllowed(Color.WHITE));
-        assertEquals(9, Board.popCount(position.white));
-        assertEquals(7, Board.popCount(position.black));
+        assertEquals(9, Board.popCount(position.white()));
+        assertEquals(7, Board.popCount(position.black()));
 
         assertPiece(position, Square.E7, Color.WHITE, Piece.QUEEN);
         assertPiece(position, Square.G1, Color.WHITE, Piece.KING);
@@ -341,8 +340,8 @@ public class FenParserTest extends AbstractTestCase {
         assertFalse(position.isQueenSideCastlingAllowed(Color.BLACK));
         assertFalse(position.isKingSideCastlingAllowed(Color.WHITE));
         assertFalse(position.isQueenSideCastlingAllowed(Color.WHITE));
-        assertEquals(1, Board.popCount(position.white));
-        assertEquals(2, Board.popCount(position.black));
+        assertEquals(1, Board.popCount(position.white()));
+        assertEquals(2, Board.popCount(position.black()));
 
         assertPiece(position, Square.E2, Color.WHITE, Piece.KING);
 
@@ -366,8 +365,8 @@ public class FenParserTest extends AbstractTestCase {
         assertFalse(position.isQueenSideCastlingAllowed(Color.BLACK));
         assertFalse(position.isKingSideCastlingAllowed(Color.WHITE));
         assertFalse(position.isQueenSideCastlingAllowed(Color.WHITE));
-        assertEquals(10, Board.popCount(position.white));
-        assertEquals(5, Board.popCount(position.black));
+        assertEquals(10, Board.popCount(position.white()));
+        assertEquals(5, Board.popCount(position.black()));
 
         assertPiece(position, Square.A6, Color.WHITE, Piece.ROOK);
         assertPiece(position, Square.D1, Color.WHITE, Piece.ROOK);

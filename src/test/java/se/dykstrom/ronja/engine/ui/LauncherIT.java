@@ -102,17 +102,17 @@ public class LauncherIT {
 
     @Test
     public void shouldRunOnBundledRuntime() throws Exception {
-        final List<String> list = TestUtils.readAllInput(reader);
+        final List<String> list = TestUtils.readAllInput(reader, writer::println);
         final var javaHome = getValue(JAVA_HOME_PREFIX, list);
         assertEquals(imageDir.resolve("runtime").toRealPath(), Path.of(javaHome).toRealPath());
     }
 
     @Test
     public void shouldAnswerInitSequenceAndQuit() throws Exception {
-        TestUtils.readAllInput(reader);
+        TestUtils.readAllInput(reader, writer::println);
         writer.println("xboard");
         writer.println("protover 2");
-        final List<String> list = TestUtils.readAllInput(reader);
+        final List<String> list = TestUtils.readAllInput(reader, writer::println);
         assertContainsRegex("feature done=1", list);
         writer.println("quit");
         assertTrue(process.waitFor(10, SECONDS), "The engine did not quit");
@@ -122,7 +122,7 @@ public class LauncherIT {
     public void shouldLogToFolderPerUser() throws Exception {
         // The rejected command logs a warning, and the unique feature name finds it in the log
         final var feature = "feature" + UUID.randomUUID();
-        final var logFolder = getValue(LOG_FOLDER_PREFIX, TestUtils.readAllInput(reader));
+        final var logFolder = getValue(LOG_FOLDER_PREFIX, TestUtils.readAllInput(reader, writer::println));
         assertEquals(stateDir.toRealPath(), Path.of(logFolder).toRealPath());
         writer.println("xboard");
         writer.println("rejected " + feature);

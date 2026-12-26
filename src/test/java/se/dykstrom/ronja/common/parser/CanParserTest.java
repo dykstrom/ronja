@@ -177,8 +177,8 @@ public class CanParserTest extends AbstractTestCase {
 
     @Test
     public void testParseFormat() throws Exception {
-        assertEquals("e2e4", CanParser.format(CanParser.parse("e2e4", Position.START)));
-        assertEquals("g1f3", CanParser.format(CanParser.parse("g1f3", Position.START)));
+        assertEquals("e2e4", CanParser.format(CanParser.parse("e2e4", Position.start())));
+        assertEquals("g1f3", CanParser.format(CanParser.parse("g1f3", Position.start())));
         assertEquals("e5d6", CanParser.format(CanParser.parse("e5d6", FenParser.parse(FEN_WEP_E5D6))));
         assertEquals("d4c3", CanParser.format(CanParser.parse("d4c3", FenParser.parse(FEN_BEP_D4C3))));
         assertEquals("e7f8q", CanParser.format(CanParser.parse("e7f8q", FenParser.parse(FEN_WP_E7F8))));

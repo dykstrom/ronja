@@ -142,7 +142,7 @@ public class CommandTest extends AbstractTestCase {
         command.execute();
         assertFalse(game.getForceMode());
         assertEquals(Color.BLACK, game.getEngineColor());
-        assertEquals(Position.START, game.getPosition());
+        assertEquals(Position.start(), game.getPosition());
         assertEquals("*", game.getResult());
         assertNotNull(game.getStartTime());
         assertEquals(TimeData.from(game.getTimeControl()), game.getTimeData());
@@ -435,8 +435,8 @@ public class CommandTest extends AbstractTestCase {
         command.execute();
         assertEquals(1, response.getList().size());
         assertContainsRegex("Illegal position", response.getList());
-        assertEquals(Position.START, game.getPosition()); // Position has not changed
-        assertEquals(Position.START, game.getStartPosition());
+        assertEquals(Position.start(), game.getPosition()); // Position has not changed
+        assertEquals(Position.start(), game.getStartPosition());
     }
 
     @Test
@@ -447,8 +447,8 @@ public class CommandTest extends AbstractTestCase {
         command.execute();
         assertEquals(1, response.getList().size());
         assertContainsRegex("Illegal position", response.getList());
-        assertEquals(Position.START, game.getPosition()); // Position has not changed
-        assertEquals(Position.START, game.getStartPosition());
+        assertEquals(Position.start(), game.getPosition()); // Position has not changed
+        assertEquals(Position.start(), game.getStartPosition());
     }
 
     @Test
@@ -458,8 +458,8 @@ public class CommandTest extends AbstractTestCase {
         command.execute();
         assertEquals(1, response.getList().size());
         assertContainsRegex("Not in force mode", response.getList());
-        assertEquals(Position.START, game.getPosition()); // Position has not changed
-        assertEquals(Position.START, game.getStartPosition());
+        assertEquals(Position.start(), game.getPosition()); // Position has not changed
+        assertEquals(Position.start(), game.getStartPosition());
     }
 
     @Test

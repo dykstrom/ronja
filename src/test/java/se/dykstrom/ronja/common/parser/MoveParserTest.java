@@ -34,7 +34,7 @@ public class MoveParserTest extends AbstractTestCase {
 
     @Test
     public void testParseSimple() throws Exception {
-        Position position = Position.START;
+        Position position = Position.start();
 
         // CAN format
         assertEquals(MOVE_E2E4, MoveParser.parse("e2e4", position));

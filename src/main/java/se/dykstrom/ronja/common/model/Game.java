@@ -43,7 +43,7 @@ public class Game {
     /** True if force mode is on. */
     private boolean force;
 
-    /** The current chess board position. */
+    /** The current chess board position. This is the last one of the stored positions. */
     private Position position;
 
     /** The color the engine is currently playing, or {@code null} if neither color (force mode). */
@@ -55,8 +55,11 @@ public class Game {
     /** Index to keep track of the number of stored moves. */
     private int moveIndex;
 
-    /** All historic positions in this game. */
-    private Position[] positions = new Position[INITIAL_CAPACITY];
+    /**
+     * All historic positions in this game. Every element is allocated in advance and belongs to this
+     * game. Making a move overwrites the next element, so the search does not allocate any positions.
+     */
+    private Position[] positions = createPositions(INITIAL_CAPACITY);
 
     /** Index to keep track of the number of stored positions. */
     private int positionIndex;
@@ -78,9 +81,6 @@ public class Game {
 
     /** The date and time the game started. */
     private LocalDateTime startTime;
-
-    /** The position in which the game started. Normally the initial position. */
-    private Position startPosition;
 
     /**
      * The number of the first move in the game. Normally 1, but can be something else
@@ -109,7 +109,7 @@ public class Game {
      */
     public void reset() {
         setForceMode(false);
-        setPosition(Position.START);
+        setPosition(Position.start());
         setEngineColor(Color.BLACK);
         setOpponent(null);
         setResult("*");
@@ -119,16 +119,18 @@ public class Game {
     }
 
     /**
-     * Makes the given move, updates game data, and returns the resulting position.
+     * Makes the given move, and updates game data.
      */
     public void makeMove(int move) {
         if (moveIndex == moves.length || positionIndex == positions.length) {
             growHistory(2 * Math.max(moves.length, positions.length));
         }
-        moves[moveIndex++] = move;
+        Position next = positions[positionIndex];
+        next.makeMoveFromPosition(position, move);
+        position = next;
+        positionIndex++;
 
-        position = position.withMove(move);
-        positions[positionIndex++] = position;
+        moves[moveIndex++] = move;
     }
 
     /**
@@ -151,7 +153,25 @@ public class Game {
      */
     private void growHistory(int capacity) {
         moves = Arrays.copyOf(moves, Math.max(capacity, moves.length));
-        positions = Arrays.copyOf(positions, Math.max(capacity, positions.length));
+
+        int oldLength = positions.length;
+        positions = Arrays.copyOf(positions, Math.max(capacity, oldLength));
+        fillWithPositions(positions, oldLength);
+    }
+
+    private static Position[] createPositions(int length) {
+        Position[] positions = new Position[length];
+        fillWithPositions(positions, 0);
+        return positions;
+    }
+
+    /**
+     * Allocates a position for each element from {@code fromIndex} to the end of the array.
+     */
+    private static void fillWithPositions(Position[] positions, int fromIndex) {
+        for (int i = fromIndex; i < positions.length; i++) {
+            positions[i] = Position.empty();
+        }
     }
 
     /**
@@ -163,6 +183,7 @@ public class Game {
 
     /**
      * Returns the stored position with the given index, where index 0 is the start position.
+     * The rules in {@link #getPosition()} apply to the returned position too.
      */
     public Position getPositionAt(int index) {
         return positions[index];
@@ -245,33 +266,35 @@ public class Game {
 
     /**
      * Sets the current position and the start position of the game to the given position.
-     * Also resets the lists of historical positions and moves.
+     * Also resets the lists of historical positions and moves. The game stores a copy,
+     * so later changes to the given position do not affect the game.
      *
-     * @param position The position to set.
+     * @param newPosition The position to set.
      */
-    public void setPosition(Position position) {
-        this.position = position;
-        this.startPosition = position;
-        this.startMoveNumber = position.getFullMoveNumber();
-
-        positions[0] = position;
+    public void setPosition(Position newPosition) {
+        position = positions[0];
+        position.copyFrom(newPosition);
         positionIndex = 1;
+        startMoveNumber = position.getFullMoveNumber();
 
         moveIndex = 0;
     }
 
     /**
-     * Returns the current position.
+     * Returns the current position. The returned position belongs to this game, so the caller must not
+     * change it. It stays the same while moves are made after it, but once its own move has been unmade,
+     * the next move overwrites it. Use {@link Position#copy()} to keep it for longer than that.
      */
     public Position getPosition() {
         return position;
     }
 
     /**
-     * Returns the position in which this game started.
+     * Returns the position in which this game started. Normally the initial position.
+     * The rules in {@link #getPosition()} apply to the returned position too.
      */
     public Position getStartPosition() {
-        return startPosition;
+        return positions[0];
     }
 
     /**

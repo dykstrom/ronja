@@ -106,7 +106,7 @@ public class OpeningBookParser {
             Position position;
             try {
                 if (moves.length == 1 && moves[0].isBlank()) {
-                    position = Position.START;
+                    position = Position.start();
                 } else {
                     position = Position.of(asList(moves));
                 }

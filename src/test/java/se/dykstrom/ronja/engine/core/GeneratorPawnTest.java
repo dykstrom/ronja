@@ -37,6 +37,7 @@ import se.dykstrom.ronja.common.model.Square;
 import se.dykstrom.ronja.common.parser.FenParser;
 import se.dykstrom.ronja.test.AbstractTestCase;
 import se.dykstrom.ronja.test.NaiveGenerator;
+import se.dykstrom.ronja.test.TestUtils;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -232,7 +233,7 @@ public class GeneratorPawnTest extends AbstractTestCase {
     @EnumSource(Color.class)
     public void testSquareSweep(Color color) {
         for (int from = A2_IDX; from <= H7_IDX; from++) {
-            Position position = emptyPosition(color).withPieceAndColor(indexToId(from), PAWN, color);
+            Position position = TestUtils.withPiece(emptyPosition(color), indexToId(from), PAWN, color);
 
             MOVE_GENERATOR.setup(position, 0);
             MOVE_GENERATOR.generatePawnMoves();
@@ -266,7 +267,7 @@ public class GeneratorPawnTest extends AbstractTestCase {
     public void testPawnMatrix(Color color, char file, int relativeRank) {
         int from = idToIndex(Board.getSquareId(file - 'a' + 1, relativeRank(color, relativeRank)));
         int forward = color == Color.WHITE ? 8 : -8;
-        Position lonePawn = emptyPosition(color).withPieceAndColor(indexToId(from), PAWN, color);
+        Position lonePawn = TestUtils.withPiece(emptyPosition(color), indexToId(from), PAWN, color);
 
         List<Integer> squaresAround = new ArrayList<>(List.of(from + forward, from + forward - 1, from + forward + 1));
         if (relativeRank == 2) {
@@ -318,10 +319,12 @@ public class GeneratorPawnTest extends AbstractTestCase {
         long startSquare = Board.getSquareId(file, relativeRank(color, 2));
         long crossedSquare = Board.getSquareId(file, relativeRank(color, 3));
         long landingSquare = Board.getSquareId(file, relativeRank(color, 4));
-        if (((position.white | position.black) & (startSquare | crossedSquare | landingSquare)) != 0) {
+        if (((position.white() | position.black()) & (startSquare | crossedSquare | landingSquare)) != 0) {
             return null;
         }
-        return position.withPieceAndColor(landingSquare, PAWN, color).withEnPassantSquare(crossedSquare);
+        Position result = TestUtils.withPiece(position, landingSquare, PAWN, color);
+        result.setEnPassantSquare(crossedSquare);
+        return result;
     }
 
     /**

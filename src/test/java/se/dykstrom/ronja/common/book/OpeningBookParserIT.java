@@ -91,7 +91,7 @@ public class OpeningBookParserIT extends AbstractTestCase {
 
         // Then
         assertEquals(1, book.size());
-        assertEquals(0, book.findAllMoves(Position.START).size());
+        assertEquals(0, book.findAllMoves(Position.start()).size());
     }
 
     @Test
@@ -109,7 +109,7 @@ public class OpeningBookParserIT extends AbstractTestCase {
 
         // Then
         assertEquals(1, book.size());
-        assertEquals(0, book.findAllMoves(Position.START).size());
+        assertEquals(0, book.findAllMoves(Position.start()).size());
     }
 
     @Test

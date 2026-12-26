@@ -86,6 +86,11 @@ abstract class RandomGameProperties {
     }
 
     @Test
+    void makeMoveInPlaceGivesSamePosition() {
+        RandomGameRunner.check("makeMoveInPlaceGivesSamePosition", tries(), this::makeMoveInPlace);
+    }
+
+    @Test
     void positionsAreLegal() {
         RandomGameRunner.check("positionsAreLegal", tries(), this::legalPositions);
     }
@@ -94,16 +99,16 @@ abstract class RandomGameProperties {
         for (Position p : game.positions()) {
             String fen = FenParser.format(p);
             if (p.isKingSideCastlingAllowed(Color.WHITE)) {
-                assertTrue(isAtHome(p.white, p, Square.E1, Square.H1), "K right without king and rook: " + fen);
+                assertTrue(isAtHome(p.white(), p, Square.E1, Square.H1), "K right without king and rook: " + fen);
             }
             if (p.isQueenSideCastlingAllowed(Color.WHITE)) {
-                assertTrue(isAtHome(p.white, p, Square.E1, Square.A1), "Q right without king and rook: " + fen);
+                assertTrue(isAtHome(p.white(), p, Square.E1, Square.A1), "Q right without king and rook: " + fen);
             }
             if (p.isKingSideCastlingAllowed(Color.BLACK)) {
-                assertTrue(isAtHome(p.black, p, Square.E8, Square.H8), "k right without king and rook: " + fen);
+                assertTrue(isAtHome(p.black(), p, Square.E8, Square.H8), "k right without king and rook: " + fen);
             }
             if (p.isQueenSideCastlingAllowed(Color.BLACK)) {
-                assertTrue(isAtHome(p.black, p, Square.E8, Square.A8), "q right without king and rook: " + fen);
+                assertTrue(isAtHome(p.black(), p, Square.E8, Square.A8), "q right without king and rook: " + fen);
             }
         }
     }
@@ -111,8 +116,8 @@ abstract class RandomGameProperties {
     private void attackBitboards(RandomGame game) {
         for (Position p : game.positions()) {
             String fen = FenParser.format(p);
-            assertEquals(attackGenerator.getAttackedSquares(Color.WHITE, p), p.whiteAttack, "white attacks: " + fen);
-            assertEquals(attackGenerator.getAttackedSquares(Color.BLACK, p), p.blackAttack, "black attacks: " + fen);
+            assertEquals(attackGenerator.getAttackedSquares(Color.WHITE, p), p.whiteAttack(), "white attacks: " + fen);
+            assertEquals(attackGenerator.getAttackedSquares(Color.BLACK, p), p.blackAttack(), "black attacks: " + fen);
         }
     }
 
@@ -162,11 +167,20 @@ abstract class RandomGameProperties {
         assertThrows(IllegalStateException.class, g::unmakeMove);
     }
 
+    private void makeMoveInPlace(RandomGame game) {
+        List<Position> positions = game.positions();
+        Position position = game.seed().copy();
+        for (int i = 0; i < game.moves().size(); i++) {
+            position.makeMove(game.moves().get(i));
+            assertSamePosition(positions.get(i + 1), position);
+        }
+    }
+
     private void legalPositions(RandomGame game) {
         for (Position p : game.positions()) {
             String fen = FenParser.format(p);
-            assertEquals(1, Long.bitCount(p.white & p.king), "white kings: " + fen);
-            assertEquals(1, Long.bitCount(p.black & p.king), "black kings: " + fen);
+            assertEquals(1, Long.bitCount(p.white() & p.king()), "white kings: " + fen);
+            assertEquals(1, Long.bitCount(p.black() & p.king()), "black kings: " + fen);
             assertFalse(p.isIllegalCheck(), "side not to move is in check: " + fen);
         }
     }
@@ -175,7 +189,7 @@ abstract class RandomGameProperties {
      * Returns {@code true} if the {@code color} pieces have a king on {@code kingSquare} and a rook on {@code rookSquare}.
      */
     private static boolean isAtHome(long color, Position p, long kingSquare, long rookSquare) {
-        return (color & p.king & kingSquare) != 0 && (color & p.rook & rookSquare) != 0;
+        return (color & p.king() & kingSquare) != 0 && (color & p.rook() & rookSquare) != 0;
     }
 
     /**
@@ -185,7 +199,7 @@ abstract class RandomGameProperties {
     private static void assertSamePosition(Position expected, Position actual) {
         String fen = FenParser.format(expected);
         assertEquals(expected, actual, fen);
-        assertEquals(expected.whiteAttack, actual.whiteAttack, "white attacks: " + fen);
-        assertEquals(expected.blackAttack, actual.blackAttack, "black attacks: " + fen);
+        assertEquals(expected.whiteAttack(), actual.whiteAttack(), "white attacks: " + fen);
+        assertEquals(expected.blackAttack(), actual.blackAttack(), "black attacks: " + fen);
     }
 }
