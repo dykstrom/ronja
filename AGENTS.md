@@ -15,7 +15,7 @@ runtime that `jlink` builds.
 |-------|--------|
 | Language | Java 25. CI builds on six platforms |
 | Build | Maven. No wrapper in the repo, so builds use the `mvn` on your PATH |
-| Dependencies | None at runtime. Every `pom.xml` dependency is `test` scope, so the shipped engine runs on the bundled Java runtime alone |
+| Dependencies | None at runtime. JSpecify is `compile` scope, so main code can use its nullness annotations. The release archive does not include its jar, because Java ignores annotations whose classes are missing. Every other `pom.xml` dependency is `test` scope, so the shipped engine runs on the bundled Java runtime alone |
 | Testing | JUnit 6 (Jupiter) assertions only. Awaitility for the protocol tests, picocli for test-side tooling. Hamcrest is on the test classpath only because Awaitility depends on it, so tests do not import it |
 | Test split | Surefire runs `*Test`, Failsafe runs `*IT` |
 | Interface | The XBoard/WinBoard protocol, over stdin and stdout |
