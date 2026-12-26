@@ -48,7 +48,7 @@ import static se.dykstrom.ronja.engine.core.MoveGenerator.MAX_MOVES;
  * highest integer first, so it searches the children in the order the test listed them.
  * The moves are not legal chess moves, so the search must use {@link FakeRules}. No move
  * starts or ends on e1 or e8, so the kings of the start position stay on the board, and
- * {@code Position.setAfterMove} can still compute the attacked squares.
+ * {@code Position.makeMoveFromPosition} can still compute the attacked squares.
  */
 public final class ScriptedTree {
 

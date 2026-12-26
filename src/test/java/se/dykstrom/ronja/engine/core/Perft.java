@@ -54,7 +54,7 @@ public final class Perft {
         long count = 0;
         int numberOfMoves = generator.generateMoves(position, ply);
         for (int i = 0; i < numberOfMoves; i++) {
-            Position next = TestUtils.afterMove(position, generator.moves[ply][i]);
+            Position next = TestUtils.makeMoveFromPosition(position, generator.moves[ply][i]);
             if (!next.isIllegalCheck()) {
                 count += count(next, depth - 1, ply + 1);
             }

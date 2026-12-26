@@ -201,9 +201,9 @@ public class TestUtils {
     /**
      * Returns a new position, which is {@code position} after making the given move. The given position remains unchanged.
      */
-    public static Position afterMove(final Position position, final int move) {
+    public static Position makeMoveFromPosition(final Position position, final int move) {
         final var result = Position.empty();
-        result.setAfterMove(position, move);
+        result.makeMoveFromPosition(position, move);
         return result;
     }
 

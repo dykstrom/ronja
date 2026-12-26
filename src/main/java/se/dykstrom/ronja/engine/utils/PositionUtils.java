@@ -34,7 +34,7 @@ public final class PositionUtils {
     private static final FullMoveGenerator MOVE_GENERATOR = new FullMoveGenerator();
 
     /** Reused for trying out moves, to avoid an allocation per move in the search. */
-    private static final Position AFTER_MOVE = Position.empty();
+    private static final Position TMP_POS = Position.empty();
 
     private PositionUtils() { }
 
@@ -68,8 +68,8 @@ public final class PositionUtils {
         int numberOfMoves = MOVE_GENERATOR.generateMoves(position, 0);
         for (int moveIndex = 0; moveIndex < numberOfMoves; moveIndex++) {
             int move = MOVE_GENERATOR.moves[0][moveIndex];
-            AFTER_MOVE.setAfterMove(position, move);
-            if (!AFTER_MOVE.isCheck(color)) {
+            TMP_POS.makeMoveFromPosition(position, move);
+            if (!TMP_POS.isCheck(color)) {
                 return false;
             }
         }
@@ -131,8 +131,8 @@ public final class PositionUtils {
         int numberOfMoves = MOVE_GENERATOR.generateMoves(position, 0);
         for (int moveIndex = 0; moveIndex < numberOfMoves; moveIndex++) {
             int move = MOVE_GENERATOR.moves[0][moveIndex];
-            AFTER_MOVE.setAfterMove(position, move);
-            if (!AFTER_MOVE.isCheck(color)) {
+            TMP_POS.makeMoveFromPosition(position, move);
+            if (!TMP_POS.isCheck(color)) {
                 return false;
             }
         }

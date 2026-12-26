@@ -126,7 +126,7 @@ public class Game {
             growHistory(2 * Math.max(moves.length, positions.length));
         }
         Position next = positions[positionIndex];
-        next.setAfterMove(position, move);
+        next.makeMoveFromPosition(position, move);
         position = next;
         positionIndex++;
 

@@ -29,7 +29,7 @@ sorts that list in place. `PositionUtils` and `SanParser` do not use the
 interface. They keep their own static `FullMoveGenerator`.
 
 The finder makes each generated move with `Game.makeMove`, which calls
-`Position.setAfterMove` on the real board. A test generator must therefore return
+`Position.makeMoveFromPosition` on the real board. A test generator must therefore return
 real moves for the position it is given. A test `Rules` object that never reports
 a draw lets a test repeat one real move without the draw rules ending the line.
 
@@ -57,7 +57,7 @@ pair adds 500, and each attacked square counts 10.
 
 `Position` is mutable, and the search allocates no positions. `Game` allocates
 one `Position` per ply in advance. `Game.makeMove` overwrites the next one with
-`Position.setAfterMove`, and `Game.unmakeMove` steps back to the previous one.
+`Position.makeMoveFromPosition`, and `Game.unmakeMove` steps back to the previous one.
 `PositionUtils` tries out moves in one static scratch position.
 
 - `Game.setPosition` copies the position it is given.
@@ -99,7 +99,7 @@ lost these deep cutoffs.
 The moves are knight moves that are not legal, so the board becomes nonsense. That
 is why the search uses `FakeRules`, which never reports an illegal check or a draw.
 No move starts or ends on e1 or e8. A move that removed a king would make the
-attack generator in `Position.setAfterMove` fail.
+attack generator in `Position.makeMoveFromPosition` fail.
 
 ```java
 ScriptedTree tree = ScriptedTree.builder()

@@ -390,11 +390,11 @@ public class AlphaBetaFinderTest extends AbstractTestCase {
 
         int timedMove = findBestMoveWithTime(FEN_CHECKMATE_0, 50);
         assertNotEquals(0, timedMove);
-        assertTrue(TestUtils.afterMove(position, timedMove).isIllegalCheck());
+        assertTrue(TestUtils.makeMoveFromPosition(position, timedMove).isIllegalCheck());
 
         int depthMove = findBestMoveWithDepth(FEN_CHECKMATE_0, 2);
         assertNotEquals(0, depthMove);
-        assertTrue(TestUtils.afterMove(position, depthMove).isIllegalCheck());
+        assertTrue(TestUtils.makeMoveFromPosition(position, depthMove).isIllegalCheck());
     }
 
     /**

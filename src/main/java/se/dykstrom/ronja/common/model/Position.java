@@ -226,12 +226,12 @@ public class Position {
 
     /**
      * Makes the given move in this position. There is no way to unmake the move. To be able to
-     * go back, make the move in another instance with {@link #setAfterMove(Position, int)}.
+     * go back, make the move in another instance with {@link #makeMoveFromPosition(Position, int)}.
      *
      * @param move The move to make.
      */
     public void makeMove(int move) {
-        setAfterMove(this, move);
+        makeMoveFromPosition(this, move);
     }
 
     /**
@@ -245,7 +245,7 @@ public class Position {
     // The switches update six local bitboards. Splitting them into methods would need an array
     // or a holder object for every move made during the search.
     @SuppressWarnings("checkstyle:CyclomaticComplexity")
-    public void setAfterMove(Position source, int move) {
+    public void makeMoveFromPosition(Position source, int move) {
         long from = Move.getFrom(move);
         long to = Move.getTo(move);
         boolean isWhiteMove = source.isWhiteMove();

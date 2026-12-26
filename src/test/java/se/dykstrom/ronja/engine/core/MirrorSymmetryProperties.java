@@ -40,7 +40,7 @@ import static se.dykstrom.ronja.engine.core.AlphaBetaFinder.BETA_START;
 
 /**
  * Properties that compare every position of a random legal game with its colour mirror, see
- * {@link Mirror}. The move generator, the attack generator and {@code Position.setAfterMove} have
+ * {@link Mirror}. The move generator, the attack generator and {@code Position.makeMoveFromPosition} have
  * separate code for white and black, and the mirror gives both the same input. Each test checks
  * one property with {@link RandomGameRunner}. The subclasses {@link MirrorSymmetryTest} and
  * {@link MirrorSymmetryIT} decide how many games to check.
@@ -142,8 +142,8 @@ abstract class MirrorSymmetryProperties extends AbstractTestCase {
             Position p = positions.get(i);
             Position m = Mirror.mirror(p);
             for (int move : game.legalMoves().get(i)) {
-                Position expected = Mirror.mirror(TestUtils.afterMove(p, move));
-                Position actual = TestUtils.afterMove(m, Mirror.mirror(move));
+                Position expected = Mirror.mirror(TestUtils.makeMoveFromPosition(p, move));
+                Position actual = TestUtils.makeMoveFromPosition(m, Mirror.mirror(move));
                 assertTrue(expected.equalTo(actual), () -> describe(p, move)
                         + ", expected " + FenParser.format(expected) + ", got " + FenParser.format(actual));
                 assertEquals(expected.getHalfMoveClock(), actual.getHalfMoveClock(),
