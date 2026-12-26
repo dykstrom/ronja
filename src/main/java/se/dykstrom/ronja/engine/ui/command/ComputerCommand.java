@@ -19,7 +19,7 @@ package se.dykstrom.ronja.engine.ui.command;
 
 import java.util.logging.Logger;
 
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 
 public final class ComputerCommand extends AbstractCommand {
@@ -29,8 +29,8 @@ public final class ComputerCommand extends AbstractCommand {
     private static final Logger TLOG = Logger.getLogger(ComputerCommand.class.getName());
 
     @SuppressWarnings("WeakerAccess")
-    public ComputerCommand(String args, Response response, Game game) {
-        super(args, response, game);
+    public ComputerCommand(String args, Response response, Engine engine) {
+        super(args, response, engine);
     }
 
     @Override

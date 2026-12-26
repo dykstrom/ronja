@@ -19,7 +19,7 @@ package se.dykstrom.ronja.engine.ui;
 
 import se.dykstrom.ronja.common.book.OpeningBook;
 import se.dykstrom.ronja.common.book.OpeningBookParser;
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.command.Command;
 import se.dykstrom.ronja.engine.ui.command.QuitCommand;
 import se.dykstrom.ronja.engine.utils.AppConfig;
@@ -61,26 +61,26 @@ public class Ronja {
         logger.info(() -> "Ronja version: " + Version.instance());
         logger.info(() -> "Java version:  " + System.getProperty("java.version"));
 
-        // Create a game
-        final var game = createGame();
+        // Create an engine
+        final var engine = createEngine();
 
         // Create a command parser
-        final var parser = new CommandParser(System.in, System.out, game);
+        final var parser = new CommandParser(System.in, System.out, engine);
 
         // Start parsing commands
         start(parser);
     }
 
     /**
-     * Loads the opening book from file, and creates a new game.
+     * Loads the opening book from file, and creates an engine that uses it.
      */
-    private static Game createGame() {
+    private static Engine createEngine() {
         try {
-            return new Game(OpeningBookParser.parse(new File(AppConfig.getBookFilename())));
+            return new Engine(OpeningBookParser.parse(new File(AppConfig.getBookFilename())));
         } catch (IOException | ParseException e) {
             final var logger = Logger.getLogger(Ronja.class.getName());
             logger.severe("Failed to load opening book. " + e.getMessage());
-            return new Game(OpeningBook.DEFAULT);
+            return new Engine(OpeningBook.DEFAULT);
         }
     }
 

@@ -21,7 +21,6 @@ import java.text.ParseException;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
-import se.dykstrom.ronja.common.book.OpeningBook;
 import se.dykstrom.ronja.common.model.Color;
 import se.dykstrom.ronja.common.model.Game;
 import se.dykstrom.ronja.common.model.Position;
@@ -153,7 +152,7 @@ abstract class RandomGameProperties {
 
     private void unmakeRestores(RandomGame game) {
         List<Position> positions = game.positions();
-        Game g = new Game(OpeningBook.DEFAULT);
+        Game g = new Game();
         g.setPosition(game.seed());
         for (int move : game.moves()) {
             g.makeMove(move);

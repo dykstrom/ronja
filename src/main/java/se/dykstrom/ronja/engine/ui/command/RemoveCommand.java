@@ -19,7 +19,7 @@ package se.dykstrom.ronja.engine.ui.command;
 
 import java.util.logging.Logger;
 
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 
 public final class RemoveCommand extends AbstractCommand {
@@ -29,12 +29,13 @@ public final class RemoveCommand extends AbstractCommand {
     private static final Logger TLOG = Logger.getLogger(RemoveCommand.class.getName());
 
     @SuppressWarnings("WeakerAccess")
-    public RemoveCommand(final String args, final Response response, final Game game) {
-        super(args, response, game);
+    public RemoveCommand(final String args, final Response response, final Engine engine) {
+        super(args, response, engine);
     }
 
     @Override
     public void execute() {
+        final var game = engine.getGame();
         if (game.getMoves().length < 2) {
             response.write("Error (no move pair to remove): " + NAME);
             return;

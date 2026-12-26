@@ -19,7 +19,6 @@ package se.dykstrom.ronja.test;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
-import se.dykstrom.ronja.common.book.OpeningBook;
 import se.dykstrom.ronja.common.model.Game;
 import se.dykstrom.ronja.common.model.Move;
 import se.dykstrom.ronja.common.model.Position;
@@ -54,7 +53,7 @@ public class ScriptedTreeTest {
             .score("a c", 3).score("a d", 5).score("b e", 2).score("b f", 9)
             .build();
 
-    private final Game game = new Game(OpeningBook.DEFAULT);
+    private final Game game = new Game();
 
     // -----------------------------------------------------------------------
     // FakeGenerator and FakeEvaluator

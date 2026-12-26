@@ -19,7 +19,6 @@ package se.dykstrom.ronja.engine.core;
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-import se.dykstrom.ronja.common.book.OpeningBook;
 import se.dykstrom.ronja.common.model.Game;
 import se.dykstrom.ronja.common.parser.CanParser;
 import se.dykstrom.ronja.test.AbstractTestCase;
@@ -129,7 +128,7 @@ public class SlowFinderTest extends AbstractTestCase {
     }
 
     private int findBestMoveWithTime(final String fen, final int maxTime) throws ParseException {
-        var game = new Game(OpeningBook.DEFAULT);
+        var game = new Game();
         game.setPosition(parse(fen));
         var finder = new AlphaBetaFinder(game);
         return finder.findBestMoveWithinTime(maxTime);

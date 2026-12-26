@@ -17,7 +17,7 @@
 
 package se.dykstrom.ronja.engine.ui.command;
 
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 
 public final class BoardCommand extends AbstractCommand {
@@ -25,12 +25,13 @@ public final class BoardCommand extends AbstractCommand {
     public static final String NAME = "board";
 
     @SuppressWarnings("WeakerAccess")
-    public BoardCommand(String args, Response response, Game game) {
-        super(args, response, game);
+    public BoardCommand(String args, Response response, Engine engine) {
+        super(args, response, engine);
     }
 
     @Override
     public void execute() {
+        final var game = engine.getGame();
         response.write("");
         response.write(game.toString());
         response.write("");

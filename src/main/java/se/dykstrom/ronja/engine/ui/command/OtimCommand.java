@@ -19,7 +19,7 @@ package se.dykstrom.ronja.engine.ui.command;
 
 import java.util.logging.Logger;
 
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 
 import static se.dykstrom.ronja.engine.time.TimeUtils.formatTime;
@@ -38,8 +38,8 @@ public final class OtimCommand extends AbstractCommand {
     private final int time;
 
     @SuppressWarnings("WeakerAccess")
-    public OtimCommand(final String time, final Response response, final Game game) throws InvalidCommandException {
-        super(time, response, game);
+    public OtimCommand(final String time, final Response response, final Engine engine) throws InvalidCommandException {
+        super(time, response, engine);
 
         if (time == null) {
             throw new InvalidCommandException("missing time argument");

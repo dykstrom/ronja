@@ -17,7 +17,7 @@
 
 package se.dykstrom.ronja.engine.ui.command;
 
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 
 import java.util.logging.Logger;
@@ -35,12 +35,13 @@ public final class UndoCommand extends AbstractCommand {
     private static final Logger TLOG = Logger.getLogger(UndoCommand.class.getName());
 
     @SuppressWarnings("WeakerAccess")
-    public UndoCommand(final String args, final Response response, final Game game) {
-        super(args, response, game);
+    public UndoCommand(final String args, final Response response, final Engine engine) {
+        super(args, response, engine);
     }
 
     @Override
     public void execute() {
+        final var game = engine.getGame();
         if (game.getMoves().length == 0) {
             response.write("Error (no move to undo): " + NAME);
             return;

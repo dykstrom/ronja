@@ -17,7 +17,7 @@
 
 package se.dykstrom.ronja.engine.ui.command;
 
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 
 // XBoard is the name of the protocol and of the GUI that sends this command.
@@ -27,7 +27,7 @@ public final class XBoardCommand extends AbstractCommand {
     public static final String NAME = "xboard";
 
     @SuppressWarnings("WeakerAccess")
-    public XBoardCommand(String args, Response response, Game game) {
-        super(args, response, game);
+    public XBoardCommand(String args, Response response, Engine engine) {
+        super(args, response, engine);
     }
 }

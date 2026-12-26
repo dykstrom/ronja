@@ -17,10 +17,10 @@
 
 package se.dykstrom.ronja.engine.ui.command;
 
-import se.dykstrom.ronja.common.model.Game;
 import se.dykstrom.ronja.common.model.Position;
 import se.dykstrom.ronja.common.parser.SanParser;
 import se.dykstrom.ronja.engine.core.AlphaBetaFinder;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 import se.dykstrom.ronja.engine.utils.PositionUtils;
 
@@ -34,16 +34,17 @@ public final class HintCommand extends AbstractCommand {
     public static final String NAME = "hint";
 
     @SuppressWarnings("WeakerAccess")
-    public HintCommand(String args, Response response, Game game) {
-        super(args, response, game);
+    public HintCommand(String args, Response response, Engine engine) {
+        super(args, response, engine);
     }
 
     @Override
     public void execute() {
+        final var game = engine.getGame();
         Position position = game.getPosition();
         if (!PositionUtils.isGameOver(position, game)) {
             // Suggest the move the engine would play, so use the book only if the engine does
-            int move = game.isOwnBook() ? game.getBook().findBestMove(position) : 0;
+            int move = engine.isOwnBook() ? engine.getBook().findBestMove(position) : 0;
             if (move == 0) {
                 var finder = new AlphaBetaFinder(game);
                 move = finder.findBestMoveWithinTime(50);

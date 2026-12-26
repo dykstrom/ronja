@@ -17,7 +17,7 @@
 
 package se.dykstrom.ronja.engine.ui.command;
 
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 import se.dykstrom.ronja.engine.utils.AppConfig;
 
@@ -34,8 +34,8 @@ public final class ProtoverCommand extends AbstractCommand {
     private final int version;
 
     @SuppressWarnings("WeakerAccess")
-    public ProtoverCommand(String version, Response response, Game game) throws InvalidCommandException {
-        super(version, response, game);
+    public ProtoverCommand(String version, Response response, Engine engine) throws InvalidCommandException {
+        super(version, response, engine);
 
         if (version == null) {
             throw new InvalidCommandException("missing version");
@@ -55,7 +55,7 @@ public final class ProtoverCommand extends AbstractCommand {
             response.write("feature colors=0");
             response.write("feature myname=\"" + AppConfig.getEngineName() + "\"");
             response.write("feature name=1");
-            response.write(OptionCommand.ownBookFeature(game.isOwnBook()));
+            response.write(OptionCommand.ownBookFeature(engine.isOwnBook()));
             response.write("feature ping=1");
             response.write("feature playother=1");
             response.write("feature setboard=1");

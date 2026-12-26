@@ -19,7 +19,7 @@ package se.dykstrom.ronja.engine.ui.command;
 
 import java.util.logging.Logger;
 
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 
 import static se.dykstrom.ronja.engine.time.TimeUtils.formatTime;
@@ -40,8 +40,8 @@ public final class TimeCommand extends AbstractCommand {
     private final int time;
 
     @SuppressWarnings("WeakerAccess")
-    public TimeCommand(final String time, final Response response, final Game game) throws InvalidCommandException {
-        super(time, response, game);
+    public TimeCommand(final String time, final Response response, final Engine engine) throws InvalidCommandException {
+        super(time, response, engine);
         if (time == null) {
             throw new InvalidCommandException("missing time argument");
         }
@@ -54,9 +54,9 @@ public final class TimeCommand extends AbstractCommand {
 
     @Override
     public void execute() {
-        final long engineTime = game.getTimeData().remainingTime();
+        final long engineTime = engine.getTimeData().remainingTime();
         TLOG.fine(() -> "XBoard reports time " + time + " = " + formatTime(time));
         TLOG.fine(() -> "Engine reports time " + engineTime + " = " + formatTime(engineTime));
-        game.setTimeData(game.getTimeData().withRemainingTime(time));
+        engine.setTimeData(engine.getTimeData().withRemainingTime(time));
     }
 }

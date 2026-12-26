@@ -20,7 +20,6 @@ package se.dykstrom.ronja.engine.core;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
-import se.dykstrom.ronja.common.book.OpeningBook;
 import se.dykstrom.ronja.common.model.Game;
 import se.dykstrom.ronja.common.model.Position;
 import se.dykstrom.ronja.common.parser.CanParser;
@@ -208,7 +207,7 @@ abstract class MirrorSymmetryProperties extends AbstractTestCase {
     }
 
     private static Game gameAt(Position position) {
-        Game game = new Game(OpeningBook.DEFAULT);
+        Game game = new Game();
         game.setPosition(position);
         return game;
     }

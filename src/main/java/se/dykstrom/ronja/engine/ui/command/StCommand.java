@@ -20,7 +20,7 @@ package se.dykstrom.ronja.engine.ui.command;
 import java.text.ParseException;
 import java.util.logging.Logger;
 
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.time.TimeControl;
 import se.dykstrom.ronja.engine.time.TimeData;
 import se.dykstrom.ronja.engine.ui.io.Response;
@@ -39,8 +39,8 @@ public final class StCommand extends AbstractCommand {
     private static final Logger TLOG = Logger.getLogger(StCommand.class.getName());
 
     @SuppressWarnings("WeakerAccess")
-    public StCommand(String args, Response response, Game game) throws InvalidCommandException {
-        super(args, response, game);
+    public StCommand(String args, Response response, Engine engine) throws InvalidCommandException {
+        super(args, response, engine);
         if (args == null) {
             throw new InvalidCommandException("missing time argument");
         }
@@ -51,8 +51,8 @@ public final class StCommand extends AbstractCommand {
         TLOG.info("Time settings: " + getArgs());
         try {
             TimeControl timeControl = parseStText(getArgs());
-            game.setTimeControl(timeControl);
-            game.setTimeData(TimeData.from(timeControl));
+            engine.setTimeControl(timeControl);
+            engine.setTimeData(TimeData.from(timeControl));
         } catch (ParseException pe) {
             response.write("Error (" + pe.getMessage() + "): st " + getArgs());
         }

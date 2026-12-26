@@ -17,7 +17,7 @@
 
     <!--
       Design choice: the commands, the search, and the XBoard front end share one mutable
-      Game and one response writer, and pass them by reference. Copying them would break
+      Engine, its mutable Game and one response writer, and pass them by reference. Copying them would break
       the sharing. Excluded project-wide.
     -->
     <Match>

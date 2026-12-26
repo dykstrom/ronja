@@ -20,7 +20,7 @@ package se.dykstrom.ronja.engine.ui.command;
 import java.util.Objects;
 import java.util.logging.Logger;
 
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 import se.dykstrom.ronja.engine.utils.PositionUtils;
 
@@ -31,18 +31,19 @@ public final class PlayOtherCommand extends AbstractMoveCommand {
     private static final Logger TLOG = Logger.getLogger(PlayOtherCommand.class.getName());
 
     @SuppressWarnings("WeakerAccess")
-    public PlayOtherCommand(String args, Response response, Game game) {
-        super(args, response, game);
+    public PlayOtherCommand(String args, Response response, Engine engine) {
+        super(args, response, engine);
     }
 
     @Override
     public void execute() {
+        final var game = engine.getGame();
         if (PositionUtils.isGameOver(game.getPosition(), game)) {
             notifyUserGameOverError(NAME);
         } else {
-            game.setForceMode(false);
-            game.setEngineColor(game.getPosition().getActiveColor().flip());
-            TLOG.info("Leaving force mode, engine plays " + Objects.toString(game.getEngineColor()).toLowerCase());
+            engine.setForceMode(false);
+            engine.setEngineColor(game.getPosition().getActiveColor().flip());
+            TLOG.info("Leaving force mode, engine plays " + Objects.toString(engine.getEngineColor()).toLowerCase());
         }
     }
 }

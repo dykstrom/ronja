@@ -17,7 +17,7 @@
 
 package se.dykstrom.ronja.engine.ui.command;
 
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 
 import java.util.Iterator;
@@ -30,12 +30,13 @@ public final class MovesCommand extends AbstractCommand {
     public static final String NAME = "moves";
 
     @SuppressWarnings("WeakerAccess")
-    public MovesCommand(String args, Response response, Game game) {
-        super(args, response, game);
+    public MovesCommand(String args, Response response, Engine engine) {
+        super(args, response, engine);
     }
 
     @Override
     public void execute() {
+        final var game = engine.getGame();
         response.write("");
         response.write("      White   Black");
 

@@ -17,9 +17,9 @@
 
 package se.dykstrom.ronja.engine.ui.command;
 
-import se.dykstrom.ronja.common.model.Game;
 import se.dykstrom.ronja.common.model.Position;
 import se.dykstrom.ronja.common.parser.FenParser;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 import se.dykstrom.ronja.engine.utils.PositionUtils;
 
@@ -30,8 +30,8 @@ public final class SetBoardCommand extends AbstractCommand {
     public static final String NAME = "setboard";
 
     @SuppressWarnings("WeakerAccess")
-    public SetBoardCommand(String fen, Response response, Game game) throws InvalidCommandException {
-        super(fen, response, game);
+    public SetBoardCommand(String fen, Response response, Engine engine) throws InvalidCommandException {
+        super(fen, response, engine);
         if (fen == null) {
             throw new InvalidCommandException("missing position");
         }
@@ -39,11 +39,12 @@ public final class SetBoardCommand extends AbstractCommand {
 
     @Override
     public void execute() {
+        final var game = engine.getGame();
         try {
             Position position = FenParser.parse(getArgs());
             if (!PositionUtils.isLegal(position)) {
                 response.write("tellusererror Illegal position");
-            } else if (!game.getForceMode()) {
+            } else if (!engine.getForceMode()) {
                 response.write("tellusererror Not in force mode");
             } else {
                 game.setPosition(position);

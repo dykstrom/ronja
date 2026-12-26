@@ -19,7 +19,7 @@ package se.dykstrom.ronja.engine.ui.command;
 
 import java.util.logging.Logger;
 
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 
 /**
@@ -42,8 +42,8 @@ public final class OptionCommand extends AbstractCommand {
     private final boolean ownBook;
 
     @SuppressWarnings("WeakerAccess")
-    public OptionCommand(String args, Response response, Game game) throws InvalidCommandException {
-        super(args, response, game);
+    public OptionCommand(String args, Response response, Engine engine) throws InvalidCommandException {
+        super(args, response, engine);
 
         if (args == null) {
             throw new InvalidCommandException("missing option");
@@ -82,6 +82,6 @@ public final class OptionCommand extends AbstractCommand {
     @Override
     public void execute() {
         TLOG.info("Own book: " + (ownBook ? "on" : "off"));
-        game.setOwnBook(ownBook);
+        engine.setOwnBook(ownBook);
     }
 }

@@ -17,7 +17,7 @@
 
 package se.dykstrom.ronja.engine.ui.command;
 
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 
 import static java.util.Objects.requireNonNull;
@@ -31,12 +31,12 @@ public abstract class AbstractCommand implements Command {
 
     final String args;
     final Response response;
-    final Game game;
+    final Engine engine;
 
-    AbstractCommand(final String args, final Response response, final Game game) {
+    AbstractCommand(final String args, final Response response, final Engine engine) {
         this.args = args;
         this.response = requireNonNull(response);
-        this.game = requireNonNull(game);
+        this.engine = requireNonNull(engine);
     }
 
     /**

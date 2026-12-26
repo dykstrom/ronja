@@ -21,8 +21,9 @@ import java.io.File;
 import java.io.IOException;
 import java.util.logging.Logger;
 
-import se.dykstrom.ronja.common.model.Game;
+import se.dykstrom.ronja.common.parser.PgnHeaders;
 import se.dykstrom.ronja.common.parser.PgnParser;
+import se.dykstrom.ronja.engine.core.Engine;
 import se.dykstrom.ronja.engine.ui.io.Response;
 import se.dykstrom.ronja.engine.utils.AppConfig;
 import se.dykstrom.ronja.engine.utils.FileUtils;
@@ -34,8 +35,8 @@ public final class ResultCommand extends AbstractCommand {
     private static final Logger TLOG = Logger.getLogger(ResultCommand.class.getName());
 
     @SuppressWarnings("WeakerAccess")
-    public ResultCommand(String result, Response response, Game game) throws InvalidCommandException {
-        super(result, response, game);
+    public ResultCommand(String result, Response response, Engine engine) throws InvalidCommandException {
+        super(result, response, engine);
         if (result == null) {
             throw new InvalidCommandException("missing result");
         }
@@ -44,14 +45,30 @@ public final class ResultCommand extends AbstractCommand {
     @Override
     public void execute() {
         TLOG.info("Game over: " + getArgs());
+        final var game = engine.getGame();
         game.setResult(getArgs());
         String filename = AppConfig.getGameLogFilename();
         if (filename != null) {
             try {
-                FileUtils.write(PgnParser.format(game), new File(filename), true);
+                FileUtils.write(PgnParser.format(game, createHeaders()), new File(filename), true);
             } catch (IOException ioe) {
                 TLOG.warning("Failed to write to game log file: " + ioe.getMessage());
             }
         }
+    }
+
+    /**
+     * Returns the PGN headers that depend on the engine. If the engine plays neither color,
+     * the names of the players are unknown.
+     */
+    private PgnHeaders createHeaders() {
+        final String engineName = AppConfig.getEngineName();
+        final String opponent = engine.getOpponent();
+        final String timeControl = engine.getTimeControl().toPgn();
+        return switch (engine.getEngineColor()) {
+            case WHITE -> new PgnHeaders(engineName, opponent, timeControl);
+            case BLACK -> new PgnHeaders(opponent, engineName, timeControl);
+            case null -> new PgnHeaders(null, null, timeControl);
+        };
     }
 }

@@ -24,7 +24,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.LongSupplier;
-import se.dykstrom.ronja.common.book.OpeningBook;
 import se.dykstrom.ronja.common.model.Game;
 import se.dykstrom.ronja.common.model.Move;
 import se.dykstrom.ronja.common.model.Piece;
@@ -195,7 +194,7 @@ public final class ScriptedTree {
      * for that game, {@link FakeRules}, and an {@link AlphaBetaFinder} that uses them and {@code clock}.
      */
     public ScriptedSearch search(final LongSupplier clock) {
-        final var game = new Game(OpeningBook.DEFAULT);
+        final var game = new Game();
         final var evaluator = new FakeEvaluator(this, game);
         final var finder = new AlphaBetaFinder(game, clock, new FakeGenerator(this, game), evaluator, new FakeRules());
         return new ScriptedSearch(this, finder, evaluator);
