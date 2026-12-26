@@ -120,9 +120,6 @@ public class XBoardProtocolIT extends AbstractTestCase {
             }
         }
         
-        // Let the engine generate initial output
-        Thread.sleep(100);
-
         // Discard initial input from the engine
         discardAllInput();
     }
@@ -598,7 +595,7 @@ public class XBoardProtocolIT extends AbstractTestCase {
     }
 
     private List<String> readAllInput() throws Exception {
-        return TestUtils.readAllInput(reader);
+        return TestUtils.readAllInput(reader, writer::println);
     }
 
     private void discardAllInput() throws Exception {
