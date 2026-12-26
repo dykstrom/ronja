@@ -70,7 +70,7 @@ final class BookChecker {
     }
 
     /** One book move in one position. */
-    private record Entry(Position position, int move) { }
+    private record Entry(BookKey key, int move) { }
 
     /**
      * The fields of a line in the file, without the weight.

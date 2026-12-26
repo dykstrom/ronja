@@ -17,16 +17,16 @@
 
 package se.dykstrom.ronja.common.book;
 
+import org.junit.jupiter.api.Test;
+import se.dykstrom.ronja.common.model.Position;
+import se.dykstrom.ronja.test.AbstractTestCase;
+
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.junit.jupiter.api.Test;
-import se.dykstrom.ronja.common.model.Position;
-import se.dykstrom.ronja.test.AbstractTestCase;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -124,9 +124,9 @@ public class OpeningBookTest extends AbstractTestCase {
      * Tests that the book still finds its moves when the position it was created from has changed.
      */
     @Test
-    public void testBookCopiesPositions() throws Exception {
+    public void testBookIsIndependentOfPosition() {
         Position position = Position.start();
-        OpeningBook book = new OpeningBook(Map.of(position, List.of(new BookMove(MOVE_E2E4, 100))));
+        OpeningBook book = new OpeningBook(Map.of(BookKey.of(position), List.of(new BookMove(MOVE_E2E4, 100))));
 
         position.makeMove(MOVE_E2E4);
 
@@ -147,16 +147,16 @@ public class OpeningBookTest extends AbstractTestCase {
         List<BookMove> bookMovesAfterE4 = new ArrayList<>(List.of(bookMoveE5, bookMoveC5));
         List<BookMove> bookMovesAfterE4C5 = new ArrayList<>(Collections.singletonList(bookMoveD4AfterE4C5));
 
-        Map<Position, List<BookMove>> book = new HashMap<>();
-        book.put(parse(FEN_START), bookMovesStart);
-        book.put(parse(FEN_E4), bookMovesAfterE4);
-        book.put(parse(FEN_E4_C5), bookMovesAfterE4C5);
+        Map<BookKey, List<BookMove>> book = new HashMap<>();
+        book.put(BookKey.of(parse(FEN_START)), bookMovesStart);
+        book.put(BookKey.of(parse(FEN_E4)), bookMovesAfterE4);
+        book.put(BookKey.of(parse(FEN_E4_C5)), bookMovesAfterE4C5);
 
-        Map<Position, List<BookMove>> result = OpeningBook.convertAllWeightsToPercent(book);
+        Map<BookKey, List<BookMove>> result = OpeningBook.convertAllWeightsToPercent(book);
         assertEquals(3, result.size());
-        assertWeights(new int[]{50, 25, 25}, result.get(parse(FEN_START)));
-        assertWeights(new int[]{60, 40}, result.get(parse(FEN_E4)));
-        assertWeights(new int[]{100}, result.get(parse(FEN_E4_C5)));
+        assertWeights(new int[]{50, 25, 25}, result.get(BookKey.of(parse(FEN_START))));
+        assertWeights(new int[]{60, 40}, result.get(BookKey.of(parse(FEN_E4))));
+        assertWeights(new int[]{100}, result.get(BookKey.of(parse(FEN_E4_C5))));
     }
 
     @Test

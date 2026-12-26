@@ -6,15 +6,27 @@ resolves against `ronja.config.dir`, the folder that holds the file. A path set
 with `-Dronja.book.file` is used as given. Each line has three fields separated
 by semicolons: the moves leading to a position, the book move and its weight after
 a slash, and a comment. The parser skips empty lines and lines starting with `#`,
-and builds a map from `Position` to a list of `BookMove`. `OpeningBook` converts
+and builds a map from `BookKey` to a list of `BookMove`. `OpeningBook` converts
 the weights of a position to percentages and picks at random among its moves.
-The book copies the positions it is given, because a `Position` is mutable and a
-map key must not change.
 
 If the file cannot be read or parsed, `Ronja.createEngine` logs the failure and
 falls back to `OpeningBook.DEFAULT`, which holds only a few opening moves.
 `OpeningBookConverter`, in the test sources, converts the book between CAN and SAN
 notation.
+
+## How the book matches positions
+
+The book recognises a position no matter which move order led to it. `BookKey.of`
+turns a `Position` into the key. Two positions have the same key when they have the
+same pieces on the same squares, the same side to move, the same castling rights and
+the same possible en passant capture. The move counters do not count.
+
+`Position` has an en passant square after every two-square pawn move. The key keeps
+that square only when a pawn can legally capture there. `Position.equals` compares
+the counters and the square as they are, so do not use a `Position` as a book key.
+
+When two lines give the same move for the same key, the engine adds their weights
+together, so the move is played more often than either line says.
 
 ## Turning the book off
 
@@ -49,8 +61,7 @@ logs nothing.
 - a line that the parser cannot use, or that has an illegal move, including those
   that the parser accepts
 - a move that is listed twice for the same position, also when two move orders
-  reach that position. Positions are the same when the parser's map treats them as
-  equal
+  reach that position. Positions are the same when they have the same `BookKey`
 - an opening name that does not start with an ECO code, such as `C18`
 - a numbered move in an opening name that is not a possible move, such as `6... c7`.
   An empty name is allowed

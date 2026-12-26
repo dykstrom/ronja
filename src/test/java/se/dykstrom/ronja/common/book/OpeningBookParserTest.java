@@ -51,7 +51,7 @@ public class OpeningBookParserTest extends AbstractTestCase {
     @Test
     public void shouldParseEmptyFile() throws Exception {
         // When
-        Map<Position, List<BookMove>> positions = OpeningBookParser.parseLines(emptyList());
+        Map<BookKey, List<BookMove>> positions = OpeningBookParser.parseLines(emptyList());
 
         // Then
         assertEquals(0, positions.size());
@@ -63,11 +63,11 @@ public class OpeningBookParserTest extends AbstractTestCase {
         List<BookMove> expectedMoves = asList(new BookMove(MOVE_E2E4, 100), new BookMove(MOVE_D2D4, 50));
 
         // When
-        Map<Position, List<BookMove>> positions = OpeningBookParser.parseLines(asList(START_E4, START_D4));
+        Map<BookKey, List<BookMove>> positions = OpeningBookParser.parseLines(asList(START_E4, START_D4));
 
         // Then
         assertEquals(1, positions.size());
-        assertEquals(expectedMoves, positions.get(FenParser.parse(FEN_START)));
+        assertEquals(expectedMoves, positions.get(BookKey.of(FenParser.parse(FEN_START))));
     }
 
     @Test
@@ -76,11 +76,11 @@ public class OpeningBookParserTest extends AbstractTestCase {
         List<BookMove> expectedMoves = asList(new BookMove(MOVE_E7E5, 100), new BookMove(MOVE_E7E6, 100));
 
         // When
-        Map<Position, List<BookMove>> positions = OpeningBookParser.parseLines(asList(START_E4_E5, START_E4_E6));
+        Map<BookKey, List<BookMove>> positions = OpeningBookParser.parseLines(asList(START_E4_E5, START_E4_E6));
 
         // Then
         assertEquals(1, positions.size());
-        assertEquals(expectedMoves, positions.get(FenParser.parse(FEN_E4)));
+        assertEquals(expectedMoves, positions.get(BookKey.of(FenParser.parse(FEN_E4))));
     }
 
     @Test
@@ -89,11 +89,11 @@ public class OpeningBookParserTest extends AbstractTestCase {
         List<BookMove> expectedMoves = singletonList(new BookMove(MOVE_G1F3, 100));
 
         // When
-        Map<Position, List<BookMove>> positions = OpeningBookParser.parseLines(singletonList(START_E4_E5_NF3));
+        Map<BookKey, List<BookMove>> positions = OpeningBookParser.parseLines(singletonList(START_E4_E5_NF3));
 
         // Then
         assertEquals(1, positions.size());
-        assertEquals(expectedMoves, positions.get(FenParser.parse(FEN_E4_E5)));
+        assertEquals(expectedMoves, positions.get(BookKey.of(FenParser.parse(FEN_E4_E5))));
     }
 
     @Test
@@ -102,11 +102,24 @@ public class OpeningBookParserTest extends AbstractTestCase {
         List<BookMove> expectedMoves = singletonList(new BookMove(MOVE_E2E4, 100));
 
         // When
-        Map<Position, List<BookMove>> positions = OpeningBookParser.parseLines(singletonList(LINE_WITHOUT_COMMENT));
+        Map<BookKey, List<BookMove>> positions = OpeningBookParser.parseLines(singletonList(LINE_WITHOUT_COMMENT));
 
         // Then
         assertEquals(1, positions.size());
-        assertEquals(expectedMoves, positions.get(FenParser.parse(FEN_START)));
+        assertEquals(expectedMoves, positions.get(BookKey.of(FenParser.parse(FEN_START))));
+    }
+
+    @Test
+    public void shouldFindMoveThroughAnotherMoveOrder() throws Exception {
+        // Given
+        OpeningBook book = new OpeningBook(OpeningBookParser.parseLines(singletonList("d2d4 g8f6 g1f3 g7g6 c2c4;f8g7/100;")));
+
+        // When
+        List<BookMove> moves = book.findAllMoves(Position.of(asList("d2d4", "g8f6", "c2c4", "g7g6", "g1f3")));
+
+        // Then
+        assertEquals(1, moves.size());
+        assertEquals("f8g7/100", moves.getFirst().toString());
     }
 
     @Test

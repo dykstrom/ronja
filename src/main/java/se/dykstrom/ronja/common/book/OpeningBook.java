@@ -17,16 +17,16 @@
 
 package se.dykstrom.ronja.common.book;
 
+import se.dykstrom.ronja.common.model.Move;
+import se.dykstrom.ronja.common.model.Position;
+import se.dykstrom.ronja.common.parser.IllegalMoveException;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-
-import se.dykstrom.ronja.common.model.Move;
-import se.dykstrom.ronja.common.model.Position;
-import se.dykstrom.ronja.common.parser.IllegalMoveException;
 
 import static java.util.Collections.singletonList;
 import static java.util.stream.Collectors.toMap;
@@ -54,8 +54,8 @@ public class OpeningBook {
     /** A small opening book to use if the opening book file cannot be loaded. */
     public static final OpeningBook DEFAULT = new OpeningBook();
 
-    /** Map with board positions. The positions belong to the book, and must not change. */
-    private final Map<Position, List<BookMove>> positions;
+    /** Maps the key of each board position to the known moves for that position. */
+    private final Map<BookKey, List<BookMove>> positions;
 
     /** Used when there are several possible moves in one position. */
     private final Random random = new Random();
@@ -69,9 +69,9 @@ public class OpeningBook {
         int d2d4 = Move.create(PAWN, D2_IDX, D4_IDX);
         int d7d5 = Move.create(PAWN, D7_IDX, D5_IDX);
         try {
-            positions.put(Position.start(), Arrays.asList(new BookMove(e2e4, 50), new BookMove(d2d4, 50)));
-            positions.put(Position.of(new String[]{"e2e4"}), singletonList(new BookMove(e7e5, 100)));
-            positions.put(Position.of(new String[]{"d2d4"}), singletonList(new BookMove(d7d5, 100)));
+            positions.put(BookKey.of(Position.start()), Arrays.asList(new BookMove(e2e4, 50), new BookMove(d2d4, 50)));
+            positions.put(BookKey.of(Position.of(new String[]{"e2e4"})), singletonList(new BookMove(e7e5, 100)));
+            positions.put(BookKey.of(Position.of(new String[]{"d2d4"})), singletonList(new BookMove(d7d5, 100)));
         } catch (IllegalMoveException e) {
             // Ignore
         }
@@ -80,9 +80,9 @@ public class OpeningBook {
     /**
      * Creates a new opening book from the map of positions and moves.
      *
-     * @param positions A map that maps positions to lists of possible moves.
+     * @param positions A map that maps position keys to lists of possible moves.
      */
-    public OpeningBook(Map<Position, List<BookMove>> positions) {
+    public OpeningBook(Map<BookKey, List<BookMove>> positions) {
         this.positions = convertAllWeightsToPercent(positions);
     }
 
@@ -95,16 +95,15 @@ public class OpeningBook {
 
     /**
      * Returns a new map of positions, where all weights in all positions have been converted to percent.
-     * The given map of positions remains unchanged. The new map contains copies of the positions,
-     * so later changes to the original positions do not affect it.
+     * The given map of positions remains unchanged.
      *
      * @param positions The original map of positions.
      * @return A new map of positions with all weights converted to percent.
      */
-    public static Map<Position, List<BookMove>> convertAllWeightsToPercent(Map<Position, List<BookMove>> positions) {
+    public static Map<BookKey, List<BookMove>> convertAllWeightsToPercent(Map<BookKey, List<BookMove>> positions) {
         return positions.entrySet()
                         .stream()
-                        .collect(toMap(e -> e.getKey().copy(), e -> convertWeightsToPercent(e.getValue())));
+                        .collect(toMap(Map.Entry::getKey, e -> convertWeightsToPercent(e.getValue())));
     }
 
     /**
@@ -174,7 +173,7 @@ public class OpeningBook {
      * @return One of the possible moves found, or {@code null} if no move was found.
      */
     public int findBestMove(Position position) {
-        List<BookMove> moves = positions.get(position);
+        List<BookMove> moves = positions.get(BookKey.of(position));
 
         // If no book moves are known for this position
         if (moves == null) {
@@ -198,10 +197,10 @@ public class OpeningBook {
     public static int findMoveInList(final List<BookMove> moves, final int value) {
         if (moves.isEmpty()) {
             return 0;
-        } else if (value < moves.get(0).weight()) {
-            return moves.get(0).move();
+        } else if (value < moves.getFirst().weight()) {
+            return moves.getFirst().move();
         } else {
-            return findMoveInList(moves.subList(1, moves.size()), value - moves.get(0).weight());
+            return findMoveInList(moves.subList(1, moves.size()), value - moves.getFirst().weight());
         }
     }
 
@@ -214,6 +213,6 @@ public class OpeningBook {
      * @return The list of book moves found for this position, or {@code null} if no moves were found.
      */
     public List<BookMove> findAllMoves(Position position) {
-        return positions.get(position);
+        return positions.get(BookKey.of(position));
     }
 }

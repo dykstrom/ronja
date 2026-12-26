@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import se.dykstrom.ronja.common.book.BookKey;
 import se.dykstrom.ronja.common.book.OpeningBook;
 import se.dykstrom.ronja.common.model.Color;
 import se.dykstrom.ronja.common.model.Position;
@@ -56,7 +57,7 @@ public class EngineTest extends AbstractTestCase {
     private static final long FIVE_SECONDS = 5 * 1000;
     private static final long THIRTY_SECONDS = 30 * 1000;
 
-    private final OpeningBook book = new OpeningBook(Map.of(Position.start(), List.of()));
+    private final OpeningBook book = new OpeningBook(Map.of(BookKey.of(Position.start()), List.of()));
 
     private final Engine engine = new Engine(book);
 

@@ -59,7 +59,7 @@ public class OpeningBookParser {
      * @throws ParseException If the opening book file cannot be parsed.
      */
     public static OpeningBook parse(File file) throws IOException, ParseException {
-        Map<Position, List<BookMove>> positions;
+        Map<BookKey, List<BookMove>> positions;
 
         long start = System.currentTimeMillis();
         try (Stream<String> stream = Files.lines(file.toPath())) {
@@ -77,7 +77,7 @@ public class OpeningBookParser {
         TLOG.info("Loaded opening book in " + (stop - start) + " ms");
 
         // Do some counting
-        Set<Integer> hashCodes = positions.keySet().stream().map(Position::hashCode).collect(toSet());
+        Set<Integer> hashCodes = positions.keySet().stream().map(BookKey::hashCode).collect(toSet());
         TLOG.info("Unique positions: " + positions.size() + ", unique hash codes: " + hashCodes.size());
 
         return new OpeningBook(positions);
@@ -87,10 +87,10 @@ public class OpeningBookParser {
      * Parses all non-empty lines that were read from the opening book file.
      *
      * @param lines The opening lines to parse.
-     * @return A map of positions and book moves.
+     * @return A map of position keys and book moves.
      */
-    static Map<Position, List<BookMove>> parseLines(List<String> lines) throws ParseException {
-        Map<Position, List<BookMove>> positions = new HashMap<>();
+    static Map<BookKey, List<BookMove>> parseLines(List<String> lines) throws ParseException {
+        Map<BookKey, List<BookMove>> positions = new HashMap<>();
 
         for (String line : lines) {
             String[] fields = line.split(";", -1);
@@ -116,7 +116,7 @@ public class OpeningBookParser {
             }
 
             // Get/create the list of possible moves for this position
-            List<BookMove> list = positions.computeIfAbsent(position, key -> new ArrayList<>());
+            List<BookMove> list = positions.computeIfAbsent(BookKey.of(position), _ -> new ArrayList<>());
 
             // Create book move and add to list
             try {

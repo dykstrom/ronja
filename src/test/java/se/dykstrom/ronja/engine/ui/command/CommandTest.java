@@ -25,6 +25,7 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import se.dykstrom.ronja.common.book.BookKey;
 import se.dykstrom.ronja.common.book.BookMove;
 import se.dykstrom.ronja.common.book.OpeningBook;
 import se.dykstrom.ronja.common.model.*;
@@ -715,7 +716,7 @@ public class CommandTest extends AbstractTestCase {
     private Engine createEngineWithQuietBookMoveInMateInOne() throws Exception {
         final var position = FenParser.parse(FEN_CHECKMATE_1_2);
         final var bookMove = new BookMove(Move.create(PAWN, H7_IDX, H5_IDX), 100);
-        final var bookEngine = new Engine(new OpeningBook(Map.of(position, List.of(bookMove))));
+        final var bookEngine = new Engine(new OpeningBook(Map.of(BookKey.of(position), List.of(bookMove))));
         bookEngine.getGame().setPosition(position);
         bookEngine.setTimeControl(TC_0_0_0_100);
         bookEngine.setTimeData(TD_0_0_0_100);
