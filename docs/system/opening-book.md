@@ -28,6 +28,13 @@ the counters and the square as they are, so do not use a `Position` as a book ke
 When two lines give the same move for the same key, the engine adds their weights
 together, so the move is played more often than either line says.
 
+## Moves with weight 0
+
+The engine never plays a book move that has weight 0, and `bk` does not list it. The
+lines after the move still count, so the engine can answer the move when the opponent
+plays it. The Trompowsky, `d2d4 g8f6;c1g5/0`, works this way. Do not delete such a
+line because it looks unused.
+
 ## Turning the book off
 
 The engine always loads the book, but plays from it only while `Engine.isOwnBook` is
