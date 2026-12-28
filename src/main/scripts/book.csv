@@ -164,7 +164,7 @@ e2e3 d7d5 c2c4;g8f6/100;
 ;e2e4/100;B00 King's Pawn Opening
 e2e4;e7e5/100;C20 King's Pawn Game
 e2e4 e7e5;g1f3/100;C40 King's Knight Opening
-e2e4 e7e5 g1f3;b8c6/100;Queen's Knight Variation
+e2e4 e7e5 g1f3;b8c6/100;C44 Queen's Knight Variation
 e2e4 e7e5 g1f3 b8c6;f1b5/100;C60 Ruy Lopez
 e2e4 e7e5 g1f3 b8c6 f1b5;a7a6/100;
 e2e4 e7e5 g1f3 b8c6 f1b5 a7a6;b5a4/100;C70 Ruy Lopez
@@ -411,7 +411,7 @@ e2e4 e7e5 g1f3 b8c6 f1c4 f8e7 e1g1 g8f6;d2d3/100;
 e2e4 e7e5 g1f3 b8c6 f1c4 f8e7 e1g1 g8f6;b1c3/100;
 e2e4 e7e5 g1f3 b8c6;d2d4/30;C44 Scotch Opening
 e2e4 e7e5 g1f3 b8c6 d2d4;e5d4/100;
-e2e4 e7e5 g1f3 b8c6 d2d4 e5d4;f3d4/100;C45 Scotch game
+e2e4 e7e5 g1f3 b8c6 d2d4 e5d4;f3d4/100;C45 Scotch Game
 e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4;f8c5/100;
 e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 f8c5;c1e3/100;
 e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 f8c5 c1e3;d8f6/100;
@@ -555,8 +555,8 @@ e2e4 e7e5 b1c3 b8c6 g2g3;f8c5/100;
 e2e4 e7e5 b1c3 b8c6 g2g3 f8c5;f1g2/100;
 e2e4 e7e5 b1c3 b8c6 g2g3;g8f6/100;
 e2e4 e7e5 b1c3 b8c6 g2g3 g8f6;f1g2/100;
-e2e4 e7e5 b1c3 b8c6;g1f3/50;C46 Three knights Game
-e2e4 e7e5 b1c3 b8c6 g1f3;g8f6/100;C46 Four knights Game
+e2e4 e7e5 b1c3 b8c6;g1f3/50;C46 Three Knights Game
+e2e4 e7e5 b1c3 b8c6 g1f3;g8f6/100;C46 Four Knights Game
 e2e4 e7e5 b1c3 b8c6 g1f3 g8f6;f1b5/100;C48 Four Knights, Spanish Variation
 e2e4 e7e5 b1c3 b8c6 g1f3 g8f6 f1b5;f8b4/100;C49 Four Knights, Double Ruy Lopez
 e2e4 e7e5 b1c3 b8c6 g1f3 g8f6 f1b5 f8b4;e1g1/100;
@@ -574,7 +574,7 @@ e2e4 e7e5 b1c3 b8c6 g1f3 g8f6 d2d4;e5d4/100;
 e2e4 e7e5 b1c3 b8c6 g1f3 g8f6 d2d4 e5d4;f3d4/100;
 e2e4 e7e5;f2f4/10;C30 King's Gambit
 e2e4 e7e5 f2f4;e5f4/100;C33 King's Gambit Accepted
-e2e4 e7e5 f2f4 e5f4;g1f3/100;King's Knight Gambit
+e2e4 e7e5 f2f4 e5f4;g1f3/100;C34 King's Knight Gambit
 e2e4 e7e5 f2f4 e5f4 g1f3;g7g5/100;
 e2e4 e7e5 f2f4 e5f4 g1f3 g7g5;h2h4/100;
 e2e4 e7e5 f2f4 e5f4 g1f3 g7g5;f1c4/100;
@@ -583,7 +583,7 @@ e2e4 e7e5 f2f4 e5f4 g1f3 d7d5;e4d5/100;
 e2e4 e7e5 f2f4 e5f4 g1f3;d7d6/50;C34 King's Gambit Accepted, Fischer Defence
 e2e4 e7e5 f2f4 e5f4 g1f3 d7d6;d2d4/100;
 e2e4 e7e5 f2f4 e5f4 g1f3 d7d6;f1c4/100;
-e2e4 e7e5 f2f4 e5f4;f1c4/100;King's Bishop Gambit
+e2e4 e7e5 f2f4 e5f4;f1c4/100;C33 King's Bishop Gambit
 e2e4 e7e5 f2f4 e5f4 f1c4;g8f6/100;C33 King's Gambit Accepted, Bishop's Gambit, Cozio Defence
 e2e4 e7e5 f2f4 e5f4 f1c4 g8f6;b1c3/100;C33 King's Gambit Accepted, Bishop's Gambit, Bogolyubov Variation
 e2e4 e7e5 f2f4 e5f4 f1c4 g8f6 b1c3;c7c6/100;
@@ -634,16 +634,16 @@ e2e4 e7e6;d2d4/100;
 e2e4 e7e6 d2d4;d7d5/100;
 e2e4 e7e6 d2d4 d7d5;b1c3/75;C10 French Defence, Main Line
 e2e4 e7e6 d2d4 d7d5 b1c3;f8b4/100;C15 French, Winawer Variation
-e2e4 e7e6 d2d4 d7d5 b1c3 f8b4;e4e5/100;C17 French, Winawer, Advance Variation
+e2e4 e7e6 d2d4 d7d5 b1c3 f8b4;e4e5/100;C16 French, Winawer, Advance Variation
 e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 e4e5;c7c5/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 e4e5 c7c5;a2a3/100;C17 French, Winawer, Advance, 5. a3
 e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 e4e5 c7c5 a2a3;b4c3/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 e4e5 c7c5 a2a3 b4c3;b2c3/100;
-e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 e4e5 c7c5 a2a3 b4c3 b2c3;d8c7/100;French, Winawer, 6... c7
+e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 e4e5 c7c5 a2a3 b4c3 b2c3;d8c7/100;C18 French, Winawer, 6...Qc7
 e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 e4e5 c7c5 a2a3 b4c3 b2c3 d8c7;d1g4/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 e4e5 c7c5 a2a3 b4c3 b2c3 d8c7 d1g4;f7f5/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 e4e5 c7c5 a2a3 b4c3 b2c3 d8c7 d1g4 f7f5;g4g3/100;
-e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 e4e5 c7c5 a2a3 b4c3 b2c3 d8c7 d1g4 f7f5 g4g3;b8c6/100;French, Winawer, Moskalenko Variation
+e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 e4e5 c7c5 a2a3 b4c3 b2c3 d8c7 d1g4 f7f5 g4g3;b8c6/100;C18 French, Winawer, Moskalenko Variation
 e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 e4e5 c7c5 a2a3 b4c3 b2c3 d8c7 d1g4 f7f5 g4g3 b8c6;g1f3/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 e4e5 c7c5 a2a3 b4c3 b2c3 d8c7 d1g4 f7f5 g4g3 b8c6 g1f3;c5d4/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 e4e5 c7c5 a2a3 b4c3 b2c3 d8c7 d1g4 f7f5 g4g3 b8c6 g1f3 c5d4;c3d4/100;
@@ -689,7 +689,7 @@ e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 e4e5 f6d7;f2f4/80;
 e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 e4e5 f6d7 f2f4;c7c5/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 e4e5 f6d7 f2f4 c7c5;g1f3/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 e4e5 f6d7 f2f4 c7c5 g1f3;b8c6/100;
-e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 e4e5 f6d7 f2f4 c7c5 g1f3 b8c6;c1e3/100;C11 French, Steinitz, Boleslavsky variation
+e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 e4e5 f6d7 f2f4 c7c5 g1f3 b8c6;c1e3/100;C11 French, Steinitz, Boleslavsky Variation
 e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 e4e5 f6d7 f2f4 c7c5 g1f3 b8c6 c1e3;c5d4/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 e4e5 f6d7 f2f4 c7c5 g1f3 b8c6 c1e3 c5d4;f3d4/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 e4e5 f6d7 f2f4 c7c5 g1f3 b8c6 c1e3 c5d4 f3d4;f8c5/100;
@@ -710,7 +710,7 @@ e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 f8e7;e4e5/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 f8e7 e4e5;f6d7/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 f8e7 e4e5 f6d7;g5e7/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 f8e7 e4e5 f6d7 g5e7;d8e7/100;
-e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 f8e7 e4e5 f6d7;h2h4/100;French, Alekhine-Chatard Attack
+e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 f8e7 e4e5 f6d7;h2h4/100;C13 French, Alekhine-Chatard Attack
 e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 f8e7 e4e5 f6d7 h2h4;e7g5/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 f8e7 e4e5 f6d7 h2h4 e7g5;h4g5/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 f8e7 e4e5 f6d7 h2h4 e7g5 h4g5;d8g5/100;
@@ -835,7 +835,7 @@ e2e4 e7e6 d2d4 d7d5 b1d2 f8e7;g1f3/100;
 e2e4 e7e6 d2d4 d7d5 b1d2 f8e7;f1d3/100;
 e2e4 e7e6 d2d4 d7d5 b1d2;a7a6/0;
 e2e4 e7e6 d2d4 d7d5 b1d2 a7a6;g1f3/100;
-e2e4 e7e6 d2d4 d7d5;e4e5/30;French Defence, Advance Variation
+e2e4 e7e6 d2d4 d7d5;e4e5/30;C02 French Defence, Advance Variation
 e2e4 e7e6 d2d4 d7d5 e4e5;c7c5/100;
 e2e4 e7e6 d2d4 d7d5 e4e5 c7c5;c2c3/100;
 e2e4 e7e6 d2d4 d7d5 e4e5 c7c5 c2c3;b8c6/100;
@@ -921,7 +921,7 @@ e2e4 e7e6 d2d3 d7d5 b1d2 c7c5;g2g3/100;
 e2e4 e7e6 d2d3 d7d5 b1d2 c7c5 g2g3;b8c6/100;
 e2e4 e7e6;g1f3/0;
 e2e4 e7e6 g1f3;d7d5/100;
-e2e4 e7e6 g1f3 d7d5;b1c3/100;C00 French, Two knights Variation
+e2e4 e7e6 g1f3 d7d5;b1c3/100;C00 French, Two Knights Variation
 e2e4 e7e6 g1f3 d7d5 b1c3;g8f6/100;
 e2e4 e7e6 g1f3 d7d5 b1c3 g8f6;e4e5/100;
 e2e4 e7e6 g1f3 d7d5 b1c3 g8f6 e4e5;f6d7/100;
@@ -1228,8 +1228,8 @@ e2e4 a7a6;d2d4/100;
 f2f3;e7e5/100;
 
 ;f2f4/10;A02 Bird's Opening
-f2f4;d7d5/100;A02 Bird's Opening, Dutch Variation
-f2f4 d7d5;g1f3/100;Bird's Opening, Lasker Variation
+f2f4;d7d5/100;A03 Bird's Opening, Dutch Variation
+f2f4 d7d5;g1f3/100;A03 Bird's Opening, Lasker Variation
 f2f4 d7d5 g1f3;g8f6/100;
 f2f4 d7d5 g1f3 g8f6;e2e3/100;
 f2f4 d7d5 g1f3 g8f6 e2e3;g7g6/100;
@@ -1259,14 +1259,14 @@ f2f4 g7g6 g1f3;f8g7/100;
 f2f4 g7g6 g1f3 f8g7;g2g3/100;
 f2f4 g7g6 g1f3 f8g7;e2e3/100;
 f2f4;e7e5/50;A02 Bird's Opening, From's Gambit
-f2f4 e7e5;f4e5/100;Bird's Opening, From's Gambit Accepted
+f2f4 e7e5;f4e5/100;A02 Bird's Opening, From's Gambit Accepted
 f2f4 e7e5 f4e5;d7d6/100;
 f2f4 e7e5 f4e5 d7d6;e5d6/100;
 f2f4 e7e5 f4e5 d7d6 e5d6;f8d6/100;
 f2f4 e7e5 f4e5 d7d6 e5d6 f8d6;g1f3/100;
 f2f4 e7e5 f4e5 d7d6;g1f3/0;
 f2f4 e7e5 f4e5 d7d6 g1f3;d6e5/100;
-f2f4 e7e5;e2e4/50;King's Gambit
+f2f4 e7e5;e2e4/50;C30 King's Gambit
 f2f4;e7e6/0;
 f2f4 e7e6;g1f3/100;
 f2f4 e7e6 g1f3;d7d5/100;
