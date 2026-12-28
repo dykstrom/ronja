@@ -91,7 +91,6 @@ d2d4 g8f6 c2c4 e7e6 g1f3 b7b6 g2g3 c8a6;b2b3/100;
 d2d4 g8f6 c2c4 e7e6 g1f3 b7b6 g2g3;c8b7/100;
 d2d4 g8f6 c2c4 e7e6 g1f3 b7b6 g2g3 c8b7;f1g2/100;
 d2d4 g8f6 c2c4 e7e6 g1f3;d7d5/23;
-d2d4 g8f6 c2c4 e7e6 g1f3 d7d5;b1c3/100;
 d2d4 g8f6 c2c4 e7e6 g1f3;f8b4/18;E11 Bogo-Indian Defence
 d2d4 g8f6 c2c4 e7e6 g1f3 f8b4;c1d2/100;
 d2d4 g8f6 c2c4 e7e6 g1f3;c7c5/11;
@@ -105,8 +104,6 @@ d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6;g1f3/100;
 d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3;e8g8/100;
 d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6;f2f3/100;E80 King's Indian, Saemisch Variation
 d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 f2f3;e8g8/100;
-d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6;g1f3/100;
-d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3;e8g8/100;
 d2d4 g8f6 c2c4 g7g6 b1c3;d7d5/37;D80 Gruenfeld Defence
 d2d4 g8f6 c2c4 g7g6 b1c3 d7d5;c4d5/100;
 d2d4 g8f6 c2c4 g7g6 b1c3 d7d5 c4d5;f6d5/100;D85 Gruenfeld, Exchange Variation
@@ -122,12 +119,10 @@ d2d4 g8f6 g1f3 g7g6 c2c4 f8g7;b1c3/100;
 d2d4 g8f6 g1f3 g7g6 c2c4 f8g7;g2g3/100;
 d2d4 g8f6 g1f3;e7e6/100;
 d2d4 g8f6 g1f3 e7e6;c2c4/100;
-d2d4 g8f6 g1f3 e7e6 c2c4;b7b6/100;E12 Queen's Indian Defence
 d2d4;e7e6/50;A40 Queen's Pawn Game
 d2d4 e7e6;c2c4/100;
 d2d4 e7e6;g1f3/100;
 d2d4 e7e6;e2e4/100;C00 French Defence
-d2d4 e7e6 e2e4;d7d5/100;
 d2d4;f7f5/10;A80 Dutch
 d2d4 f7f5;g2g3/110;
 d2d4 f7f5 g2g3;g8f6/100;
@@ -151,10 +146,6 @@ d2d4 d7d6 c2c4;e7e5/100;
 d2d4 d7d6 c2c4 e7e5;g1f3/100;
 d2d4 d7d6 c2c4 e7e5;d4e5/50;
 d2d4 d7d6;e2e4/100;
-d2d4 d7d6 e2e4;g8f6/100;
-d2d4 d7d6 e2e4 g8f6;b1c3/100;B07 Pirc Defence
-d2d4 d7d6 e2e4;g7g6/100;
-d2d4 d7d6 e2e4 g7g6;b1c3/100;
 d2d4;c7c5/0;A43 Old Benoni Defence
 d2d4 c7c5;d4d5/100;
 
@@ -321,10 +312,6 @@ e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d4;e5d4/100;
 e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d4 e5d4;c3d4/100;
 e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d4 e5d4;e4e5/50;
 e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6;d2d3/100;
-e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3;d7d6/100;
-e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3 d7d6;e1g1/100;
-e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3;a7a6/100;
-e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3 a7a6;c4b3/100;
 e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3;d7d6/10;
 e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 d7d6;d2d4/100;
 e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 d7d6 d2d4;e5d4/100;
@@ -370,10 +357,6 @@ e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 d2d3 d7d6 b1c3 c8g4;h2h3/100;
 e2e4 e7e5 g1f3 b8c6 f1c4 f8c5;e1g1/50;
 e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 e1g1;g8f6/100;
 e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 e1g1 g8f6;d2d3/100;
-e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 e1g1 g8f6 d2d3;d7d6/100;
-e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 e1g1 g8f6 d2d3 d7d6;c2c3/100;
-e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 e1g1 g8f6 d2d3;e8g8/100;
-e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 e1g1 g8f6 d2d3 e8g8;c1g5/100;
 e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 e1g1 g8f6;b1c3/50;
 e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 e1g1 g8f6 b1c3;e8g8/100;
 e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 e1g1 g8f6 b1c3 e8g8;d2d3/100;
@@ -415,8 +398,6 @@ e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 b1c3 f6e4 c4f7;e8f7/100;
 e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 b1c3 f6e4 c4f7 e8f7;c3e4/100;
 e2e4 e7e5 g1f3 b8c6 f1c4 g8f6;d2d4/100;
 e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 d2d4;e5d4/100;
-e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 d2d4 e5d4;e4e5/100;
-e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 d2d4 e5d4;e1g1/100;
 e2e4 e7e5 g1f3 b8c6 f1c4;f8e7/0;C50 Hungarian Defence
 e2e4 e7e5 g1f3 b8c6 f1c4 f8e7;d2d4/100;
 e2e4 e7e5 g1f3 b8c6 f1c4 f8e7 d2d4;d7d6/100;
@@ -470,7 +451,6 @@ e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f1c4 g8f6 e1g1 f6e4;f1e1/100;
 e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f1c4;f8c5/50;
 e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f1c4 f8c5;c2c3/100;
 e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f1c4 f8c5 c2c3;g8f6/100;
-e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f1c4 f8c5 c2c3 g8f6;c3d4/100;
 e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f1c4 f8c5;e1g1/50;
 e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f1c4 f8c5 e1g1;d7d6/100;
 e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f1c4 f8c5 e1g1 d7d6;c2c3/100;
@@ -526,9 +506,6 @@ e2e4 e7e5 b1c3 g8f6 f2f4 d7d5 f4e5;f6e4/100;
 e2e4 e7e5 b1c3 g8f6 f2f4 d7d5 f4e5 f6e4;g1f3/100;
 e2e4 e7e5 b1c3 g8f6;f1c4/100;C26 Vienna Game
 e2e4 e7e5 b1c3 g8f6 f1c4;b8c6/100;
-e2e4 e7e5 b1c3 g8f6 f1c4 b8c6;d2d3/100;
-e2e4 e7e5 b1c3 g8f6 f1c4 b8c6 d2d3;f8b4/100;
-e2e4 e7e5 b1c3 g8f6 f1c4 b8c6 d2d3 f8b4;g1e2/100;
 e2e4 e7e5 b1c3 g8f6 f1c4;f8c5/100;
 e2e4 e7e5 b1c3 g8f6 f1c4 f8c5;d2d3/100;
 e2e4 e7e5 b1c3 g8f6 f1c4 f8c5 d2d3;d7d6/100;
@@ -595,8 +572,6 @@ e2e4 e7e5 b1c3 b8c6 g1f3 g8f6 f1b5 c6d4 f3d4 e5d4;e4e5/100;
 e2e4 e7e5 b1c3 b8c6 g1f3 g8f6;d2d4/100;C47 Four Knights, Scotch Variation
 e2e4 e7e5 b1c3 b8c6 g1f3 g8f6 d2d4;e5d4/100;
 e2e4 e7e5 b1c3 b8c6 g1f3 g8f6 d2d4 e5d4;f3d4/100;
-e2e4 e7e5 b1c3 b8c6 g1f3 g8f6 d2d4 e5d4 f3d4;f8b4/100;
-e2e4 e7e5 b1c3 b8c6 g1f3 g8f6 d2d4 e5d4 f3d4 f8b4;d4c6/100;
 e2e4 e7e5;f2f4/10;C30 King's Gambit
 e2e4 e7e5 f2f4;e5f4/100;C33 King's Gambit Accepted
 e2e4 e7e5 f2f4 e5f4;g1f3/100;King's Knight Gambit
@@ -644,18 +619,12 @@ e2e4 e7e5 f2f4 d7d6 g1f3 b8c6;f1c4/100;
 e2e4 e7e5 f2f4;b8c6/0;
 e2e4 e7e5 f2f4 b8c6;g1f3/100;
 e2e4 e7e5 f2f4 b8c6 g1f3;d7d6/100;
-e2e4 e7e5 f2f4 b8c6 g1f3 d7d6;f1c4/100;
 e2e4 e7e5;f1c4/0;C23 Bishop's Opening
 e2e4 e7e5 f1c4;g8f6/100;C24 Bishop's Opening, Berlin Defence
 e2e4 e7e5 f1c4 g8f6;d2d3/100;
 e2e4 e7e5 f1c4 g8f6 d2d3;b8c6/100;
 e2e4 e7e5 f1c4 g8f6 d2d3 b8c6;g1f3/100;C55 Two Knights Defence (Modern Bishop's Opening)
-e2e4 e7e5 f1c4 g8f6 d2d3 b8c6 g1f3;f8e7/100;
-e2e4 e7e5 f1c4 g8f6 d2d3 b8c6 g1f3;f8c5/100;C50 Giuoco Pianissimo
 e2e4 e7e5 f1c4 g8f6 d2d3 b8c6;b1c3/100;
-e2e4 e7e5 f1c4 g8f6 d2d3 b8c6 b1c3;f8b4/100;
-e2e4 e7e5 f1c4 g8f6 d2d3 b8c6 b1c3;c6a5/100;
-e2e4 e7e5 f1c4 g8f6 d2d3 b8c6 b1c3;f8c5/100;
 e2e4 e7e5;d2d4/0;
 e2e4 e7e5 d2d4;e5d4/100;C21 Centre Game
 e2e4 e7e5 d2d4 e5d4;d1d4/100;
@@ -748,12 +717,7 @@ e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 f8e7 e4e5 f6d7 h2h4 e7g5 h4g5;d8g5/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5;d5e4/60;C11 French, Burn Variation
 e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 d5e4;c3e4/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 d5e4 c3e4;f8e7/45;
-e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 d5e4 c3e4 f8e7;g5f6/100;
-e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 d5e4 c3e4 f8e7 g5f6;e7f6/100;
-e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 d5e4 c3e4 f8e7 g5f6;g7f6/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 d5e4 c3e4;b8d7/15;
-e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 d5e4 c3e4 b8d7;g1f3/100;
-e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 d5e4 c3e4 b8d7 g1f3;h7h6/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5;f8b4/50;C12 French, MacCutcheon Variation
 e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 f8b4;e4e5/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 f8b4 e4e5;h7h6/100;
@@ -766,7 +730,6 @@ e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 b8d7 g1f3;g8f6/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 b8d7 g1f3 g8f6;e4f6/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 b8d7 g1f3 g8f6 e4f6;d7f6/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 b8d7 g1f3 g8f6;c1g5/50;
-e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 b8d7 g1f3 g8f6 c1g5;f8e7/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 b8d7 g1f3 g8f6 c1g5 f8e7;e4f6/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 b8d7 g1f3 g8f6 c1g5 f8e7 e4f6;e7f6/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 b8d7 g1f3 g8f6;f1d3/50;
@@ -787,7 +750,6 @@ e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 e4f6 d8f6;g1f3/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 e4f6;g7f6/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 e4f6 g7f6;g1f3/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6;c1g5/50;
-e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5;f8e7/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 f8e7;g5f6/40;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 f8e7 g5f6;e7f6/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 f8e7 g5f6;g7f6/100;
@@ -795,15 +757,12 @@ e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 f8e7;e4f6/10;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 f8e7 e4f6;e7f6/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 f8e7 e4f6 e7f6;g5f6/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 f8e7 e4f6 e7f6 g5f6;d8f6/100;
-e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5;b8d7/50;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 b8d7;g1f3/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 b8d7 g1f3;h7h6/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 b8d7 g1f3 h7h6;e4f6/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 b8d7 g1f3 h7h6 e4f6;d7f6/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 b8d7 g1f3;f8e7/100;
-e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 b8d7 g1f3 f8e7;e4f6/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 b8d7 g1f3 f8e7 e4f6;d7f6/100;
-e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 b8d7 g1f3 f8e7 e4f6;e7f6/50;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 b8d7;e4f6/50;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 b8d7 e4f6;d7f6/100;
 e2e4 e7e6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 c1g5 b8d7 e4f6 d7f6;g1f3/100;
@@ -934,12 +893,9 @@ e2e4 e7e6 d2d4 d7d5 e4d5 e6d5 f1d3;b8c6/100;
 e2e4 e7e6 d2d4 d7d5 e4d5 e6d5 f1d3 b8c6;c2c3/100;
 e2e4 e7e6 d2d4 d7d5 e4d5 e6d5 f1d3 b8c6 c2c3;f8d6/100;
 e2e4 e7e6 d2d4 d7d5 e4d5 e6d5;g1f3/100;
-e2e4 e7e6 d2d4 d7d5 e4d5 e6d5 g1f3;f8d6/100;
 e2e4 e7e6 d2d4 d7d5 e4d5 e6d5 g1f3 f8d6;f1d3/100;
-e2e4 e7e6 d2d4 d7d5 e4d5 e6d5 g1f3 f8d6 f1d3;g8e7/100;
 e2e4 e7e6 d2d4 d7d5 e4d5 e6d5 g1f3 f8d6;c2c4/100;
 e2e4 e7e6 d2d4 d7d5 e4d5 e6d5 g1f3 f8d6 c2c4;c7c6/100;
-e2e4 e7e6 d2d4 d7d5 e4d5 e6d5 g1f3;g8f6/100;
 e2e4 e7e6 d2d4 d7d5 e4d5 e6d5 g1f3 g8f6;f1d3/100;
 e2e4 e7e6 d2d4 d7d5 e4d5 e6d5 g1f3 g8f6 f1d3;f8d6/100;
 e2e4 e7e6 d2d4 d7d5 e4d5 e6d5 g1f3 g8f6 f1d3;f8e7/100;
@@ -970,7 +926,6 @@ e2e4 e7e6 g1f3 d7d5 b1c3;g8f6/100;
 e2e4 e7e6 g1f3 d7d5 b1c3 g8f6;e4e5/100;
 e2e4 e7e6 g1f3 d7d5 b1c3 g8f6 e4e5;f6d7/100;
 e2e4 e7e6 g1f3 d7d5 b1c3 g8f6 e4e5 f6d7;d2d4/100;
-e2e4 e7e6 g1f3 d7d5 b1c3 g8f6 e4e5 f6d7 d2d4;c7c5/100;
 e2e4 e7e6 g1f3 d7d5;e4e5/100;
 e2e4 e7e6 g1f3 d7d5 e4e5;c7c5/100;
 e2e4 e7e6 g1f3 d7d5 e4e5 c7c5;b2b4/100;C00 French, Wing Gambit
@@ -984,13 +939,7 @@ e2e4 e7e6 g1f3 d7d5;e4d5/100;
 e2e4 e7e6 g1f3 d7d5 e4d5;e6d5/100;
 e2e4 e7e6 g1f3 d7d5 e4d5 e6d5;d2d4/100;
 e2e4 e7e6 g1f3 d7d5 e4d5 e6d5 d2d4;f8d6/300;
-e2e4 e7e6 g1f3 d7d5 e4d5 e6d5 d2d4 f8d6;f1d3/100;
-e2e4 e7e6 g1f3 d7d5 e4d5 e6d5 d2d4 f8d6 f1d3;g8e7/100;
-e2e4 e7e6 g1f3 d7d5 e4d5 e6d5 d2d4 f8d6;c2c4/100;
-e2e4 e7e6 g1f3 d7d5 e4d5 e6d5 d2d4 f8d6 c2c4;c7c6/100;
 e2e4 e7e6 g1f3 d7d5 e4d5 e6d5 d2d4;g8f6/300;
-e2e4 e7e6 g1f3 d7d5 e4d5 e6d5 d2d4 g8f6;f1d3/100;
-e2e4 e7e6 g1f3 d7d5 e4d5 e6d5 d2d4 g8f6 f1d3;f8d6/100;
 e2e4 e7e6 g1f3 d7d5 e4d5 e6d5 d2d4;c8g4/100;
 e2e4 e7e6 g1f3 d7d5 e4d5 e6d5 d2d4 c8g4;f1e2/100;
 e2e4 e7e6 g1f3 d7d5 e4d5 e6d5 d2d4 c8g4 f1e2;f8d6/100;
@@ -1034,9 +983,6 @@ e2e4 c7c5 g1f3 b8c6 d2d4 c5d4 f3d4 g8f6;b1c3/100;
 e2e4 c7c5 g1f3 b8c6 d2d4 c5d4 f3d4 g8f6 b1c3;e7e5/100;
 e2e4 c7c5 g1f3 b8c6 d2d4 c5d4 f3d4 g8f6 b1c3 e7e5;d4b5/100;
 e2e4 c7c5 g1f3 b8c6 d2d4 c5d4 f3d4 g8f6 b1c3;d7d6/100;
-e2e4 c7c5 g1f3 b8c6 d2d4 c5d4 f3d4 g8f6 b1c3 d7d6;c1g5/100;
-e2e4 c7c5 g1f3 b8c6 d2d4 c5d4 f3d4 g8f6 b1c3 d7d6;f1c4/100;
-e2e4 c7c5 g1f3 b8c6 d2d4 c5d4 f3d4 g8f6 b1c3 d7d6;f1e2/100;
 e2e4 c7c5 g1f3 b8c6 d2d4 c5d4 f3d4;g7g6/20;
 e2e4 c7c5 g1f3 b8c6 d2d4 c5d4 f3d4 g7g6;b1c3/100;
 e2e4 c7c5 g1f3 b8c6 d2d4 c5d4 f3d4 g7g6 b1c3;f8g7/100;
@@ -1098,8 +1044,6 @@ e2e4 c7c5 g1f3 b8c6 b1c3;g7g6/100;
 e2e4 c7c5 g1f3 b8c6 b1c3 g7g6;d2d4/100;
 e2e4 c7c5 g1f3 b8c6 b1c3 g7g6 d2d4;c5d4/100;
 e2e4 c7c5 g1f3 b8c6 b1c3 g7g6 d2d4 c5d4;f3d4/100;
-e2e4 c7c5 g1f3 b8c6 b1c3 g7g6 d2d4 c5d4 f3d4;f8g7/100;
-e2e4 c7c5 g1f3 b8c6 b1c3 g7g6 d2d4 c5d4 f3d4 f8g7;c1e3/100;
 e2e4 c7c5 g1f3 b8c6 b1c3;d7d6/100;
 e2e4 c7c5 g1f3 b8c6 b1c3 d7d6;d2d4/100;
 e2e4 c7c5 g1f3 b8c6 b1c3 d7d6 d2d4;c5d4/100;
@@ -1193,12 +1137,10 @@ e2e4 c7c5 b1c3 e7e6;g1f3/100;
 e2e4 c7c5 b1c3 e7e6 g1f3;a7a6/100;
 e2e4 c7c5 b1c3 e7e6 g1f3 a7a6;d2d4/100;
 e2e4 c7c5 b1c3 e7e6 g1f3;b8c6/100;
-e2e4 c7c5 b1c3 e7e6 g1f3 b8c6;d2d4/100;
 e2e4 c7c5 b1c3 e7e6;f2f4/100;
 e2e4 c7c5 b1c3 e7e6 f2f4;d7d5/100;
 e2e4 c7c5 b1c3 e7e6 f2f4 d7d5;g1f3/100;
 e2e4 c7c5 b1c3 e7e6 f2f4;b8c6/100;
-e2e4 c7c5 b1c3 e7e6 f2f4 b8c6;g1f3/100;
 e2e4 c7c5 b1c3;d7d6/20;
 e2e4 c7c5 b1c3 d7d6;g2g3/100;
 e2e4 c7c5 b1c3 d7d6 g2g3;b8c6/100;
@@ -1325,9 +1267,6 @@ f2f4 e7e5 f4e5 d7d6 e5d6 f8d6;g1f3/100;
 f2f4 e7e5 f4e5 d7d6;g1f3/0;
 f2f4 e7e5 f4e5 d7d6 g1f3;d6e5/100;
 f2f4 e7e5;e2e4/50;King's Gambit
-f2f4 e7e5 e2e4;e5f4/100;King's Gambit Accepted
-f2f4 e7e5 e2e4;f8c5/30;King's Gambit Declined, Classical Variation
-f2f4 e7e5 e2e4;d7d5/30;King's Gambit Declined, Falkbeer Counter-gambit
 f2f4;e7e6/0;
 f2f4 e7e6;g1f3/100;
 f2f4 e7e6 g1f3;d7d5/100;
